@@ -1,0 +1,68 @@
+% 第 8.3–8.4 节四种多分类 logit 各比较哪些类别（J=4）。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  num/.style={draw=black!60,fill=oiBlue!45,minimum size=5.2mm,inner sep=0pt},
+  den/.style={draw=black!60,fill=oiVerm!40,minimum size=5.2mm,inner sep=0pt},
+  off/.style={draw=black!25,fill=white,text=black!30,minimum size=5.2mm,inner sep=0pt}]
+\node[font=\footnotesize\bfseries] at (1.05,0.75) {名义 logit，式 (8.4)};
+\node[anchor=east,font=\footnotesize] at (-0.25,0.00) {第 1 个};
+\node[den] at (0.00,0.00) {1};
+\node[num] at (0.60,0.00) {2};
+\node[off] at (1.20,0.00) {3};
+\node[off] at (1.80,0.00) {4};
+\node[anchor=east,font=\footnotesize] at (-0.25,-0.75) {第 2 个};
+\node[den] at (0.00,-0.75) {1};
+\node[off] at (0.60,-0.75) {2};
+\node[num] at (1.20,-0.75) {3};
+\node[off] at (1.80,-0.75) {4};
+\node[anchor=east,font=\footnotesize] at (-0.25,-1.50) {第 3 个};
+\node[den] at (0.00,-1.50) {1};
+\node[off] at (0.60,-1.50) {2};
+\node[off] at (1.20,-1.50) {3};
+\node[num] at (1.80,-1.50) {4};
+\node[font=\footnotesize\bfseries] at (5.45,0.75) {累积 logit，式 (8.13)};
+\node[num] at (4.40,0.00) {1};
+\node[den] at (5.00,0.00) {2};
+\node[den] at (5.60,0.00) {3};
+\node[den] at (6.20,0.00) {4};
+\node[num] at (4.40,-0.75) {1};
+\node[num] at (5.00,-0.75) {2};
+\node[den] at (5.60,-0.75) {3};
+\node[den] at (6.20,-0.75) {4};
+\node[num] at (4.40,-1.50) {1};
+\node[num] at (5.00,-1.50) {2};
+\node[num] at (5.60,-1.50) {3};
+\node[den] at (6.20,-1.50) {4};
+\node[font=\footnotesize\bfseries] at (9.85,0.75) {相邻类别 logit，式 (8.15)};
+\node[num] at (8.80,0.00) {1};
+\node[den] at (9.40,0.00) {2};
+\node[off] at (10.00,0.00) {3};
+\node[off] at (10.60,0.00) {4};
+\node[off] at (8.80,-0.75) {1};
+\node[num] at (9.40,-0.75) {2};
+\node[den] at (10.00,-0.75) {3};
+\node[off] at (10.60,-0.75) {4};
+\node[off] at (8.80,-1.50) {1};
+\node[off] at (9.40,-1.50) {2};
+\node[num] at (10.00,-1.50) {3};
+\node[den] at (10.60,-1.50) {4};
+\node[font=\footnotesize\bfseries] at (14.25,0.75) {连续比 logit，式 (8.16)};
+\node[num] at (13.20,0.00) {1};
+\node[den] at (13.80,0.00) {2};
+\node[den] at (14.40,0.00) {3};
+\node[den] at (15.00,0.00) {4};
+\node[off] at (13.20,-0.75) {1};
+\node[num] at (13.80,-0.75) {2};
+\node[den] at (14.40,-0.75) {3};
+\node[den] at (15.00,-0.75) {4};
+\node[off] at (13.20,-1.50) {1};
+\node[off] at (13.80,-1.50) {2};
+\node[num] at (14.40,-1.50) {3};
+\node[den] at (15.00,-1.50) {4};
+\node[num,label={[font=\footnotesize]right:分子}] at (3.8,-2.35) {};
+\node[den,label={[font=\footnotesize]right:分母}] at (6.2,-2.35) {};
+\node[off,label={[font=\footnotesize]right:不参与这一个 logit}] at (8.6,-2.35) {};
+\end{tikzpicture}}
+\end{center}

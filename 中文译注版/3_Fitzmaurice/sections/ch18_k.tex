@@ -1,0 +1,89 @@
+\subsection{计算：在 SAS 中使用 PROC MI 实现多重插补}
+
+如本章前面各节所述，基于多重插补开展统计分析并作推断分为三个步骤。首先，将缺失数据填补 $m$ 次，生成 $m$ 个补全数据集。其次，使用标准统计方法分析这 $m$ 个补全数据集（例如，在 SAS 中使用 \texttt{PROC MIXED} 拟合线性模型）。最后，将这 $m$ 次补全数据集分析的结果恰当合并。本节中，我们聚焦于第一步，简要讨论如何在 SAS 中使用 \texttt{PROC MI} 生成 $m$ 个补全数据集。SAS 中另有一个配套过程 \texttt{PROC MIANALYZE}，用于合并这 $m$ 次补全数据集分析的结果。
+
+SAS 中的 \texttt{MI} 过程是一个通用的多重插补过程，提供了多种不同的缺失数据插补方法，在缺失数据模式为单调时尤为如此。此处不打算全面回顾 \texttt{PROC MI} 的主要功能；相反，我们给出示例源代码，展示如何采用多种不同的插补方法生成 $m$ 个补全数据集。
+
+在讨论 \texttt{PROC MI} 的命令语法之前，我们先指出，对存在缺失响应的纵向数据进行插补时，妥善组织数据集的结构非常重要。为了充分利用响应各次重复测量之间的相关，该过程要求纵向数据集中的每次重复测量作为一个单独的变量，而非一条单独的“记录”。也就是说，为了插补缺失值，\texttt{PROC MI} 应当应用于按“宽”格式而非“长”格式组织的数据集，其中每个个体仅对应一条“记录”。采用“宽”格式时，针对任意特定时点缺失响应的插补模型，都可以将其余任意时点的响应纳入作为预测变量，从而充分利用重复测量之间的正相关。生成 $m$ 个补全数据集后，即可在使用标准统计方法（例如 SAS 中的 \texttt{PROC MIXED} 或 \texttt{PROC GENMOD}）分析之前，将这些“宽”格式数据集逐一转换为“长”格式数据集。最后我们指出，当采用依赖多元正态假定的插补方法时，对响应变量作变换往往能够改进插补效果。例如，当纵向响应为定量变量但分布不对称时，对响应作变换（例如对正偏态分布的变量取对数变换）应当能够改进插补。在变换后的尺度上完成插补后，可将插补值逆变换回原始尺度（例如，若响应变量在插补前做了对数变换，随后可对插补值取指数）。当然，对于那些没有缺失数据但纳入了插补过程的变量（例如处理组或暴露组指示变量），多元正态假定并无影响。
+
+在存在间歇性（非单调）缺失且假定响应向量服从多元正态分布的情形下，要通过多重插补生成 25 个补全数据集，我们可以使用表 18.8 给出的示例 SAS 命令。当缺失为非单调时，SAS 中的 \texttt{PROC MI} 默认采用 MCMC 方法生成插补值。相比之下，当缺失数据模式为单调时，有三种可选的插补方法：(1) 回归法、(2) 预测均值匹配和 (3) 倾向评分法。对于二分类（或有序）响应，可使用表 18.9 中的示例 SAS 命令，通过 logistic 回归插补生成 25 个补全数据集。下面，我们对表 18.8 和表 18.9 中使用的命令语句作简要说明。有关这些命令语句以及其他语句和选项的更详细说明，读者可参阅详尽的 SAS \texttt{PROC MI} 文档。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MI 通过 MCMC 方法实现多重插补的示例命令} % book: Table 18.8
+\begin{RCode}[SAS 代码]
+PROC MI DATA=widefile SEED=364865 NIMPUTE=25 OUT=mifile;
+    VAR  group  y1  y2  y3  y4;
+    MCMC NBITER=5000 NITER=500;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MI 通过 logistic 回归实现多重插补的示例命令} % book: Table 18.9
+\begin{RCode}[SAS 代码]
+PROC MI DATA=widefile SEED=364865 NIMPUTE=25 OUT=mifile;
+    VAR  group  y1  y2  y3  y4;
+    CLASS  group  y1  y2  y3  y4;
+    MONOTONE  LOGISTIC(y2=group y1 group*y1);
+    MONOTONE  LOGISTIC(y3=group y1 y2 group*y1 group*y2);
+    MONOTONE  LOGISTIC(y4=group y1 y2 y3 group*y1 group*y2 group*y3);
+\end{RCode}
+\end{table}
+
+\paragraph{\texttt{PROC MI <options>;}}
+
+\texttt{PROC MI} 语句调用 SAS 中的 \texttt{MI} 过程。它包含用于指定待读入输入 SAS 数据集的选项（\texttt{DATA=}\emph{SAS-data-set}），以及用于创建输出 SAS 数据集的选项（\texttt{OUT=}\emph{SAS-data-set}），后者包含带有插补值的补全数据集。输出 SAS 数据集额外含有一个索引变量 \texttt{\_IMPUTATION\_}，用于标识插补编号。对每一次插补，输出数据集均包含输入数据集中的所有变量，并将其中的缺失值替换为插补值。\texttt{PROC MI} 语句还包含用于指定插补次数的选项（\texttt{NIMPUTE=}\emph{number}）以及用于初始化随机数生成器的种子选项（\texttt{SEED=}\emph{number}）；后者有助于确保结果在后续运行中能够复现。
+
+\paragraph{\texttt{VAR variables;}}
+
+\texttt{VAR} 语句列出插补过程中要使用的变量。当缺失模式为单调时，\texttt{VAR} 语句中变量的排列顺序很重要：应先列出完全观测的变量，接着是缺失值最少的变量，随后是缺失值次少的变量，依此类推。注意，\texttt{VAR} 语句还可以包含那些完全观测、但被认为能够预测缺失概率和／或缺失响应的变量。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于定义 \texttt{VAR} 语句中的分类变量；对于具有单调缺失模式的数据集，这些分类变量既可以作为待插补变量的预测变量，也可以本身作为待插补变量。\texttt{CLASS} 语句必须与 \texttt{MONOTONE} 语句（下文介绍）配合使用。
+
+\paragraph{\texttt{MCMC <options>;}}
+
+\texttt{MCMC} 语句在假定各变量服从多元正态分布的条件下，使用马尔可夫链蒙特卡罗方法为具有任意缺失模式的数据集插补缺失值。当既未指定 \texttt{MCMC} 语句也未指定 \texttt{MONOTONE} 语句时，它也是默认的插补方法。该语句包含控制每条链首次插补前预烧期迭代次数的选项（\texttt{NBITER=}\emph{number}），以及控制链中两次插补之间迭代次数的选项（\texttt{NITER=}\emph{number}）。
+
+\paragraph{\texttt{MONOTONE <options>;}}
+
+\texttt{MONOTONE} 语句指定缺失模式为单调，并提供三种插补定量变量的方法：(1) 回归法（\texttt{REGRESSION}）、(2) 预测均值匹配（\texttt{REGPMM}）以及 (3) 倾向评分法（\texttt{PROPENSITY}）。\texttt{MONOTONE} 语句中这三种选项的写法为：
+\begin{quote}
+  \texttt{REGRESSION <}\emph{imputed = effects}\texttt{>}\\
+  \texttt{REGPMM <}\emph{imputed = effects}\texttt{>}\\
+  \texttt{PROPENSITY <}\emph{imputed = effects}\texttt{>}
+\end{quote}
+
+使用 \texttt{MONOTONE} 语句时，各变量按 \texttt{VAR} 语句给出的顺序依次插补。效应设定选项允许为每个待插补变量使用不同的预测变量集合（见表 18.9）。若不使用效应设定选项，则在为任一特定变量插补缺失值时，默认以 \texttt{VAR} 语句中排在其前面的变量作为预测变量。也可以在 \texttt{MONOTONE} 语句中指定不止一种插补方法，并利用效应设定选项分别为每个待插补变量指定预测变量。
+
+对于分类变量（在 \texttt{CLASS} 语句中定义）的插补，\texttt{MONOTONE} 语句提供以下选项：(1) 对二分类或有序变量的 logistic 回归（\texttt{LOGISTIC}）插补，以及 (2) 对名义分类变量的判别分析（\texttt{DISCRIM}）。效应设定选项同样可用于这两种插补方法。判别分析插补基于如下假定：在该分类变量的各个水平内，预测变量服从多元正态分布，其均值随类别而异（但协方差矩阵恒定）；因此，它要求该缺失分类变量的所有预测变量均为连续变量。相比之下，logistic 回归插补中的预测变量可以同时包含连续变量和分类变量。
+
+最后，一旦将缺失数据填补 $m$ 次，便可用标准统计方法分析这 $m$ 个补全数据集。例如，可以在 SAS 中使用 \texttt{PROC MIXED} 拟合线性模型，分析表 18.8 生成的 25 个补全数据集。随后，可以将这多次补全数据集分析的结果恰当合并。表 18.10 给出了在 SAS 中使用 \texttt{PROC MIANALYZE} 合并多重插补数据集分析结果的示例命令。表 18.10 中的第一组 SAS 命令将插补数据集（此处命名为 \texttt{mifile}）转换为纵向分析所需的“长格式”数据集（\texttt{milong}）。在分析之前，应按索引变量 \texttt{\_IMPUTATION\_} 对“长格式”数据集排序。下一组 SAS 命令使用 \texttt{PROC MIXED} 对每个插补数据集拟合具有随机变化截距和斜率的线性混合效应模型。\texttt{PROC MIXED} 中的 \texttt{BY} 语句按索引变量 \texttt{\_IMPUTATION\_} 对观测分组并分别分析，从而为每个插补数据集生成一次单独的分析。\texttt{ODS OUTPUT} 语句用于创建 SAS 数据集，保存各次插补数据集分析得到的回归参数估计值（\texttt{beta}）以及回归参数估计值的协方差矩阵（\texttt{varbeta}）。最后一组 SAS 命令使用 \texttt{PROC MIANALYZE} 恰当合并这些估计值，得到回归参数的单一估计值以及反映缺失数据插补固有不确定性的标准误。\texttt{PROC MIANALYZE} 中的 \texttt{PARMS} 语句用于指定包含各次插补数据集分析所得回归参数估计值（及相应标准误）的 SAS 数据集（此处命名为 \texttt{beta}）；若要进行多元推断（例如多元 Wald 检验），还必须提供包含回归参数估计值协方差矩阵的 SAS 数据集（\texttt{varbeta}）。有关命令语句及其他选项的更详细说明与解释，读者可参阅详尽的 SAS \texttt{PROC MIANALYZE} 文档。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIANALYZE 合并多重插补数据分析结果的示例命令} % book: Table 18.10
+\begin{RCode}[SAS 代码]
+DATA milong;
+    SET mifile;
+    y=y1; time=0; OUTPUT;
+    y=y2; time=1; OUTPUT;
+    y=y3; time=2; OUTPUT;
+    y=y4; time=3; OUTPUT;
+
+PROC SORT;
+    BY _IMPUTATION_;
+
+PROC MIXED DATA=milong;
+    CLASS id;
+    MODEL y = group time group*time / S COVB;
+    RANDOM INTERCEPT time / SUBJECT=id TYPE=UN;
+    BY _IMPUTATION_;
+    ODS OUTPUT SOLUTIONF=beta COVB=varbeta;
+
+PROC MIANALYZE PARMS=beta;
+    MODELEFFECTS INTERCEPT group time group*time;
+\end{RCode}
+\end{table}

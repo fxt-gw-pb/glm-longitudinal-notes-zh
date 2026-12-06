@@ -1,0 +1,24 @@
+% 后记 9 条建议在一项研究中的位置。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiGreen}{HTML}{009E73}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=3.5pt,align=left,fill=white,text width=4.0cm},
+  hd/.style={font=\small\bfseries,align=center,text width=4.2cm},
+  ar/.style={-{Stealth[length=5pt]},black!60,line width=1.2pt}]
+\node[hd] at (0,1.2) {收集数据之前};
+\node[hd] at (5.0,1.2) {分析之前};
+\node[hd] at (10.0,1.2) {分析与报告};
+\node[md] (p1) at (0,0.3) {1. 写研究方案};
+\node[md] (p2) at (0,-0.6) {2. 写统计分析计划};
+\node[md] (p3) at (5.0,0.3) {3. 清理和核对数据};
+\node[md] (p4) at (5.0,-0.6) {4. 探索性分析};
+\node[md] (p5) at (5.0,-1.5) {5. 置乱报告与盲法报告};
+\node[md] (p6) at (10.0,0.3) {6. 彻底检查回归模型};
+\node[md] (p7) at (10.0,-0.6) {7. 记录数据管理与分析过程};
+\node[md] (p8) at (10.0,-1.5) {8. 按报告规范撰写结果};
+\draw[ar] (2.25,-0.15) -- (2.75,-0.15);
+\draw[ar] (7.25,-0.6) -- (7.75,-0.6);
+\node[md,text width=14.2cm,align=center,draw=black!40,dashed] (p9) at (5.0,-2.5) {9. 持续职业发展：贯穿整个研究生涯};
+\end{tikzpicture}}
+\end{center}

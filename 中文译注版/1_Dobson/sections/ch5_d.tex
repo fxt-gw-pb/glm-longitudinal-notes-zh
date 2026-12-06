@@ -1,0 +1,145 @@
+\subsection{假设检验}
+
+关于长度为 $p$ 的参数向量 $\boldsymbol{\beta}$ 的假设，可以利用式 (5.7) 给出的 Wald 统计量抽样分布 $(\widehat{\boldsymbol{\beta}} - \boldsymbol{\beta})^{\mathrm{T}}\mathfrak{I}(\widehat{\boldsymbol{\beta}} - \boldsymbol{\beta}) \sim \chi^2(p)$ 来检验。有时也会使用得分统计量：由式 (5.3)，$\mathbf{U}^{\mathrm{T}}\mathfrak{I}^{-1}\mathbf{U} \sim \chi^2(p)$。
+
+\begin{supfig}{同一个假设的三种检验：Wald、得分和似然比各看什么}
+\supgraphic[0.9]{ch5-trinity.pdf}
+用第 4 章表 4.1 的数据（Weibull 分布，$\lambda=2$），检验 $\mathrm{H}_0\colon\theta=8000$。黑线是对数似然。似然比统计量看竖直落差：从峰顶到 $\theta_0$ 处下降了多少，乘 2（这就是下文两个模型偏差之差 $\Delta D$ 在单参数时的样子）。Wald 统计量看水平距离 $\hat\theta-\theta_0$，用峰顶的弯曲程度 $\mathfrak{I}(\hat\theta)$ 换算，相当于把对数似然当成橙色虚线那条抛物线。得分统计量只看 $\theta_0$ 处的坡度 $U(\theta_0)$，用不着先求 $\hat\theta$。对数似然若正好是抛物线（如 5.2.1 节的正态例子），三个统计量相等；这里的曲线左边比抛物线陡、右边比抛物线缓，三个统计量分别为 10.23、7.17 和 13.71。
+\end{supfig}
+
+另一种方法已在 5.1 节概述并在第 2 章中使用，即比较两个模型的拟合优度。这两个模型必须是\term{嵌套}{nested}或\term{层级}{hierarchical}的，即它们具有相同的概率分布和相同的连接函数，但较简单模型 $M_0$ 的线性成分是更一般模型 $M_1$ 线性成分的特例。
+
+考虑对应于模型 $M_0$ 的原假设
+\[
+  \mathrm{H}_0 : \boldsymbol{\beta} = \boldsymbol{\beta}_0 =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_q
+  \end{bmatrix}
+\]
+以及对应于 $M_1$ 的更一般假设
+\[
+  \mathrm{H}_1 : \boldsymbol{\beta} = \boldsymbol{\beta}_1 =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_p
+  \end{bmatrix},
+\]
+其中 $q < p < N$。
+
+我们可以利用偏差统计量之差，针对 $\mathrm{H}_1$ 检验 $\mathrm{H}_0$：
+\begin{align*}
+  \Delta D &= D_0 - D_1 = 2[l(\mathbf{b}_{\max}; \mathbf{y}) - l(\mathbf{b}_0; \mathbf{y})] - 2[l(\mathbf{b}_{\max}; \mathbf{y}) - l(\mathbf{b}_1; \mathbf{y})] \\
+           &= 2[l(\mathbf{b}_1; \mathbf{y}) - l(\mathbf{b}_0; \mathbf{y})].
+\end{align*}
+
+如果两个模型都能很好地描述数据，则在满足某些独立性条件（见 1.5 节）的前提下，有 $D_0 \sim \chi^2(N - q)$ 且 $D_1 \sim \chi^2(N - p)$，从而 $\Delta D \sim \chi^2(p - q)$。如果 $\Delta D$ 的值与 $\chi^2(p - q)$ 分布相符，我们通常会选择对应于 $\mathrm{H}_0$ 的模型 $M_0$，因为它更简单。这样我们就运用了奥卡姆剃刀原则，不过这一原则还需结合对额外参数实际重要性的判断加以权衡，而不能仅看其统计显著性。
+
+如果模型 $M_0$ 不能很好地描述数据，那么 $D_0$ 会大于按 $\chi^2(N - q)$ 分布所预期的值。事实上，$D_0$ 的抽样分布或许更适合用非中心 $\chi^2$ 分布描述，其期望值大于相应的中心 $\chi^2$ 分布。如果模型 $M_1$ 确实能很好地描述该数据集（从而 $D_1 \sim \chi^2(N - p)$），而 $M_0$ 不能很好地描述数据，那么 $\Delta D$ 会大于按 $\chi^2(p - q)$ 分布所预期的值。
+
+这一结果按如下方式用于检验假设 $\mathrm{H}_0$：如果 $\Delta D$ 的值落在拒绝域内（即大于 $\chi^2(p - q)$ 分布的上尾 $100 \times \alpha\%$ 分位数），我们就拒绝 $\mathrm{H}_0$ 而支持 $\mathrm{H}_1$，理由是模型 $M_1$ 对数据的描述显著更好（即使 $M_1$ 本身对数据的拟合也未必特别好）。
+
+只要能够由数据计算出偏差，$\Delta D$ 就是一种很好的假设检验方法。与单个偏差的抽样分布相比，$\Delta D$ 的抽样分布通常能更好地用卡方分布来近似。
+
+对于基于正态分布的模型，或基于其他含有未估计多余参数的分布的模型，偏差可能无法完全由数据确定。下面的例子说明如何克服这一问题。
+
+\subsubsection{例：正态线性模型的假设检验}
+
+对于独立随机变量 $Y_1, \ldots, Y_N$ 的正态线性模型
+\[
+  \mathrm{E}(Y_i) = \mu_i = \mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2),
+\]
+由式 (5.13)，其偏差为
+\[
+  D = \frac{1}{\sigma^2}\sum_{i=1}^{N}(y_i - \widehat{\mu}_i)^2.
+\]
+
+记 $\widehat{\mu}_i(0)$ 和 $\widehat{\mu}_i(1)$ 分别为模型 $M_0$（对应原假设 $\mathrm{H}_0$）和模型 $M_1$（对应备择假设 $\mathrm{H}_1$）的拟合值。则
+\[
+  D_0 = \frac{1}{\sigma^2}\sum_{i=1}^{N}[y_i - \widehat{\mu}_i(0)]^2
+\]
+且
+\[
+  D_1 = \frac{1}{\sigma^2}\sum_{i=1}^{N}[y_i - \widehat{\mu}_i(1)]^2.
+\]
+
+通常假定 $M_1$ 对数据拟合良好（因而 $\mathrm{H}_1$ 正确），从而 $D_1 \sim \chi^2(N - p)$。如果 $M_0$ 也拟合良好，则 $D_0 \sim \chi^2(N - q)$，进而 $\Delta D = D_0 - D_1 \sim \chi^2(p - q)$。如果 $M_0$ 拟合不佳（即 $\mathrm{H}_0$ 不正确），则 $\Delta D$ 服从非中心 $\chi^2$ 分布。为消去项 $\sigma^2$，使用如下比值：
+\begin{align*}
+  F &= \frac{D_0 - D_1}{p - q} \Bigg/ \frac{D_1}{N - p} \\
+    &= \frac{\bigl\{\sum [y_i - \widehat{\mu}_i(0)]^2 - \sum [y_i - \widehat{\mu}_i(1)]^2\bigr\}/(p - q)}{\sum [y_i - \widehat{\mu}_i(1)]^2/(N - p)}.
+\end{align*}
+
+因此，$F$ 可以直接由拟合值算出。如果 $\mathrm{H}_0$ 正确，则 $F$ 服从中心 $F(p - q, N - p)$ 分布（至少近似如此）。如果 $\mathrm{H}_0$ 不正确，则 $F$ 的值会大于 $F(p - q, N - p)$ 分布下的预期值。
+
+2.2.2 节中出生体重与胎龄的例子提供了一个数值说明。两个模型分别由式 (2.6) 和 (2.7) 给出。平方和的最小值与偏差之间的关系为 $\widehat{S}_0 = \sigma^2 D_0$ 和 $\widehat{S}_1 = \sigma^2 D_1$。共有 $N = 24$ 个观测值。较简单的模型 (2.6) 有 $q = 3$ 个待估参数，更一般的模型 (2.7) 有 $p = 4$ 个待估参数。由表 2.5，
+\begin{alignat*}{2}
+  D_0 &= 658770.8 / \sigma^2 && \qquad \text{自由度为 } N - q = 21, \\
+  \text{且}\quad D_1 &= 652424.5 / \sigma^2 && \qquad \text{自由度为 } N - p = 20.
+\end{alignat*}
+因此，
+\[
+  F = \frac{(658770.8 - 652424.5)/1}{652424.5/20} = 0.19,
+\]
+与 $F(1, 20)$ 分布相比，该值显然不显著。所以数据与模型 (2.6) 一致，即男婴和女婴的出生体重随胎龄增长的速率相同。
+
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{5.\arabic*}, leftmargin=*]
+  \item
+    考虑单个响应变量 $Y$，满足 $Y \sim \mathrm{Bin}(n, \pi)$。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        求 Wald 统计量 $(\widehat{\pi} - \pi)^{\mathrm{T}}\mathfrak{I}(\widehat{\pi} - \pi)$，其中 $\widehat{\pi}$ 是 $\pi$ 的极大似然估计量，$\mathfrak{I}$ 是信息。
+
+      \item
+        验证在此情形下 Wald 统计量与得分统计量 $U^{\mathrm{T}}\mathfrak{I}^{-1}U$ 相同（见例 5.2.2）。
+
+      \item
+        求偏差
+        \[
+          2[l(\widehat{\pi}; y) - l(\pi; y)].
+        \]
+
+      \item
+        在大样本下，Wald／得分统计量与偏差均近似服从 $\chi^2(1)$ 分布。对于 $n = 10$ 且 $y = 3$，用这两个统计量评估以下模型的适当性：
+        \par\smallskip
+        (i) $\pi = 0.1$；\qquad (ii) $\pi = 0.3$；\qquad (iii) $\pi = 0.5$。
+        \par\smallskip
+        这两个统计量是否得出相同的结论？
+    \end{enumerate}
+
+  \item
+    考虑随机样本 $Y_1, \ldots, Y_N$，其服从指数分布
+    \[
+      f(y_i; \theta_i) = \theta_i \exp(-y_i \theta_i).
+    \]
+    通过比较对每个 $Y_i$ 取不同 $\theta_i$ 值的最大模型与对所有 $i$ 均有 $\theta_i = \theta$ 的模型，推导偏差。
+
+  \item
+    设 $Y_1, \ldots, Y_N$ 为独立同分布随机变量，服从参数为 $\theta$ 的 Pareto 分布。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        求 $\theta$ 的极大似然估计量 $\widehat{\theta}$。
+
+      \item
+        求用于对 $\theta$ 作推断的 Wald 统计量（提示：利用习题 3.11 的结论）。
+
+      \item
+        利用 Wald 统计量得出 $\theta$ 的近似 95\% 置信区间表达式。
+
+      \item
+        参数为 $\theta$ 的 Pareto 分布随机变量 $Y$，可由在 0 与 1 之间服从均匀分布的随机数 $U$ 通过关系式 $Y = (1/U)^{1/\theta}$ 生成（Evans 等，2000）。利用这一关系式，在 $\theta = 2$ 下生成含 100 个 $Y$ 值的样本。由这些数据计算估计值 $\widehat{\theta}$。将此过程重复 20 次，同时计算 $\theta$ 的 95\% 置信区间。将各估计值 $\widehat{\theta}$ 的平均值与 $\theta = 2$ 比较。有多少个置信区间包含 $\theta$？
+    \end{enumerate}
+
+  \item
+    对于习题 4.2 中的白血病生存数据：
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        利用 Wald 统计量求参数 $\beta_1$ 的近似 95\% 置信区间。
+
+      \item
+        通过比较两个适当模型的偏差，针对备择假设 $\beta_2 \neq 0$ 检验原假设 $\beta_2 = 0$。关于将初始白细胞计数作为生存时间的预测变量，你能得出什么结论？
+    \end{enumerate}
+\end{enumerate}

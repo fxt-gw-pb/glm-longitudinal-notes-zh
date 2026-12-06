@@ -1,0 +1,84 @@
+\subsection{限制极大似然（REML）估计}
+
+在本章的最后，我们讨论 ML 估计的一种变体，称为\term{限制极大似然}{restricted maximum likelihood, REML}估计。回顾前文，$\beta$ 和 $\theta$（或 $\Sigma_i$）的 ML 估计值是通过最大化以下对数似然函数得到的：
+\[
+  l = -\frac{K}{2} \log (2\pi) - \frac{1}{2} \sum_{i=1}^{N} \log |\Sigma_i| - \frac{1}{2} \left\{ \sum_{i=1}^{N} (y_i - X_i \beta)' \Sigma_i^{-1} (y_i - X_i \beta) \right\}.
+\]
+
+尽管 $\beta$ 和 $\Sigma_i(\theta)$ 的 ML 估计值具有良好的大样本（或渐近）性质，但在有限样本下，$\Sigma_i$ 的 ML 估计值存在熟知的偏倚。例如，$\Sigma_i$ 的对角元素会被低估。
+
+为说明这一问题，考虑数据来自一系列在 $n$ 个不同时点重复开展的横断面研究的情形。这里我们可以假定各观测相互独立；为便于阐述，我们还假定方差为常数，记作 $\sigma^2$。如前所述，$\beta$ 和 $\sigma^2$ 的 ML 估计值通过最大化下式得到：
+\[
+  -\frac{K}{2} \log (2\pi \sigma^2) - \frac{1}{2} \sum_{i=1}^{N} \sum_{j=1}^{n} \left(y_{ij} - X_{ij}' \beta\right)^2 / \sigma^2.
+\]
+$\beta$ 的 ML 估计量为
+\[
+  \widehat{\beta} = \left\{ \sum_{i=1}^{N} \sum_{j=1}^{n} (X_{ij} X_{ij}') \right\}^{-1} \sum_{i=1}^{N} \sum_{j=1}^{n} (X_{ij} y_{ij}),
+\]
+而 $\sigma^2$ 的 ML 估计量为
+\[
+  \widehat{\sigma}^2 = \sum_{i=1}^{N} \sum_{j=1}^{n} \left(Y_{ij} - X_{ij}' \widehat{\beta}\right)^2 / K,
+\]
+其中 $K = n \times N$。此外，可以证明
+\[
+  E(\widehat{\sigma}^2) = \left(\frac{K - p}{K}\right) \sigma^2,
+\]
+其中 $p$ 是 $\beta$ 的维数。因此，在小样本下，$\sigma^2$ 的 ML 估计值是有偏的，并且低估了 $\sigma^2$。用 $K - p$（或残差自由度）代替 $K$ 作为分母，即可得到一个无偏估计量，
+\[
+  \widehat{\sigma}^2 = \sum_{i=1}^{N} \sum_{j=1}^{n} \left(Y_{ij} - X_{ij}' \widehat{\beta}\right)^2 / (K - p).
+\]
+$\sigma^2$ 的这一估计量也称为 REML 估计量。注意到 $\sigma^2$ 的 ML 估计值的偏倚是总观测数 $K$ 的递减函数。
+
+\begin{supfig}{ML 与 REML 的 $\sigma^2$ 估计}
+\supgraphic[0.95]{ch4-reml-bias.pdf}
+(a) 示意设定：$K = 12$ 个独立观测，$p = 4$ 个回归参数，真值 $\sigma^2 = 1$。残差平方和除以 $\sigma^2$ 服从自由度为 $K - p = 8$ 的 $\chi^2$ 分布。ML 估计值是残差平方和除以 $K$，平均只有 $8/12 \approx 0.67$；把除数换成 $K - p$，平均正好是 1。(b) ML 估计值的期望与真值之比 $(K - p)/K$：$K$ 越大越接近 1，$p$ 越大，偏倚消失得越慢。
+\end{supfig}
+
+实际上，这种偏倚之所以产生，是因为 ML 估计值没有考虑 $\beta$ 同样是从数据中估计出来的。在 $\sigma^2$ 的估计量中，我们用 $\widehat{\beta}$ 替换了 $\beta$，但在某种意义上并未体现 $\beta$ 是由数据估计得到的。既然在独立观测情形下，$\sigma^2$ 的 ML 估计值都存在偏倚问题，那么在相关数据情形下估计 $\Sigma_i$（或 $\theta$）时出现类似问题也就不足为奇了。
+
+限制（或残差）极大似然（REML）估计理论正是为解决这一问题而发展起来的。REML 估计的主要思想，是将数据中用于估计 $\Sigma_i$ 的部分与用于估计 $\beta$ 的部分分离开来。随后，对 $\Sigma_i$ 的估计仅基于数据中的相应部分。因此，REML 估计 $\Sigma_i$ 的基本思想是从似然中消去 $\beta$，使其仅以 $\Sigma_i$ 定义。这可以通过多种方式实现。获得限制似然的一种可行方法，是将数据变换为观测值的一组线性组合，使其分布不依赖于 $\beta$。例如，用普通最小二乘法（OLS）估计 $\beta$ 后得到的残差，即可用作估计 $\Sigma_i$（或 $\theta$）的数据。这些残差的似然仅依赖于 $\theta$，而不依赖于 $\beta$。因此，REML 并非最大化对数似然
+\begin{equation}
+  -\frac{1}{2} \sum_{i=1}^{N} \log |\Sigma_i| - \frac{1}{2} \sum_{i=1}^{N} \left(y_i - X_i \widehat{\beta}\right)' \Sigma_i^{-1} \left(y_i - X_i \widehat{\beta}\right),
+  \tag{4.7}
+\end{equation}
+而是最大化如下略作修正的对数似然（由残差构成）
+\begin{equation}
+  \begin{aligned}
+    -\frac{1}{2} \sum_{i=1}^{N} \log |\Sigma_i| &{}- \frac{1}{2} \sum_{i=1}^{N} \left(y_i - X_i \widehat{\beta}\right)' \Sigma_i^{-1} \left(y_i - X_i \widehat{\beta}\right) \\
+    &{}- \frac{1}{2} \log \left| \sum_{i=1}^{N} X_i' \Sigma_i^{-1} X_i \right|.
+  \end{aligned}
+  \tag{4.8}
+\end{equation}
+
+最大化式 (4.8) 给出的残差似然，我们便得到 $\theta$（或 $\Sigma_i(\theta)$）的一个估计值，它已对 $\beta$ 同样被估计这一事实作了校正。应当注意，REML 对数似然中的附加项包含一个行列式项，
+\[
+  \begin{aligned}
+    -\frac{1}{2} \log \left| \sum_{i=1}^{N} X_i' \Sigma_i^{-1} X_i \right| &= \frac{1}{2} \log \left| \left( \sum_{i=1}^{N} X_i' \Sigma_i^{-1} X_i \right)^{-1} \right| \\
+    &= \log \left| \mathrm{Cov}(\widehat{\beta}) \right|^{\frac{1}{2}},
+  \end{aligned}
+\]
+它可以用 $\widehat{\beta}$ 的协方差来表示。因此，REML 似然将通常的 ML 似然乘以一个因子，即 $\widehat{\beta}$ 的\term{广义方差}{generalized variance}（以单个数值汇总 $\beta$ 估计值变异）的平方根。这一因子所作的校正或调整，类似于对 $\hat{\sigma}^2$ 分母的校正。
+
+我们推荐使用 $\Sigma_i$ 的 REML 估计量。一般而言，与 $\Sigma_i$ 的 ML 估计量相比，REML 估计量的偏倚程度较轻。还应注意，当样本量 $N$ 远大于 $\beta$ 的维数 $p$ 时，ML 估计与 REML 估计之间的差异就变得不那么重要了。最后，当采用 REML 估计 $\Sigma$ 时，$\beta$ 由通常的广义最小二乘（GLS）估计量给出，
+\[
+  \widehat{\beta} = \left\{ \sum_{i=1}^{N} \left(X_i' \widehat{\Sigma}_i^{-1} X_i\right) \right\}^{-1} \sum_{i=1}^{N} \left(X_i' \widehat{\Sigma}_i^{-1} Y_i\right),
+\]
+其中 $\widehat{\Sigma}_i = \Sigma_i(\widehat{\theta})$ 是 $\Sigma_i$ 的 REML 估计值。
+
+最后还需说明一点：尽管 REML 对数似然可用于比较协方差的嵌套模型（例如，通过似然比检验比较协方差的嵌套模型），但不应用于比较均值的嵌套回归模型。REML 对数似然中多出的行列式项依赖于回归模型的设定。因此，针对平均响应的两个嵌套模型，其 REML 似然基于截然不同的数据变换（旨在获得分布不依赖于 $\beta$ 的 $Y_i$ 的线性组合）。简言之，两个均值嵌套模型的 REML 似然基于两组完全不同的变换后响应，这使得模型之间的比较毫无意义。相反，构造用于比较均值嵌套回归模型的似然比检验时，应当使用标准的 ML 对数似然。
+
+\begin{supnote}[补充说明：比较均值模型为何不能用 REML 对数似然]
+REML 对数似然是误差对比（与 $X_i\beta$ 无关的那些线性组合）的对数似然，哪些线性组合算作误差对比由 $X_i$ 决定，式 (4.8) 中的行列式项也随 $X_i$ 而变。两个均值模型的 $X_i$ 不同，它们的 REML 对数似然建立在不同的数据变换上，相减得到的不是似然比统计量。比较协方差模型时 $X_i$ 相同，两个 REML 对数似然基于同一组误差对比，可以相减。以 5.4 节的 TLC 数据为例，组别 $\times$ 时间交互作用的似然比检验用 ML 对数似然算得 $G^2 = 74.19$（原书 74.2）；若把两个模型的 REML 对数似然相减，会得到 79.09，这个数没有意义。
+\end{supnote}
+
+总之，我们推荐使用 REML 估计 $\Sigma_i$（$\beta$ 则采用 GLS 估计量估计，其中以 REML 估计值 $\widehat{\Sigma}_i$ 替代 $\Sigma_i$）。比较协方差的嵌套模型时，也应当使用 REML 对数似然。然而，构造比较均值嵌套模型的似然比检验，应当始终基于 ML 对数似然，而不是 REML 对数似然。
+
+\subsection{延伸阅读}
+
+许多统计学理论与方法教科书都讨论了最小二乘法和极大似然估计。Weisberg（1985）在回归背景下对最小二乘法作了很有用的介绍；Cox 和 Wermuth（1996）的第 4 章对最小二乘、广义最小二乘以及极大似然估计给出了简明而极其清晰的阐述。
+
+\paragraph{文献评注}
+
+关于广义最小二乘（GLS）估计量性质的讨论，例如可见 Amemiya（1985）以及 Newey 和 McFadden（1994）。Kakwani（1967）以及 Kackar 和 Harville（1981）讨论了当以更弱的误差分布对称假定取代误差服从正态分布的假定时，GLS 估计量的无偏性。
+
+将 REML 作为极大似然的替代方法用于协方差参数估计，最初由 Patterson 和 Thompson（1971）提出。此前，Anderson 和 Bancroft（1952）、Russell 和 Bradley（1958）以及 Thompson（1962）已在平衡 ANOVA 模型的背景下考察过 REML 估计的若干特例。Harville（1974）给出了 REML 的贝叶斯解释。

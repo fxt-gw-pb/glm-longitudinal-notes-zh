@@ -1,0 +1,132 @@
+\subsection{案例研究}
+
+接下来，我们考察用于分析三项不同研究纵向数据的边际模型，以说明本章和上一章介绍的主要思想。第一个例子采用边际模型分析肥胖数据，数据来自 Muscatine 冠心病危险因素（MCRF）研究的一个学龄儿童样本。第二个例子考察用于分析计数数据的边际模型，数据来自一项比较两种抗生素与安慰剂治疗麻风的研究。第三个例子考察用于分析有序响应中与治疗相关变化的边际模型，该有序响应衡量患者对自身关节炎的自我评估。
+
+\paragraph{Muscatine 冠心病危险因素研究}
+
+Muscatine 冠心病危险因素（MCRF）研究是一项针对艾奥瓦州 Muscatine 学龄儿童的纵向调查（Woolson 和 Clarke，1984；Lauer 等，1997）。该研究的目标是考察儿童冠心病危险因素的发生与持续情况。在 MCRF 研究中，1977 年至 1981 年间每两年测量一次五个儿童队列的体重和身高，这些队列的初始年龄分别为 5--7、7--9、9--11、11--13 和 13--15 岁。研究共收集了 4856 名男孩和女孩的数据。尽管每名儿童都有资格参加全部三次调查，但许多儿童的数据并不完整。
+
+本节我们对一个指示儿童是否肥胖的二分类响应作纵向分析。在每个时点上，根据儿童体重与年龄-性别特异标准的比较，将儿童归类为肥胖或非肥胖。分析的目标是确定肥胖风险是否随年龄增长而上升，以及男孩和女孩肥胖的变化模式是否相同。表 13.1 列出了在三个测量时点上被归类为肥胖的儿童百分比。这些百分比基于各年龄-性别队列在每个时点上的可用数据计算得到。这些描述性统计量表明，肥胖率从 6 岁到 12 岁上升，此后下降。它们还表明，女孩在所有年龄上的肥胖率都更高。
+
+\begin{table}[htbp]
+  \centering
+  \caption{1977、1979 和 1981 年 Muscatine 冠心病危险因素研究中被归类为肥胖的儿童百分比} % book: Table 13.1
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & & \multicolumn{3}{c}{肥胖百分比} \\
+    \cmidrule(lr){3-5}
+    性别 & 年龄队列 & 1977 & 1979 & 1981 \\
+    \midrule
+    男性 & & & & \\
+    & 5--7 & 7.9 & 15.4 & 21.2 \\
+    & 7--9 & 18.8 & 20.5 & 23.7 \\
+    & 9--11 & 21.2 & 22.7 & 22.5 \\
+    & 11--13 & 24.3 & 21.8 & 19.4 \\
+    & 13--15 & 19.2 & 21.1 & 18.2 \\
+    \addlinespace
+    女性 & & & & \\
+    & 5--7 & 14.0 & 17.2 & 25.1 \\
+    & 7--9 & 16.5 & 24.0 & 24.9 \\
+    & 9--11 & 25.4 & 26.2 & 22.2 \\
+    & 11--13 & 23.8 & 22.1 & 19.9 \\
+    & 13--15 & 22.9 & 25.8 & 20.9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+我们对这些数据的初步分析假定不存在队列效应。肥胖的边际概率建模为下列协变量的 logistic 函数：年龄的线性项和二次项、性别以及性别-年龄交互作用。这里的年龄指儿童所属年龄队列的中点（例如，对于初始年龄为 5--7 岁的儿童队列，第一、第二和第三个时点的年龄分别为 6、8 和 10 岁）。令第 $i$ 名儿童在第 $j$ 个时点被归类为肥胖时 $Y_{ij} = 1$，否则 $Y_{ij} = 0$，我们假定每个时点肥胖的边际概率服从如下 logistic 模型：
+\begin{align*}
+  \log\left\{\frac{\Pr(Y_{ij} = 1)}{\Pr(Y_{ij} = 0)}\right\} &= \beta_1 + \beta_2\,\mathrm{Gender}_i + \beta_3\,\mathrm{Age}_{ij} + \beta_4\,\mathrm{Age}_{ij}^2 \\
+  &\quad + \beta_5\,\mathrm{Gender}_i \times \mathrm{Age}_{ij} + \beta_6\,\mathrm{Gender}_i \times \mathrm{Age}_{ij}^2,
+\end{align*}
+其中，$\mathrm{Age}_{ij} =$ 第 $j$ 个时点年龄队列的中点 $-$ 12 岁；当第 $i$ 名儿童为女性时 $\mathrm{Gender}_i = 1$，否则 $\mathrm{Gender}_i = 0$。这设定了边际模型的第一个组成部分，即平均响应模型。这里假定肥胖的对数比值随年龄呈曲线变化（即二次年龄趋势），但允许女孩和男孩随时间的变化趋势不同。接下来我们假定
+\[
+  \mathrm{Var}(Y_{ij}) = \mu_{ij}(1 - \mu_{ij}).
+\]
+这设定了第二个组成部分，即方差函数和已知的尺度参数（$\phi_j = 1$，$j = 1, \ldots, 3$）。最后，我们需要对二分类响应之间的两两个体内关联作出假定。由于响应是二分类的，相关并不是最理想的关联度量。如 12.2 节所述，对于二分类响应，相关受到约束，必须满足由边际概率决定的若干线性不等式。我们转而用两两对数比值比来设定关联，这是衡量成对二分类响应之间关联的更自然指标。\footnote{尽管（对数）比值比是衡量成对二分类响应之间个体内关联的更优指标，但采用比值比刻画个体内关联的 GEE 实现目前仅纳入少数统计软件包中（例如，SAS 中 \texttt{PROC GENMOD} 的 \texttt{LOGOR} 选项、R 中 \texttt{geepack} 包的 \texttt{ordgee} 函数，以及 R 和 S-Plus 中的 \texttt{alr} 包）。不过，由于统计软件不断演变，我们预计采用比值比刻画个体内关联的 GEE 实现很快将在大多数主流统计软件包中提供。}具体而言，假定三次重复二分类响应之间的个体内关联具有如下非结构化两两对数比值比模式：
+\[
+  \log\mathrm{OR}(Y_{ij}, Y_{ik}) = \alpha_{jk},
+\]
+其中
+\[
+  \mathrm{OR}(Y_j, Y_k) = \frac{\Pr(Y_j = 1, Y_k = 1)\Pr(Y_j = 0, Y_k = 0)}{\Pr(Y_j = 1, Y_k = 0)\Pr(Y_j = 0, Y_k = 1)}.
+\]
+
+采用 GEE 方法得到的估计回归系数以及个体内关联的两两对数比值比列于表 13.2。对于男孩和女孩肥胖对数比值变化相同这一假设（$\mathrm{H}_0\colon \beta_5 = \beta_6 = 0$），可以构造多元 Wald 统计量进行检验。该检验得到 Wald 统计量 $W^2 = 0.91$，自由度为 2（$p > 0.60$），在 0.05 显著性水平下不能拒绝原假设。因此，不含性别 $\times$ 年龄交互作用的边际 logistic 回归模型是合理的。注意，$\widehat{\alpha}_{jk}$ 可解释为第 $j$ 个时点与第 $k$ 个时点响应之间的两两对数比值比。相邻时点之间的两两对数比值比非常相近，均约等于 3，表明个体内关联的比值比约为 20（或 $e^3$）。正如预期，三个测量时点上的肥胖状态指示变量之间存在很强的正关联。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Muscatine 冠心病危险因素研究肥胖数据边际 logistic 回归模型的参数估计值与标准误} % book: Table 13.2
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误$^a$ & $Z$ \\
+    \midrule
+    截距 & $-1.2135$ & 0.0506 & $-24.00$ \\
+    $\mathrm{Gender}$ & 0.1159 & 0.0711 & 1.63 \\
+    $\mathrm{Age}$ & 0.0378 & 0.0133 & 2.85 \\
+    $\mathrm{Age}^2$ & $-0.0175$ & 0.0034 & $-5.19$ \\
+    $\mathrm{Gender} \times \mathrm{Age}$ & 0.0075 & 0.0182 & 0.41 \\
+    $\mathrm{Gender} \times \mathrm{Age}^2$ & 0.0039 & 0.0046 & 0.85 \\
+    \addlinespace
+    $\alpha_{12}$ & 3.1528 & 0.1280 & 24.63 \\
+    $\alpha_{13}$ & 2.5975 & 0.1353 & 19.20 \\
+    $\alpha_{23}$ & 2.9868 & 0.1236 & 24.17 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^a$ 标准误基于“三明治”方差估计量。
+\end{table}
+
+回顾前文，这些肥胖数据来自五个儿童队列，初始年龄分别为 5--7、7--9、9--11、11--13 和 13--15 岁。我们对肥胖风险随年龄变化趋势的分析隐含地假定不存在队列效应。也就是说，肥胖概率的 logistic 模型假定年龄增长的横断面效应与纵向效应相同（见第 9 章 9.5 节）。沿用 9.6 节分析 FEV$_1$ 数据的方法，我们可以在 logistic 模型中同时纳入平均年龄（对时间取平均）和当前年龄减平均年龄的线性与二次效应（以及它们与性别的交互作用），从而对年龄增长的横断面效应与纵向效应是否相等进行正式检验：
+\begin{align*}
+  \log\left\{\frac{\Pr(Y_{ij} = 1)}{\Pr(Y_{ij} = 0)}\right\} ={}& \beta_1 + \beta_2\,\mathrm{Gender}_i + \beta_3\,\overline{\mathrm{Age}}_i + \beta_4\,\overline{\mathrm{Age}_i^2} \\
+  &+ \beta_5\,\mathrm{Gender}_i \times \overline{\mathrm{Age}}_i + \beta_6\,\mathrm{Gender}_i \times \overline{\mathrm{Age}_i^2} \\
+  &+ \beta_7\,(\mathrm{Age}_{ij} - \overline{\mathrm{Age}}_i) + \beta_8\,(\mathrm{Age}_{ij}^2 - \overline{\mathrm{Age}_i^2}) \\
+  &+ \beta_9\,\mathrm{Gender}_i \times (\mathrm{Age}_{ij} - \overline{\mathrm{Age}}_i) + \beta_{10}\,\mathrm{Gender}_i \times (\mathrm{Age}_{ij}^2 - \overline{\mathrm{Age}_i^2}),
+\end{align*}
+其中 $\overline{\mathrm{Age}}_i = \frac{1}{3}\sum_{j=1}^3 \mathrm{Age}_{ij}$ 且 $\overline{\mathrm{Age}_i^2} = \frac{1}{3}\sum_{j=1}^3 \mathrm{Age}_{ij}^2$。该模型区分了年龄增长的横断面效应（$\beta_3$、$\beta_4$、$\beta_5$ 和 $\beta_6$）与纵向效应（$\beta_7$、$\beta_8$、$\beta_9$ 和 $\beta_{10}$）。注意，当 $\beta_3 = \beta_7$、$\beta_4 = \beta_8$、$\beta_5 = \beta_9$ 且 $\beta_6 = \beta_{10}$ 时，便得到前文所考察的 logistic 模型。对年龄增长的横断面效应与纵向效应相等进行检验，即
+\[
+  \mathrm{H}_0\colon (\beta_3 - \beta_7) = (\beta_4 - \beta_8) = (\beta_5 - \beta_9) = (\beta_6 - \beta_{10}) = 0,
+\]
+得到（多元）Wald 统计量 $W^2 = 2.06$，自由度为 4（$p > 0.70$）。这表明表 13.2 给出的年龄增长结果并未受到队列效应的混杂。
+
+接下来，我们考察不含性别 $\times$ 年龄交互作用的边际 logistic 回归模型。具体而言，我们考虑如下肥胖对数比值模型：
+\[
+  \log\left\{\frac{\Pr(Y_{ij} = 1)}{\Pr(Y_{ij} = 0)}\right\} = \beta_1 + \beta_2\,\mathrm{Gender}_i + \beta_3\,\mathrm{Age}_{ij} + \beta_4\,\mathrm{Age}_{ij}^2,
+\]
+同时保留对方差和两两对数比值比的相同假定。该模型的估计回归系数（及两两对数比值比）列于表 13.3。$\text{年龄}^2$ 的估计效应在 0.05 水平上显著，这些结果提供证据表明，肥胖的对数比值从 6 岁到 12 岁上升，在 12 岁至 14 岁间趋于平稳，在 14 岁至 18 岁间下降。尽管女孩在所有年龄上的肥胖率均显著更高，但肥胖率随时间的变化模式不依赖于性别。为将这些结果转换到更易解释的尺度上，我们可以估计男孩和女孩在各个年龄上的肥胖概率：
+\[
+  \widehat{\mu}_{ij} = \frac{e^{\widehat{\beta}_1 + \widehat{\beta}_2\,\mathrm{Gender}_i + \widehat{\beta}_3\,\mathrm{Age}_{ij} + \widehat{\beta}_4\,\mathrm{Age}_{ij}^2}}{1 + e^{\widehat{\beta}_1 + \widehat{\beta}_2\,\mathrm{Gender}_i + \widehat{\beta}_3\,\mathrm{Age}_{ij} + \widehat{\beta}_4\,\mathrm{Age}_{ij}^2}}.
+\]
+例如，男孩在 6、10、14 和 18 岁时的肥胖估计概率分别为 0.12、0.20、0.23 和 0.18；女孩在 6、10、14 和 18 岁时的肥胖估计概率分别为 0.13、0.23、0.26 和 0.20（见图 13.1）。注意，在 logistic 模型中，性别的加性效应并不会转化为随时间恒定的肥胖概率差异。通过在 logistic 模型中纳入平均年龄（对时间取平均）与当前年龄减平均年龄的线性及二次效应，可以检验队列效应对这些趋势的潜在混杂。对年龄增长的横断面效应与纵向效应相等进行检验，得到（多元）Wald 统计量 $W^2 = 1.74$，自由度为 2（$p > 0.40$），表明表 13.3 给出的年龄增长结果并未受到队列效应的混杂。
+
+\begin{table}[htbp]
+  \centering
+  \caption{Muscatine 冠心病危险因素研究肥胖数据边际 logistic 回归模型的参数估计值与标准误（略去性别 $\times$ 年龄和性别 $\times$ $\text{年龄}^2$ 交互作用）} % book: Table 13.3
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误$^a$ & $Z$ \\
+    \midrule
+    截距 & $-1.2283$ & 0.0477 & $-25.75$ \\
+    $\mathrm{Gender}$ & 0.1449 & 0.0627 & 2.31 \\
+    $\mathrm{Age}$ & 0.0418 & 0.0091 & 4.60 \\
+    $\mathrm{Age}^2$ & $-0.0155$ & 0.0023 & $-6.73$ \\
+    \addlinespace
+    $\alpha_{12}$ & 3.1496 & 0.1280 & 24.61 \\
+    $\alpha_{13}$ & 2.5931 & 0.1352 & 19.17 \\
+    $\alpha_{23}$ & 2.9878 & 0.1236 & 24.18 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^a$ 标准误基于“三明治”方差估计量。
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig13-1.png} % book: Figure 13.1
+  \caption{Muscatine 冠心病危险因素研究中男孩和女孩肥胖估计概率随年龄的变化}
+\end{figure}

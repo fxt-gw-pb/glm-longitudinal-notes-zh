@@ -1,0 +1,134 @@
+\subsection{一般 logistic 回归模型}
+
+例 7.3.1 所用的简单线性 logistic 模型 $\log[\pi_i / (1 - \pi_i)] = \beta_1 + \beta_2 x_i$ 是如下一般 logistic 回归模型的特例：
+\[
+  \mathrm{logit}\ \pi_i = \log\left(\frac{\pi_i}{1 - \pi_i}\right) = \mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta},
+\]
+其中 $\mathbf{x}_i$ 是由对应于协变量的连续测量值和对应于因子水平的哑变量构成的向量，$\boldsymbol{\beta}$ 是参数向量。该模型非常广泛地用于分析涉及二分类或二项响应变量与多个解释变量的数据。它提供了强有力的分析技术，类似于连续响应变量情形下的多重回归和 ANOVA。
+
+采用第 4 章所述方法最大化对数似然函数
+\begin{equation}
+  l(\boldsymbol{\pi}; \mathbf{y}) = \sum_{i=1}^{N} \left[ y_i \log \pi_i + (n_i - y_i) \log(1 - \pi_i) + \log \binom{n_i}{y_i} \right], \tag{7.4}
+\end{equation}
+即可求得参数 $\boldsymbol{\beta}$ 的极大似然估计值，进而得到概率 $\pi_i = g^{-1}(\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta})$ 的极大似然估计值。
+
+无论数据按各\term{协变量模式}{covariate pattern}（即所有解释变量取值均相同的观测）分组为频数，还是将每条观测编码为 0 或 1 并单独列出其协变量模式，估计过程本质上都是相同的。如果数据可以分组，响应变量 $Y_i$（即协变量模式 $i$ 的“成功”次数）可用二项分布建模。如果每条观测具有不同的协变量模式，则 $n_i = 1$，响应变量 $Y_i$ 为二分类变量。
+
+5.6.1 节已推导出偏差为
+\begin{equation}
+  D = 2 \sum_{i=1}^{N} \left[ y_i \log\left(\frac{y_i}{\widehat{y}_i}\right) + (n_i - y_i) \log\left(\frac{n_i - y_i}{n_i - \widehat{y}_i}\right) \right]. \tag{7.5}
+\end{equation}
+它具有如下形式：
+\[
+  D = 2 \sum o \log \frac{o}{e},
+\]
+其中 $o$ 表示表 7.1 各单元格中观测到的“成功”数 $y_i$ 和“失败”数 $(n_i - y_i)$，$e$ 表示相应的估计期望频数或拟合值 $\widehat{y}_i = n_i \widehat{\pi}_i$ 和 $(n_i - \widehat{y}_i) = (n_i - n_i \widehat{\pi}_i)$。求和遍及该表的全部 $2 \times N$ 个单元格。
+
+注意到 $D$ 不含任何多余参数（例如正态响应数据中的 $\sigma^2$），因此可直接利用如下近似来评估拟合优度并检验假设：
+\[
+  D \sim \chi^2(N - p),
+\]
+其中 $p$ 是估计参数的个数，$N$ 是协变量模式的个数。
+
+用于推断的估计方法和抽样分布均依赖于渐近结果。对于小规模研究，或者每个协变量模式仅含少量观测的情形，渐近结果的近似效果可能较差。不过，已有采用“精确”方法开发的软件（如 StatXact 和 LogXact），使得本章所述方法即便在样本量较小时也能使用。
+
+\subsubsection{例：胚性花药}
+
+表 7.5 的数据由 Wood（1978）引用，源自 Sangwan-Norrell（1977）。数据记录了在几种不同条件下制备 $n_{jk}$ 个 \emph{Datura innoxia} Mill. 植物花药后得到的胚性花药数 $y_{jk}$。其中有一个两水平的定性因子（在 $3^\circ\mathrm{C}$ 下贮藏 48 小时的处理条件，或对照贮藏条件），以及一个由三个离心力取值表示的连续解释变量。我们将比较在校正离心力（如有必要）后，处理与对照对比例的效应。
+
+\begin{table}[htbp]
+  \centering
+  \caption{胚性花药数据} % book: Table 7.5
+  \small
+  \begin{tabular}{llrrr}
+    \toprule
+    & & \multicolumn{3}{c}{离心力（g）} \\
+    \cmidrule(lr){3-5}
+    贮藏条件 & & 40 & 150 & 350 \\
+    \midrule
+    对照 & $y_{1k}$ & 55 & 52 & 57 \\
+         & $n_{1k}$ & 102 & 99 & 108 \\
+    \addlinespace
+    处理 & $y_{2k}$ & 55 & 50 & 50 \\
+         & $n_{2k}$ & 76 & 81 & 90 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图 7.4 将对照组与处理组的比例 $p_{jk} = y_{jk}/n_{jk}$ 对离心力的对数 $x_k$ 作图。处理组的响应比例似乎高于对照组，而且至少对处理组而言，响应随离心力增大而下降。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig7-4.pdf}   % book: Figure 7.4
+  \caption{表 7.5 的花药数据：萌发比例 $p_{jk} = y_{jk}/n_{jk}$ 对 $\log_e(\text{离心力})$ 作图；圆点表示处理条件，菱形表示对照条件。}
+\end{figure}
+
+我们将对花药具胚性的概率 $\pi_{jk}$ 比较三个 logistic 模型，其中对照组 $j = 1$，处理组 $j = 2$，且 $x_1 = \log_e 40 = 3.689$，$x_2 = \log_e 150 = 5.011$，$x_3 = \log_e 350 = 5.858$。
+
+模型 1：$\mathrm{logit}\ \pi_{jk} = \alpha_j + \beta_j x_k$（即截距和斜率均不同）；
+
+模型 2：$\mathrm{logit}\ \pi_{jk} = \alpha_j + \beta x_k$（即截距不同但斜率相同）；
+
+模型 3：$\mathrm{logit}\ \pi_{jk} = \alpha + \beta x_k$（即截距和斜率均相同）。
+
+这些模型均采用极大似然法拟合，结果汇总于表 7.6。为检验处理组与对照组斜率相等的原假设，我们使用 $D_2 - D_1 = 2.591$。查 $\chi^2(1)$ 分布表可知，显著性水平介于 0.1 与 0.2 之间，因此我们可以得出结论：数据几乎没有提供反对斜率相等原假设的证据。另一方面，该检验的效能很低，且图 7.4 与模型 1 的估计值均提示，尽管对照组的斜率可能为零，但处理组的斜率为负。比较模型 2 与模型 3 的偏差，可检验在对离心力作共同校正后对照与处理效应是否相等：$D_3 - D_2 = 5.473$，表明贮藏效应存在差异。模型 1、2 和 3 的观测比例及相应拟合值见表 7.7。显然，模型 1 对数据的拟合非常好，但这并不令人意外，因为这里用四个参数去描述六个数据点——不推荐这种“过拟合”！
+
+\begin{table}[htbp]
+  \centering
+  \caption{胚性花药数据各 logistic 模型的极大似然估计值与偏差（括号内为估计值的标准误）} % book: Table 7.6
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \multicolumn{1}{c}{模型 1} & \multicolumn{1}{c}{模型 2} & \multicolumn{1}{c}{模型 3} \\
+    \midrule
+    $a_1 = 0.234(0.628)$       & $a_1 = 0.877(0.487)$       & $a = 1.021(0.481)$ \\
+    $a_2 - a_1 = 1.977(0.998)$ & $a_2 - a_1 = 0.407(0.175)$ & $b = -0.148(0.096)$ \\
+    $b_1 = -0.023(0.127)$      & $b = -0.155(0.097)$        & \\
+    $b_2 - b_1 = -0.319(0.199)$ &                           & \\
+    \midrule
+    $D_1 = 0.028$              & $D_2 = 2.619$              & $D_3 = 8.092$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{在 logit 尺度上看模型 1、2、3}
+\supgraphic[0.98]{ch7-anthers-models.pdf}
+点是观测比例的 logit，$\log[p/(1-p)]$，线是表 7.6 的拟合值（蓝：对照，橙：处理）。模型 1 两条线各走各的，六个点几乎都在线上（$D_1=0.028$）；模型 2 要求两线平行，处理组最左边的点开始离线；模型 3 只剩一条线，两组的差别被抹掉，$D_3=8.092$。相邻两个模型的偏差之差就是正文的 2.591 和 5.473。
+\end{supfig}
+
+\begin{rcheck}
+R 复算表 6 个估计值的点估计、标准误、三个偏差和表 7.7 的全部期望频数都与书一致。$D_2-D_1=2.591$ 对应 $\chi^2(1)$ 的 P 值为 0.107（书中“介于 0.1 与 0.2 之间”），$D_3-D_2=5.473$ 的 P 值为 0.019。
+\end{rcheck}
+
+这些结果可以用 Stata 复现。如果将对照组和处理组分别重新编码为 0 和 1（存于变量 $\mathrm{newstor} = j - 1$ 中），并将该变量与向量 $\mathbf{x}$ 相乘以构造交互项，则可用以下命令拟合上述模型：
+\begin{RCode}[Stata 代码（logistic 模型）]
+.glm y newstor x interaction, family(binomial n) link(logit)
+.glm y newstor x, family(binomial n) link(logit)
+.glm y x, family(binomial n) link(logit)
+\end{RCode}
+\noindent 在 R 中需要使用 $\mathbf{y}$ 和 $(\mathbf{n} - \mathbf{y})$ 两列，之后的命令就与 Stata 类似。例如，对于模型 1，可以显式写出交互项，且该写法同时包含主效应：
+\begin{RCode}[R 代码（logistic 模型）]
+>data(anthers)
+>res.glm3=glm(cbind(y,n-y)~newstor*x,family=binomial(link=
+ "logit"),data=anthers)
+\end{RCode}
+
+\begin{table}[htbp]
+  \centering
+  \caption{胚性花药数据在各模型下的观测频数与期望频数} % book: Table 7.7
+  \small
+  \begin{tabular}{lccrrr}
+    \toprule
+    & & & \multicolumn{3}{c}{期望频数} \\
+    \cmidrule(lr){4-6}
+    贮藏条件 & 协变量取值 & 观测频数 & \multicolumn{1}{c}{模型 1} & \multicolumn{1}{c}{模型 2} & \multicolumn{1}{c}{模型 3} \\
+    \midrule
+    对照 & $x_1$ & 55 & 54.82 & 58.75 & 62.91 \\
+         & $x_2$ & 52 & 52.47 & 52.03 & 56.40 \\
+         & $x_3$ & 57 & 56.72 & 53.22 & 58.18 \\
+    处理 & $x_1$ & 55 & 54.83 & 51.01 & 46.88 \\
+         & $x_2$ & 50 & 50.43 & 50.59 & 46.14 \\
+         & $x_3$ & 50 & 49.74 & 53.40 & 48.49 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

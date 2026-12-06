@@ -1,0 +1,129 @@
+\subsubsection{负二项随机变量}
+
+如果我们不断进行相互独立且相同的 Bernoulli 试验，直到出现第 $r$ 次成功，情况会怎样？如果我们对第 $r$ 次成功之前的失败次数 $Y$ 建模，则 $Y$ 服从\term{负二项分布}{negative binomial distribution}，其中
+\begin{equation}
+P(Y=y) = \binom{y + r - 1}{r-1} (1-p)^{y}(p)^r \quad \text{对 }y = 0, 1, \ldots, \infty. \tag{3.4}
+\end{equation}
+若 $Y \sim \textrm{Negative Binomial}(r, p)$，则 $\mathrm{E}(Y) = \frac{r(1-p)}{p}$，且 $\mathrm{SD}(Y) = \sqrt{\frac{r(1-p)}{p^2}}$。图 3.3 展示了三个负二项分布。注意随着 $r$ 增大，分布中心向右移动；随着 $p$ 增大，分布中心向左移动。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-3.pdf}   % book: Figure 3.3
+  \caption{不同 $p$ 和 $r$ 取值下的负二项分布}
+\end{figure}
+
+注意到，如果我们令 $r=1$，则
+\begin{align*}
+ P(Y=y) &= \binom{y}{0} (1-p)^yp \\
+        &= (1-p)^yp \quad \text{对 }y = 0, 1, \ldots, \infty,
+\end{align*}
+这正是几何随机变量的概率质量函数！因此，几何随机变量实际上是负二项随机变量的特例。
+
+虽然负二项随机变量通常像上面那样用二项式系数（形如 $\binom{x}{y}$ 的表达式）来表示，但我们可以推广定义，允许 $r$ 取非整数值。这在后面的建模中会很有用。为此，我们需要先引入 \term{gamma 函数}{gamma function}。gamma 函数定义为
+\begin{equation}
+\Gamma(x) = \int_0^\infty t^{x-1} e^{-t}dt. \tag{3.5}
+\end{equation}
+gamma 函数的一个重要性质是，对任意整数 $n$，有 $\Gamma(n) = (n-1)!$。应用这一性质，我们可以将负二项变量的 pmf 推广为
+\begin{align*}
+ P(Y=y) &= \binom{y + r - 1}{r-1} (1-p)^{y}(p)^r \\
+        &= \frac{(y+r-1)!}{(r-1)!y!} (1-p)^{y}(p)^r \\
+        &= \frac{\Gamma(y+r)}{\Gamma(r) y!} (1-p)^{y}(p)^r \quad \text{对 }y = 0, 1, \ldots, \infty.
+\end{align*}
+采用这一形式后，$r$ 不再局限于非负整数，而是可以取任意非负实数。
+
+在 R 中，我们可以使用函数 \texttt{dnbinom(y, r, p)} 来计算给定概率 $p$ 时，第 $r$ 次成功之前出现 $y$ 次失败的概率。
+
+\textbf{例 4：}某问答竞赛节目的一名参赛者需要答对 10 道题才能赢得头奖。不过，只要答错 3 道题，参赛者就会被淘汰出节目。假设一名参赛者对任意一道题答对的概率始终为 90\%。她在答错 3 道题之前答对 10 道题的概率是多少？
+
+设 $Y$ 表示答错的题数，并令 $r = 10$，我们要计算
+\begin{align*}
+ P(Y < 3) &= P(Y=0) + P(Y=1) + P(Y=2) \\
+          &= \binom{9}{9}(1-0.9)^0 (0.9)^{10} + \binom{10}{9}(1-0.9)^1 (0.9)^{10} \\
+          & \quad + \binom{11}{9}(1-0.9)^2 (0.9)^{10} \\
+          &= 0.89
+\end{align*}
+使用 R：
+\begin{RCode}[R]
+# 也可以使用 pnbinom(2, 10, .9)
+sum(dnbinom(0:2, size = 10, prob = .9))
+
+## [1] 0.8891
+\end{RCode}
+
+因此，她在答错 3 道题之前答对 10 道题的概率为 89\%。
+
+\subsubsection{超几何随机变量}
+
+在前面所有的随机变量中，我们考虑的都是 Bernoulli 过程，其中成功的概率在各次试验中保持不变。如果这一概率会动态变化呢？\term{超几何随机变量}{hypergeometric random variable}可以帮助我们处理其中一些情形。具体来说，如果我们要从 $N$ 个对象（其中 $m$ 个被视为成功）中\emph{不放回地}抽取 $n$ 个，情况会怎样？在这种情况下，抽到“成功”的概率取决于之前的抽取结果。如果我们对 $n$ 次抽取之后的成功次数 $Y$ 建模，则 $Y$ 服从\term{超几何分布}{hypergeometric distribution}，其中
+\begin{equation}
+P(Y=y) = \frac{\binom{m}{y} \binom{N-m}{n-y}}{\binom{N}{n}} \quad \text{对 }y = 0, 1, \ldots, \min(m,n). \tag{3.6}
+\end{equation}
+
+若 $Y$ 服从超几何分布，且我们定义 $p = m/N$，则 $\mathrm{E}(Y) = np$，且 $\mathrm{SD}(Y) = \sqrt{np(1-p)\frac{N-n}{N-1}}$。图 3.4 展示了几个超几何分布。在左侧，保持 $N$ 和 $n$ 不变。随着 $m \rightarrow N/2$，分布变得越来越对称。在右侧，保持 $m$ 和 $N$ 不变。两个分布以相同尺度显示。我们可以看出，当 $n \rightarrow N$（或 $n \rightarrow 0$）时，分布的变异性变小。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-4.pdf}   % book: Figure 3.4
+  \caption{不同 $m$、$N$ 和 $n$ 取值下的超几何分布}
+\end{figure}
+
+如果我们希望通过 R 计算概率，\texttt{dhyper(y, m, N-m, n)} 可以给出从 $m$ 个成功和 $N-m$ 个失败中不放回地抽取 $n$ 次时的 $P(Y=y)$。
+
+\textbf{例 5：}假设将一副扑克牌随机洗匀。全部 4 张 Q 都出现在前 10 张牌中的概率是多少？
+
+我们可以将前 10 张牌中 Q 的张数 $Y$ 建模为超几何随机变量，其中 $n = 10$，$m = 4$，$N = 52$。于是，$P(Y=4) = \displaystyle \frac{\binom{4}{4}\binom{48}{6}}{\binom{52}{10}} = 0.0008$。当然，我们可以借助 R 来省去这一计算：
+\begin{RCode}[R]
+dhyper(4, m = 4, n = 48, k = 10)
+
+## [1] 0.0007757
+\end{RCode}
+
+因此，在一副随机洗匀的扑克牌中，全部 4 张 Q 都位于前 10 张牌中的概率为 0.08\%。
+
+\begin{supnote}
+R 的参数名和正文记号不同：\texttt{dhyper} 里的 \texttt{n} 是非成功的个数 $N-m$，\texttt{k} 才是抽取次数（正文的 $n$）。例 5 中 \texttt{n = 48} 是 $52-4$，\texttt{k = 10} 是抽出的 10 张牌。
+\end{supnote}
+
+\subsubsection{Poisson 随机变量}
+
+有时，随机变量基于 \term{Poisson 过程}{Poisson process}。在 Poisson 过程中，我们对单位时间或空间内发生的事件数进行计数，且事件数仅取决于区间的长度或大小。于是，我们可以用 \term{Poisson 分布}{Poisson distribution}对其中一个区段内的事件数 $Y$ 建模，其中
+\begin{equation}
+P(Y=y) = \frac{e^{-\lambda}\lambda^y}{y!} \quad \text{对 }y = 0, 1, \ldots, \infty, \tag{3.7}
+\end{equation}
+这里 $\lambda$ 是所关注的单位时间或空间内的均值或期望计数。该概率质量函数满足 $\mathrm{E}(Y) = \lambda$，且 $\mathrm{SD}(Y) = \sqrt{\lambda}$。图 3.5 展示了三个 Poisson 分布。注意随着 $\lambda$ 增大，分布变得更对称。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-5.pdf}   % book: Figure 3.5
+  \caption{$\lambda = 0.5$、$1$ 和 $5$ 时的 Poisson 分布}
+\end{figure}
+
+\begin{supfig}{二项分布在 $n$ 大、$p$ 小时接近 Poisson 分布}
+\supgraphic[0.8]{ch3-binom-poisson.pdf}
+三个二项分布的均值都是 $np=3$。$n$ 越大、$p$ 越小，二项分布越接近 $\lambda=3$ 的 Poisson 分布（蓝柱）。所以，次数很多、每次发生的概率很小的事件，其发生次数常用 Poisson 分布来描述。
+\end{supfig}
+
+如果我们希望使用 R，\texttt{dpois(y, lambda)} 可以输出给定 $\lambda$ 时发生 $y$ 次事件的概率。
+
+\textbf{例 6：}某小镇警察局平均每月开出 5 张超速罚单。使用 Poisson 随机变量，该警察局在一个月内开出 3 张或更少罚单的可能性有多大？
+
+首先，我们注意到这里有 $P(Y \le 3) = P(Y=0) + P(Y=1) + \cdots + P(Y=3)$。应用参数为 $\lambda = 5$ 的 Poisson 分布概率质量函数，我们得到
+\begin{align*}
+ P(Y \le 3) &= P(Y=0) + P(Y=1) + P(Y=2) + P(Y=3) \\
+            &= \frac{e^{-5}5^0}{0!} + \frac{e^{-5}5^1}{1!} + \frac{e^{-5}5^2}{2!} + \frac{e^{-5}5^3}{3!} \\
+            &= 0.27.
+\end{align*}
+
+我们可以通过 R 验证：
+\begin{RCode}[R]
+sum(dpois(0:3, lambda = 5))   # 或使用 ppois(3, 5)
+
+## [1] 0.265
+\end{RCode}
+
+因此，一个月内开出 3 张或更少罚单的概率为 27\%。
+
+\begin{supfig}{均值相同时，负二项分布比 Poisson 分布更分散}
+\supgraphic[0.8]{ch3-nb-poisson.pdf}
+Poisson 分布的均值和方差相等（都是 $\lambda$）。图中三个分布的均值都是 4：Poisson 分布的方差是 4，两个负二项分布（3.3.4 节，按 $r$ 和 $p$ 计算）的方差是 8 和 12，取 0 和取大值的概率都更高。实际的计数数据常常比 Poisson 分布更分散，这时可以改用负二项分布，后面讲 Poisson 回归时还会遇到。
+\end{supfig}

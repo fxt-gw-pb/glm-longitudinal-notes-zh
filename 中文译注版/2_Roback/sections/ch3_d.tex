@@ -1,0 +1,85 @@
+\subsection{用于检验的分布}
+
+本章的大部分篇幅中，我们都在讨论建模时可能用得上的概率分布。下面这些分布虽很少用于建模，却在假设检验中很有用，因为某些常用的检验统计量服从这些分布。
+
+\subsubsection{$\chi^2$ 分布}
+
+你以前可能已经接触过 $\chi^2$ 检验。例如，$\chi^2$ 检验用于二维列联表，以考察行变量与列变量之间的关联。$\chi^2$ 检验也用于拟合优度检验，例如将按孟德尔比例得到的期望计数与观测数据进行比较。在这些情形下，$\chi^2$ 检验将观测计数与原假设下所期望的结果进行比较，当这些观测差异过大时便拒绝原假设。
+
+在本课程中，我们在多种检验情形下都会遇到 $\chi^2$ 分布。在 2.6.5 节中，我们用似然比检验（LRT）比较了嵌套模型。当较大模型相比简化模型没有显著改进时，LRT 统计量（即对数似然之差的两倍）服从 $\chi^2$ 分布，其自由度等于参数个数之差。
+
+一般而言，自由度为 $k$ 的 $\chi^2$ 分布是右偏的，均值为 $k$，标准差为 $\sqrt{2k}$。图 3.10 展示了不同 $k$ 值下的卡方分布。
+
+$\chi^2$ 分布是 gamma 分布的特例。具体而言，自由度为 $k$ 的 $\chi^2$ 分布可表示为 $\lambda = 1/2$、$r = k/2$ 的 gamma 分布。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-10.pdf} % book: Figure 3.10
+  \caption{自由度为 1、3 和 7 的 $\chi^2$ 分布}
+\end{figure}
+
+在 R 中，给定自由度 $k$ 时，\texttt{pchisq(y, df)} 输出 $P(Y < y)$。
+
+\subsubsection{Student $t$ 分布}
+
+你可能在以前的统计学课程中见过 Student $t$ 分布（由 William Sealy Gosset 以笔名 \emph{Student} 提出）。在总体服从正态分布、但总体标准差未知的情形下，你或许用它对均值做过推断。$t$ 分布由其自由度 $k$ 参数化。
+
+自由度为 $k$ 的 $t$ 分布，其均值为 $0$，标准差为 $\sqrt{k/(k - 2)}$（标准差仅在 $k > 2$ 时有定义）。当 $k \rightarrow \infty$ 时，$t$ 分布趋近于标准正态分布。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-11.pdf} % book: Figure 3.11
+  \caption{自由度为 1、2、10 和无穷大的 $t$ 分布}
+\end{figure}
+
+图 3.11 展示了若干 $t$ 分布，其中自由度为无穷大的 $t$ 分布等价于标准正态分布（均值为 0，标准差为 1）。在 R 中，给定自由度 $k$ 时，\texttt{pt(y, df)} 输出 $P(Y < y)$。
+
+\subsubsection{$F$ 分布}
+
+$F$ 分布也用于统计检验。与 $\chi^2$ 分布一样，$F$ 分布的取值非负且呈右偏；事实上，$F$ 分布可由两个 $\chi^2$ 随机变量之比导出。R.A. Fisher（该检验即以他命名）设计了这一检验统计量，用以比较同一方差参数的两个不同估计值；它在方差分析（ANOVA）中占据重要地位。模型比较常基于方差估计值的比较，例如额外平方和 $F$ 检验。$F$ 分布由两个自由度确定：分子自由度（$k_1$）与分母自由度（$k_2$）。在原假设下，自由度为 $k_1, k_2$ 的 $F$ 分布，其期望值为 $\frac{k_2}{k_2 - 2}$，当 $k_2 \rightarrow \infty$ 时趋近于 $1$。固定 $k_2$ 时，标准差随 $k_1$ 增大而减小，如图 3.12 所示，该图展示了若干 $F$ 分布。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-12.pdf} % book: Figure 3.12
+  \caption{不同自由度的 $F$ 分布}
+\end{figure}
+
+\subsection{更多资源}
+
+表 3.1 简要列出了本章讨论的大多数随机变量。
+
+\begin{table}[htbp]
+  \centering
+  \caption{所提及随机变量的概览} % book: Table 3.1
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabularx}{\linewidth}{@{}llllY@{}}
+    \toprule
+    分布名称 & pmf / pdf & 参数 & $Y$ 的可能取值 & 说明 \\
+    \midrule
+    二项分布 & $\binom{n}{y} p^y (1-p)^{n-y}$ & $p,\ n$ & $0, 1, \ldots, n$ & $n$ 次试验后的成功次数 \\
+    \addlinespace[3pt]
+    几何分布 & $(1-p)^y p$ & $p$ & $0, 1, \ldots, \infty$ & 首次成功前的失败次数 \\
+    \addlinespace[3pt]
+    负二项分布 & $\binom{y + r - 1}{r - 1} (1-p)^{y}(p)^r$ & $p,\ r$ & $0, 1, \ldots, \infty$ & $r$ 次成功前的失败次数 \\
+    \addlinespace[3pt]
+    超几何分布 & $\binom{m}{y}\binom{N-m}{n-y}\big/\binom{N}{n}$ & $n,\ m,\ N$ & $0, 1, \ldots, \min(m, n)$ & 不放回 $n$ 次试验后的成功次数 \\
+    \addlinespace[3pt]
+    Poisson 分布 & $e^{-\lambda}\lambda^y\big/y!$ & $\lambda$ & $0, 1, \ldots, \infty$ & 固定区间内的事件数 \\
+    \addlinespace[3pt]
+    指数分布 & $\lambda e^{-\lambda y}$ & $\lambda$ & $(0, \infty)$ & Poisson 过程中一次事件的等待时间 \\
+    \addlinespace[3pt]
+    gamma 分布 & $\displaystyle\frac{\lambda^r}{\Gamma(r)} y^{r-1} e^{-\lambda y}$ & $\lambda,\ r$ & $(0, \infty)$ & Poisson 过程中 $r$ 次事件的等待时间 \\
+    \addlinespace[3pt]
+    正态分布 & $\displaystyle\frac{e^{-(y-\mu)^2/(2\sigma^2)}}{\sqrt{2\pi\sigma^2}}$ & $\mu,\ \sigma$ & $(-\infty,\ \infty)$ & 用于对许多自然发生的现象建模 \\
+    \addlinespace[3pt]
+    beta 分布 & $\frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} y^{\alpha-1} (1-y)^{\beta-1}$ & $\alpha,\ \beta$ & $(0,\ 1)$ & 适用于对概率建模 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{supfig}{本章各分布之间的关系}
+\input{figures/sup/ch3-map.tex}
+箭头旁写的是由一个分布得到另一个分布的方式。虚线：同一个 Poisson 过程，数单位时间内的事件个数得到 Poisson 分布，量到第 1 个事件的等待时间得到指数分布。$\chi^2(k)$ 是 gamma 分布的特例（$r=k/2$，$\lambda=1/2$）；$t$ 与 $F$ 的构造见第一卷 1.4.3–1.4.4 节。
+\end{supfig}

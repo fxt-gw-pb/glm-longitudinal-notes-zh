@@ -1,0 +1,121 @@
+\subsection{极大似然估计}
+
+考虑满足广义线性模型性质的相互独立随机变量 $Y_1, \ldots, Y_N$。我们希望估计参数 $\boldsymbol{\beta}$，它通过 $\mathrm{E}(Y_i) = \mu_i$ 和 $g(\mu_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}$ 与各 $Y_i$ 相关联。
+
+对每个 $Y_i$，其对数似然函数为
+\begin{equation}
+  l_i = y_i b(\theta_i) + c(\theta_i) + d(y_i), \tag{4.13}
+\end{equation}
+其中函数 $b$、$c$ 和 $d$ 由式 (3.3) 定义。此外，
+\begin{align}
+  \mathrm{E}(Y_i) &= \mu_i = -c'(\theta_i)/b'(\theta_i) \tag{4.14} \\
+  \mathrm{var}(Y_i) &= \bigl[b''(\theta_i)c'(\theta_i) - c''(\theta_i)b'(\theta_i)\bigr] / \bigl[b'(\theta_i)\bigr]^3 \tag{4.15} \\
+  \text{且 } g(\mu_i) &= \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta} = \eta_i, \tag{4.16}
+\end{align}
+其中 $\mathbf{x}_i$ 是元素为 $x_{ij}$（$j = 1, \ldots, p$）的向量。
+
+所有 $Y_i$ 的对数似然函数为
+\[
+  l = \sum_{i=1}^{N} l_i = \sum y_i b(\theta_i) + \sum c(\theta_i) + \sum d(y_i).
+\]
+
+为求参数 $\beta_j$ 的极大似然估计量，利用微分链式法则，我们需要
+\begin{equation}
+  \frac{\partial l}{\partial \beta_j} = U_j = \sum_{i=1}^{N} \left[\frac{\partial l_i}{\partial \beta_j}\right] = \sum_{i=1}^{N} \left[\frac{\partial l_i}{\partial \theta_i} \cdot \frac{\partial \theta_i}{\partial \mu_i} \cdot \frac{\partial \mu_i}{\partial \beta_j}\right]. \tag{4.17}
+\end{equation}
+我们将分别考察式 (4.17) 右边的每一项。首先，对式 (4.13) 求导并代入式 (4.14)，得
+\[
+  \frac{\partial l_i}{\partial \theta_i} = y_i b'(\theta_i) + c'(\theta_i) = b'(\theta_i)(y_i - \mu_i).
+\]
+其次，
+\[
+  \frac{\partial \theta_i}{\partial \mu_i} = 1 \Big/ \left(\frac{\partial \mu_i}{\partial \theta_i}\right).
+\]
+对式 (4.14) 求导并利用式 (4.15)，得
+\begin{align*}
+  \frac{\partial \mu_i}{\partial \theta_i} &= \frac{-c''(\theta_i)}{b'(\theta_i)} + \frac{c'(\theta_i)b''(\theta_i)}{[b'(\theta_i)]^2} \\
+  &= b'(\theta_i)\mathrm{var}(Y_i).
+\end{align*}
+最后，由式 (4.16) 得
+\[
+  \frac{\partial \mu_i}{\partial \beta_j} = \frac{\partial \mu_i}{\partial \eta_i} \cdot \frac{\partial \eta_i}{\partial \beta_j} = \frac{\partial \mu_i}{\partial \eta_i} x_{ij}.
+\]
+因此，式 (4.17) 给出的得分为
+\begin{equation}
+  U_j = \sum_{i=1}^{N} \left[\frac{(y_i - \mu_i)}{\mathrm{var}(Y_i)} x_{ij} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)\right]. \tag{4.18}
+\end{equation}
+
+各 $U_j$ 的方差-协方差矩阵的元素为
+\[
+  \mathfrak{I}_{jk} = \mathrm{E}[U_j U_k],
+\]
+它们构成\term{信息矩阵}{information matrix}$\mathfrak{I}$。由式 (4.18)，
+\begin{align}
+  \mathfrak{I}_{jk} &= \mathrm{E}\left\{\sum_{i=1}^{N}\left[\frac{(Y_i - \mu_i)}{\mathrm{var}(Y_i)} x_{ij} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)\right] \sum_{l=1}^{N}\left[\frac{(Y_l - \mu_l)}{\mathrm{var}(Y_l)} x_{lk} \left(\frac{\partial \mu_l}{\partial \eta_l}\right)\right]\right\} \notag \\
+  &= \sum_{i=1}^{N} \frac{\mathrm{E}\bigl[(Y_i - \mu_i)^2\bigr] x_{ij} x_{ik}}{[\mathrm{var}(Y_i)]^2} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)^2, \tag{4.19}
+\end{align}
+因为各 $Y_i$ 相互独立，当 $i \neq l$ 时 $\mathrm{E}[(Y_i - \mu_i)(Y_l - \mu_l)] = 0$。利用 $\mathrm{E}[(Y_i - \mu_i)^2] = \mathrm{var}(Y_i)$，式 (4.19) 可以化简为
+\begin{equation}
+  \mathfrak{I}_{jk} = \sum_{i=1}^{N} \frac{x_{ij} x_{ik}}{\mathrm{var}(Y_i)} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)^2. \tag{4.20}
+\end{equation}
+
+得分法的估计方程 (4.11) 推广为
+\begin{equation}
+  \mathbf{b}^{(m)} = \mathbf{b}^{(m-1)} + \left[\mathfrak{I}^{(m-1)}\right]^{-1} \mathbf{U}^{(m-1)}, \tag{4.21}
+\end{equation}
+其中 $\mathbf{b}^{(m)}$ 是第 $m$ 次迭代时参数 $\beta_1, \ldots, \beta_p$ 的估计值向量。在方程 (4.21) 中，$[\mathfrak{I}^{(m-1)}]^{-1}$ 是元素 $\mathfrak{I}_{jk}$ 由式 (4.20) 给出的信息矩阵的逆，$\mathbf{U}^{(m-1)}$ 是元素由式 (4.18) 给出的向量，均在 $\mathbf{b}^{(m-1)}$ 处求值。将方程 (4.21) 两边同时左乘 $\mathfrak{I}^{(m-1)}$，得
+\begin{equation}
+  \mathfrak{I}^{(m-1)} \mathbf{b}^{(m)} = \mathfrak{I}^{(m-1)} \mathbf{b}^{(m-1)} + \mathbf{U}^{(m-1)}. \tag{4.22}
+\end{equation}
+
+由式 (4.20)，$\mathfrak{I}$ 可以写作
+\[
+  \mathfrak{I} = \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{X},
+\]
+其中 $\mathbf{W}$ 是 $N \times N$ 对角矩阵，其元素为
+\begin{equation}
+  w_{ii} = \frac{1}{\mathrm{var}(Y_i)} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)^2. \tag{4.23}
+\end{equation}
+式 (4.22) 右边的表达式是一个向量，其元素为
+\[
+  \sum_{k=1}^{p} \sum_{i=1}^{N} \frac{x_{ij} x_{ik}}{\mathrm{var}(Y_i)} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)^2 b_k^{(m-1)} + \sum_{i=1}^{N} \frac{(y_i - \mu_i) x_{ij}}{\mathrm{var}(Y_i)} \left(\frac{\partial \mu_i}{\partial \eta_i}\right),
+\]
+并在 $\mathbf{b}^{(m-1)}$ 处求值；这由方程 (4.20) 和 (4.18) 得出。于是，方程 (4.22) 的右边可以写作
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z},
+\]
+其中 $\mathbf{z}$ 的元素为
+\begin{equation}
+  z_i = \sum_{k=1}^{p} x_{ik} b_k^{(m-1)} + (y_i - \mu_i)\left(\frac{\partial \eta_i}{\partial \mu_i}\right), \tag{4.24}
+\end{equation}
+且 $\mu_i$ 和 $\partial \eta_i / \partial \mu_i$ 在 $\mathbf{b}^{(m-1)}$ 处求值。
+
+\begin{supderiv}[补充推导：为什么右边可以写成 $\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z}$]
+上面向量的第 $j$ 个元素中，两个和式都对 $i$ 求和，并且都含 $x_{ij}$。按式 (4.23)，$\frac{1}{\mathrm{var}(Y_i)}\left(\frac{\partial\mu_i}{\partial\eta_i}\right)^2=w_{ii}$，于是第二个和式中的
+\[
+  \frac{1}{\mathrm{var}(Y_i)}\frac{\partial\mu_i}{\partial\eta_i}
+  = w_{ii}\Big/\frac{\partial\mu_i}{\partial\eta_i}
+  = w_{ii}\,\frac{\partial\eta_i}{\partial\mu_i}.
+\]
+提出公因子 $x_{ij}w_{ii}$，第 $j$ 个元素就是
+\[
+  \sum_{i=1}^{N} x_{ij}\,w_{ii}\left[\sum_{k=1}^{p}x_{ik}b_k^{(m-1)}+(y_i-\mu_i)\frac{\partial\eta_i}{\partial\mu_i}\right]
+  =\sum_{i=1}^{N} x_{ij}\,w_{ii}\,z_i ,
+\]
+这正是 $\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z}$ 的第 $j$ 个元素（$\mathbf{W}$ 是对角矩阵）。
+\end{supderiv}
+
+因此，迭代方程 (4.22) 可以写作
+\begin{equation}
+  \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{X}\mathbf{b}^{(m)} = \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z}. \tag{4.25}
+\end{equation}
+这与通过加权最小二乘得到的线性模型正规方程具有相同的形式，不同之处在于它必须迭代求解，因为一般情况下 $\mathbf{z}$ 和 $\mathbf{W}$ 都依赖于 $\mathbf{b}$。因此，对于广义线性模型，极大似然估计量是通过\term{迭代加权最小二乘}{iterative weighted least squares}过程求得的（Charnes 等，1976）。
+
+大多数包含广义线性模型拟合过程的统计软件包都拥有基于式 (4.25) 的高效算法。它们首先使用某个初始近似值 $\mathbf{b}^{(0)}$ 来计算 $\mathbf{z}$ 和 $\mathbf{W}$，然后求解式 (4.25) 得到 $\mathbf{b}^{(1)}$，再用它来获得 $\mathbf{z}$ 和 $\mathbf{W}$ 更好的近似值，如此反复，直至达到满意的收敛。当相邻两次近似值 $\mathbf{b}^{(m-1)}$ 与 $\mathbf{b}^{(m)}$ 之间的差异足够小时，便取 $\mathbf{b}^{(m)}$ 作为极大似然估计值。
+
+\begin{supfig}{迭代加权最小二乘的一轮}
+\input{figures/sup/ch4-iwls.tex}
+每一轮都用上一轮的估计 $\mathbf{b}^{(m-1)}$ 重新算权重和 $z_i$，再解一个加权最小二乘问题。若连接函数是恒等函数、分布是正态分布，$w_{ii}$ 和 $z_i=y_i$ 都与 $\mathbf{b}$ 无关，一轮就得到普通（加权）最小二乘的解。
+\end{supfig}
+
+下面的例子说明这一估计过程的应用。

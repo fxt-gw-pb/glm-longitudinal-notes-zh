@@ -1,0 +1,212 @@
+\subsection{协方差分析}
+
+\term{协方差分析}{analysis of covariance}这一术语用于指代这样一类模型：其中一部分解释变量是表示因子水平的哑变量，另一部分则是称为\term{协变量}{covariates}的连续测量值。与 ANOVA 一样，我们关注的是比较由因子水平所定义的各亚组均值；但考虑到协变量也可能影响响应变量，我们是在对协变量效应作“调整”之后再比较这些均值。
+
+表 6.15 给出了一个典型例子（Winer，1971）。响应变量 $Y_{jk}$ 是某因子三个水平下测得的成绩得分，这三个水平代表三种不同的培训方法；协变量 $x_{jk}$ 是培训开始前测得的能力倾向得分。我们希望在考虑三组研究对象初始能力倾向差异的前提下，比较这三种培训方法。
+
+\begin{table}[htbp]
+  \centering
+  \caption{成绩得分（数据引自 Winer，1971，第 776 页）} % book: Table 6.15
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{6}{c}{培训方法} \\
+    & \multicolumn{2}{c}{A} & \multicolumn{2}{c}{B} & \multicolumn{2}{c}{C} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    & \multicolumn{1}{c}{$y$} & \multicolumn{1}{c}{$x$} & \multicolumn{1}{c}{$y$} & \multicolumn{1}{c}{$x$} & \multicolumn{1}{c}{$y$} & \multicolumn{1}{c}{$x$} \\
+    \midrule
+    & 6 & 3 & 8 & 4 & 6 & 3 \\
+    & 4 & 1 & 9 & 5 & 7 & 2 \\
+    & 5 & 3 & 7 & 5 & 7 & 2 \\
+    & 3 & 1 & 9 & 4 & 7 & 3 \\
+    & 4 & 2 & 8 & 3 & 8 & 4 \\
+    & 3 & 1 & 5 & 1 & 5 & 1 \\
+    & 6 & 4 & 7 & 2 & 7 & 4 \\
+    \midrule
+    合计 & 31 & 15 & 53 & 24 & 47 & 19 \\
+    平方和 & 147 & 41 & 413 & 96 & 321 & 59 \\
+    $\sum xy$ & \multicolumn{2}{c}{75} & \multicolumn{2}{c}{191} & \multicolumn{2}{c}{132} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这些数据绘制在图 6.6 中。有证据表明，成绩得分 $y$ 随能力倾向 $x$ 呈线性上升，且培训组 B 和 C 的 $y$ 值总体上高于组 A。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig6-6.pdf}   % book: Figure 6.6
+  \caption{成绩得分与初始能力倾向得分。圆圈表示培训方法 A，十字表示方法 B，菱形表示方法 C。}
+\end{figure}
+
+为检验在调整初始能力倾向后三种培训方法的平均成绩得分无差异这一假设，我们将饱和模型
+\begin{supnote}
+这里的“饱和模型”指本节比较的两个模型中较大的那个（三组截距不同、共用斜率 $\gamma$），不是第 5 章中每个观测各有一个参数的饱和模型。
+\end{supnote}
+
+\begin{equation}
+  \mathrm{E}(Y_{jk}) = \mu_j + \gamma x_{jk} \tag{6.13}
+\end{equation}
+与简化模型
+\begin{equation}
+  \mathrm{E}(Y_{jk}) = \mu + \gamma x_{jk} \tag{6.14}
+\end{equation}
+进行比较，其中 $j = 1$ 对应方法 A，$j = 2$ 对应方法 B，$j = 3$ 对应方法 C，且 $k = 1, \ldots, 7$。令
+\[
+  \mathbf{y}_j = \begin{bmatrix} Y_{j1} \\ \vdots \\ Y_{j7} \end{bmatrix}
+  \quad \text{和} \quad
+  \mathbf{x}_j = \begin{bmatrix} x_{j1} \\ \vdots \\ x_{j7} \end{bmatrix},
+\]
+于是以矩阵记号表示，饱和模型 (6.13) 为 $\mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta}$，其中
+\[
+  \mathbf{y} = \begin{bmatrix} \mathbf{y}_1 \\ \mathbf{y}_2 \\ \mathbf{y}_3 \end{bmatrix},
+  \qquad
+  \boldsymbol{\beta} = \begin{bmatrix} \mu_1 \\ \mu_2 \\ \mu_3 \\ \gamma \end{bmatrix}
+  \quad \text{和} \quad
+  \mathbf{X} = \begin{bmatrix}
+    \mathbf{1} & \mathbf{0} & \mathbf{0} & \mathbf{x}_1 \\
+    \mathbf{0} & \mathbf{1} & \mathbf{0} & \mathbf{x}_2 \\
+    \mathbf{0} & \mathbf{0} & \mathbf{1} & \mathbf{x}_3
+  \end{bmatrix},
+\]
+这里 $\mathbf{0}$ 和 $\mathbf{1}$ 均为长度为 7 的向量。则
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+    7 & 0 & 0 & 15 \\
+    0 & 7 & 0 & 24 \\
+    0 & 0 & 7 & 19 \\
+    15 & 24 & 19 & 196
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} = \begin{bmatrix}
+    31 \\
+    53 \\
+    47 \\
+    398
+  \end{bmatrix},
+\]
+从而
+\[
+  \mathbf{b} = \begin{bmatrix}
+    2.837 \\
+    5.024 \\
+    4.698 \\
+    0.743
+  \end{bmatrix}.
+\]
+
+此外，$\mathbf{y}^{\mathrm{T}}\mathbf{y} = 881$ 且 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 870.698$，因此对于饱和模型 (6.13)，有
+\[
+  \sigma^2 D_1 = \mathbf{y}^{\mathrm{T}}\mathbf{y} - \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 10.302.
+\]
+
+对于简化模型 (6.14)，
+\[
+  \boldsymbol{\beta} = \begin{bmatrix} \mu \\ \gamma \end{bmatrix},
+  \quad
+  \mathbf{X} = \begin{bmatrix}
+    \mathbf{1} & \mathbf{x}_1 \\
+    \mathbf{1} & \mathbf{x}_2 \\
+    \mathbf{1} & \mathbf{x}_3
+  \end{bmatrix},
+  \quad \text{因此} \quad
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+    21 & 58 \\
+    58 & 196
+  \end{bmatrix}
+\]
+且
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} = \begin{bmatrix}
+    131 \\
+    398
+  \end{bmatrix}.
+\]
+故
+\[
+  \mathbf{b} = \begin{bmatrix} 3.447 \\ 1.011 \end{bmatrix},
+  \qquad
+  \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 853.766,
+  \qquad \text{从而} \qquad
+  \sigma^2 D_0 = 27.234.
+\]
+
+如果我们假定饱和模型 (6.13) 是正确的，则 $D_1 \sim \chi^2(17)$。如果对应于模型 (6.14) 的原假设成立，则 $D_0 \sim \chi^2(19)$，因此
+\[
+  F = \frac{D_0 - D_1}{2\sigma^2} \bigg/ \frac{D_1}{17\sigma^2} \sim \mathrm{F}(2, 17).
+\]
+
+对于这组数据，
+\[
+  F = \frac{16.932}{2} \bigg/ \frac{10.302}{17} = 13.97,
+\]
+表明在调整初始能力倾向的差异后，不同培训方法的成绩得分存在显著差异。这一分析的常规呈现方式见表 6.16。
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 6.15 数据的 ANCOVA 表} % book: Table 6.16
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    变异来源 & 自由度 & 平方和 & 均方 & F \\
+    \midrule
+    均值与协变量 &  2 & 853.766 &       &       \\
+    因子水平     &  2 &  16.932 & 8.466 & 13.97 \\
+    残差         & 17 &  10.302 & 0.606 &       \\
+    \midrule
+    总计         & 21 & 881.000 &       &       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{协方差分析：三条平行线与一条共同直线}
+\supgraphic[0.72]{ch6-ancova.pdf}
+表 6.15 的数据，三种培训方法用三种颜色和标记区分。三条实线是饱和模型 (6.13) 的拟合：斜率相同（$\widehat{\gamma}=0.743$），截距 $\widehat{\mu}_j$ 不同；灰色虚线是简化模型 (6.14) 的一条共同直线（斜率 1.011）。比较两个模型，就是看三条平行线的高低差别是否真实存在。三组学员的初始能力倾向得分不同（方法 A 的平均为 2.14，方法 B 为 3.43），直接比较各组的成绩均值并不公平。把三条直线都读到全体 21 名学员的平均得分 $\bar{x}=2.76$（竖直虚线）处，得到“调整均值”：A 为 4.89，B 为 7.08，C 为 6.75，组间差别比原始均值（4.43、7.57、6.71）小。$F=13.97$ 检验的正是调整之后的这些差别。R 复算的估计值、偏差与 $F$ 值均与正文一致（$P=0.0003$）。
+\end{supfig}
+
+
+ANCOVA 模型很容易用 \texttt{glm} 函数拟合。例如，采用角点参数化的饱和模型在 R 中可用以下命令拟合：
+\begin{RCode}[R 代码（ANCOVA）]
+>res.glm=glm(y~x+method, family=gaussian, data=achieve)
+\end{RCode}
+在 Stata 中则可用以下命令拟合：
+\begin{RCode}[Stata 代码（ANCOVA）]
+.glm y x _Imethod_2 _Imethod_3, family(gaussian) link(identity)
+\end{RCode}
+
+\subsection{一般线性模型}
+
+\term{一般线性模型}{general linear model}这一术语用于指代包含分类解释变量与连续解释变量任意组合的正态线性模型。各因子可以是\term{交叉}{crossed}的（如 6.4.2 节所示），即因子水平的每一种组合下都有观测值。或者，各因子也可以是\term{嵌套}{nested}的，如下例所示。
+
+表 6.17 展示了一个双因子嵌套设计，它代表一项比较两种药物（$\mathrm{A}_1$ 和 $\mathrm{A}_2$）的试验，其中一种药物在三家医院（$\mathrm{B}_1$、$\mathrm{B}_2$ 和 $\mathrm{B}_3$）中测试，另一种在另外两家医院（$\mathrm{B}_4$ 和 $\mathrm{B}_5$）中测试。我们希望比较两种药物的效应，以及使用同一种药物的不同医院之间可能存在的差异。在此情形下，饱和模型为
+\[
+  \mathrm{E}(Y_{jkl}) = \mu + \alpha_1 + \alpha_2 + (\alpha\beta)_{11} + (\alpha\beta)_{12} + (\alpha\beta)_{13} + (\alpha\beta)_{24} + (\alpha\beta)_{25},
+\]
+并需施加若干约束（角点约束为 $\alpha_1 = 0$、$(\alpha\beta)_{11} = 0$ 和 $(\alpha\beta)_{24} = 0$）。医院 $\mathrm{B}_1$、$\mathrm{B}_2$ 和 $\mathrm{B}_3$ 只能在药物 $\mathrm{A}_1$ \emph{内部}进行比较，而医院 $\mathrm{B}_4$ 和 $\mathrm{B}_5$ 只能在 $\mathrm{A}_2$ \emph{内部}进行比较。
+
+\begin{table}[htbp]
+  \centering
+  \caption{嵌套双因子试验} % book: Table 6.17
+  \small
+  \begin{tabular}{lccc@{\qquad}cc}
+    \toprule
+    & \multicolumn{3}{c@{\qquad}}{药物 $\mathrm{A}_1$} & \multicolumn{2}{c}{药物 $\mathrm{A}_2$} \\
+    医院 & $\mathrm{B}_1$ & $\mathrm{B}_2$ & $\mathrm{B}_3$ & $\mathrm{B}_4$ & $\mathrm{B}_5$ \\
+    \midrule
+    响应 & $Y_{111}$ & $Y_{121}$ & $Y_{131}$ & $Y_{241}$ & $Y_{251}$ \\
+    & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+    & $Y_{11n_1}$ & $Y_{12n_2}$ & $Y_{13n_3}$ & $Y_{24n_4}$ & $Y_{25n_5}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+嵌套设计的分析在原则上与交叉因子研究的分析并无不同。一般线性模型的关键假定为：响应变量服从正态分布，响应变量与解释变量呈\emph{线性}关系，且所有响应变量具有相同的方差 $\sigma^2$。对于本章考虑的模型，还假定各响应变量相互独立（不过第 11 章将取消这一假定）。所有这些假定都可以通过残差来检查（6.2.6 节）。如果这些假定不成立（例如，因为残差呈偏态分布），那么通常值得考虑对响应变量作变换，以使正态性假定更合理。一个有用的工具是 \term{Box--Cox 变换}{Box--Cox transformation}（Box 和 Cox，1964），如今许多统计软件都已提供。设 $y$ 为原始变量，$y^*$ 为变换后的变量，则函数
+\[
+  y^* =
+  \begin{cases}
+    \dfrac{y^\lambda - 1}{\lambda}, & \lambda \neq 0 \\[6pt]
+    \log y, & \lambda = 0
+  \end{cases}
+\]
+给出了一族变换。例如，除一个位置平移外，$\lambda = 1$ 使 $y$ 保持不变；$\lambda = \frac{1}{2}$ 对应取平方根；$\lambda = -1$ 对应取倒数；$\lambda = 0$ 对应对数变换。产生“最正态”分布的 $\lambda$ 值可以通过极大似然法来估计。
+
+类似地，对连续解释变量作变换可能改善其与响应变量之间关联的线性程度。或者，我们可以按下一节概述的方法对非线性关联建模。

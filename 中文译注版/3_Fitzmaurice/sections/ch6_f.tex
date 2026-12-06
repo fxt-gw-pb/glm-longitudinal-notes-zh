@@ -1,0 +1,88 @@
+\subsection{计算：在 SAS 中使用 PROC MIXED 拟合参数曲线}
+
+要对随时间重复测量的两个或更多组数据拟合线性趋势模型，我们可以使用表 6.7 给出的示例 SAS 命令。注意，该模型假定协方差矩阵是非结构化的。原则上，也可以考虑关于协方差的其他假定。事实上，当数据在时间上不平衡时，就必须考虑协方差的参数模型；这一主题将在第 7 章中作更详细的讨论。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 拟合线性趋势模型的示例命令} % book: Table 6.7
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group  t;
+    MODEL  y=group  time  group*time / S  CHISQ;
+    REPEATED  t / TYPE=UN  SUBJECT=id  R  RCORR;
+\end{RCode}
+\end{table}
+
+注意，\texttt{CLASS} 语句中包含了一个变量 \texttt{t}。该变量是变量 \texttt{time} 的一个额外副本。二者的区别在于，\texttt{t} 在 \texttt{CLASS} 语句中声明为分类变量，而 \texttt{time} 则没有，它在 \texttt{MODEL} 语句中视为定量协变量。同时保留定量和分类两个版本（\texttt{time} 和 \texttt{t}）的原因在于，尽可能纳入重复效应是一种良好的做法。当设计平衡但因缺失而不完整，或者当研究平衡且完整但数据集中各研究对象的重复测量排列顺序不一致时（例如，数据集先前曾按另一变量排序，就可能出现这种情况），这样做可以确保协方差得到正确估计。对于不平衡数据，往往无法纳入重复效应；此时，必须显式地以测量时刻来定义协方差模型。关于这一点的进一步讨论留待第 7 章。
+
+接下来，我们在表 6.8 中给出拟合二次趋势模型的示例命令。此时 \texttt{MODEL} 语句同时包含 \texttt{time} 和 \texttt{timesqr}，后者只是由 \texttt{time} 的平方（即 $\text{\texttt{time}}^2$）构成的附加变量。注意，\texttt{MODEL} 语句同时包含 \texttt{time} 和 \texttt{timesqr} 的主效应，以及它们与 \texttt{group} 的交互作用。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 拟合二次趋势模型的示例命令} % book: Table 6.8
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group  t;
+    MODEL  y=group  time  timesqr  group*time  group*timesqr / S  CHISQ;
+    REPEATED  t / TYPE=UN  SUBJECT=id  R  RCORR;
+\end{RCode}
+\end{table}
+
+最后，我们给出拟合样条模型的示例命令。我们在表 6.9 中给出 SAS 命令，用于拟合在 $\text{\texttt{time}} = 4$ 处含单个结点的模型。\texttt{MODEL} 语句包含 \texttt{time} 和 \texttt{time\_4}，其中 \texttt{time\_4} 是表示 $(\text{\texttt{time}} - 4)_+$ 的派生变量。后一变量可在 SAS 中方便地按如下方式计算：
+\[
+  \text{\texttt{time\_4}} = \mathrm{MAX}(\text{\texttt{time}} - 4, 0);
+\]
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 拟合结点位于 $\text{\texttt{time}} = 4$ 的样条模型的示例命令} % book: Table 6.9
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group  t;
+    MODEL  y=group  time  time_4  group*time  group*time_4 / S  CHISQ;
+    REPEATED  t / TYPE=UN  SUBJECT=id  R  RCORR;
+\end{RCode}
+\end{table}
+
+\subsection{延伸阅读}
+
+Hand 和 Taylor（1987）一书的第 3.5 节对如何用多项式趋势描述随时间的变化模式作了简明清晰的讨论。关于样条和分段线性回归的一般性讨论，见 Neter 等（1996）的第 11 章（第 11.5 节）。
+
+\paragraph{文献评注}
+
+用简单参数曲线描述平均响应随时间的变化，源于增长曲线分析。Wishart（1938）、Box（1950）和 Rao（1958）发展了增长曲线的估计与检验方法。Potthoff 和 Roy（1964）将基于 MANOVA 的重复测量分析推广到了增长曲线；Rao（1965）、Khatri（1966）以及 Grizzle 和 Allen（1969）则提出了其他表述形式。
+
+关于样条模型的精彩讨论，见 Ruppert 等（2003）的第 3 章及其所引文献。
+
+\subsection*{习题}
+\addcontentsline{toc}{subsection}{习题}
+
+\begin{enumerate}[label=\textbf{6.\arabic*}, leftmargin=*]
+  \item 在一项关于体重增加的研究中（Box，1950），研究者将 30 只大鼠随机分配至三个处理组：处理 1 为对照（不加添加剂）；处理 2 和处理 3 在大鼠饮用水中加入两种不同的添加剂（分别为 thiouracil 和 thyroxin）。在基线（第 0 周）以及第 1、2、3 和 4 周测量体重（单位：克）。由于研究开始时发生意外，无法获得 thyroxin 组中 3 只大鼠的数据。
+
+  原始数据存储于外部文件：\texttt{rat.dat}
+
+  数据集的每一行包含以下 7 个变量：
+
+  ID\quad Group\quad $\mathrm{Y}_1$\quad $\mathrm{Y}_2$\quad $\mathrm{Y}_3$\quad $\mathrm{Y}_4$\quad $\mathrm{Y}_5$
+
+  \emph{注}：变量 Group 的编码为 1 $=$ 对照，2 $=$ thiouracil，3 $=$ thyroxin。
+
+  \begin{enumerate}[label=\textbf{6.1.\arabic*}, leftmargin=*]
+    \item 在同一张图上绘制时间图，展示三组的平均体重随时间（单位：周）的变化。描述三组时间趋势的总体特征。
+
+    \item 从外部文件读入数据，并将其整理为“单变量”或“长”格式，每个研究对象对应五条“记录”。
+
+    \item 假定各组在整个研究期间的增加速率近似恒定。在假定非结构化协方差矩阵的前提下，构造检验，以判断各组的增加速率是否存在差异。
+
+    \item 根据习题 6.1.3 得到的结果，在同一张图上绘制时间图，展示三个处理组的\emph{估计}平均体重随时间（单位：周）的变化。
+
+    \item 根据习题 6.1.3 的结果，对照组（第 1 组）平均体重的估计增加速率是多少？thiouracil 组（第 2 组）平均体重的估计增加速率是多少？thyroxin 组（第 3 组）平均体重的估计增加速率是多少？
+
+    \item 研究者推测体重会增加，但增加速率在临近研究结束时会趋于平缓。他们还推测，这种变化模式在三个处理组之间可能存在差异。在假定非结构化协方差矩阵的前提下，构造针对这一假设的检验。
+
+    \item 比较并对照习题 6.1.3 和习题 6.1.6 的结果。仅包含时间线性趋势的模型能否恰当地解释三个处理组的变化模式？给出支持你结论的结果。
+
+    \item 根据前面所有分析的结果，关于添加剂对体重变化模式的影响可以得出什么结论？
+  \end{enumerate}
+\end{enumerate}

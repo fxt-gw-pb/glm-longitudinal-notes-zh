@@ -1,0 +1,108 @@
+\section{Poisson 回归与对数线性模型}
+
+\subsection{引言}
+
+事件发生的次数是一种常见的数据形式。\term{计数}{count}或\term{频数}{frequency}数据的例子包括：经过北昆士兰海岸的热带气旋次数（1.6.5 节），或汇总调查回答的列联表中每个单元格的人数（例如，住房条件的满意度评分，习题 8.2）。
+
+计数数据常采用 \term{Poisson 分布}{Poisson distribution}$\mathrm{Po}(\mu)$ 建模。若 $Y$ 为事件发生次数，其概率分布可写作
+\[
+  f(y) = \frac{\mu^y e^{-\mu}}{y!}, \quad y = 0, 1, 2, \ldots,
+\]
+其中 $\mu$ 为平均发生次数。可以证明 $\mathrm{E}(Y) = \mu$ 且 $\mathrm{var}(Y) = \mu$（见习题 3.4）。
+
+参数 $\mu$ 需要谨慎定义。它常常需要表述为率，例如，每 100 名进店顾客中购买某一特定商品的平均人数。对于机动车碰撞事故，率参数可以有多种不同的定义方式：每 1,000 人口的碰撞次数、每 1,000 名持证驾驶员的碰撞次数、每 1,000 辆机动车的碰撞次数，或机动车每行驶 100,000 公里的碰撞次数。定义中还应包含时间尺度；例如，机动车碰撞率通常规定为年率（如每年每 100,000 公里的碰撞次数），而热带气旋的发生率则对应澳大利亚东北部 11 月至 4 月的气旋季。更一般地，率按“暴露”单位来规定；例如，进店顾客“暴露”于购买目标商品的机会。对于职业伤害，每位工人在工作期间处于暴露状态，因此该率可以按“处于风险中”的人年数来定义。
+
+解释变量对响应 $Y$ 的效应通过参数 $\mu$ 建模。本章介绍适用于两种情形的模型。
+
+第一种情形下，事件对应着不同的暴露量，在对事件发生率建模时必须将其考虑在内。这种情形使用 \term{Poisson 回归}{Poisson regression}。其余解释变量（除暴露外）可以是连续变量，也可以是分类变量。
+
+第二种情形下，暴露量是恒定的（因此与模型无关），且解释变量通常为分类变量。若解释变量只有少数几个，数据会汇总为一张交叉分类表。响应变量是表中每个单元格的频数或计数，用于定义该表的变量均作为解释变量处理。研究设计可能意味着单元格频数存在某些约束（例如，表中各行的总计可能相等），建模时需要将这些约束考虑在内。适用于这种情形的广义线性模型称为\term{对数线性模型}{log-linear model}，该名称主要描述了连接函数的作用。
+
+下一节介绍 Poisson 回归，并用一个数值例子说明相关概念与方法，包括模型检查与推断。随后各节阐述受不同约束的计数数据概率分布之间的关系，以及可用于分析此类数据的对数线性模型。
+
+\subsection{Poisson 回归}
+
+设 $Y_1, \ldots, Y_N$ 为相互独立的随机变量，其中 $Y_i$ 表示第 $i$ 种协变量模式在暴露量 $n_i$ 下观测到的事件数。$Y_i$ 的期望值可写作
+\[
+  \mathrm{E}(Y_i) = \mu_i = n_i \theta_i.
+\]
+
+例如，设 $Y_i$ 为某一特定品牌与型号汽车的保险理赔次数。它取决于该车型投保的汽车数量 $n_i$，以及影响 $\theta_i$ 的其他变量，例如车龄和使用地点。下标 $i$ 用于表示品牌与型号、车龄、使用地点等的不同组合。
+
+$\theta_i$ 对解释变量的依赖通常建模为
+\begin{equation}
+  \theta_i = e^{\mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}}. \tag{9.1}
+\end{equation}
+因此，广义线性模型为
+\begin{equation}
+  \mathrm{E}(Y_i) = \mu_i = n_i e^{\mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}}; \quad Y_i \sim \mathrm{Po}(\mu_i). \tag{9.2}
+\end{equation}
+自然连接函数是对数函数
+\begin{equation}
+  \log \mu_i = \log n_i + \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}. \tag{9.3}
+\end{equation}
+方程 (9.3) 与通常的线性成分设定有所不同，因为它包含了 $\log n_i$ 一项。该项称为\term{偏移量}{offset}。它是一个已知常数，很容易纳入估计过程。与通常一样，$\mathbf{x}_i$ 和 $\boldsymbol{\beta}$ 分别描述协变量模式和参数。
+
+对于用指示变量表示的二分类解释变量，若该因子不存在则 $x_j = 0$，若存在则 $x_j = 1$。该因子存在与不存在的\term{率比}{rate ratio}$RR$，由式 (9.1) 可得
+\[
+  RR = \frac{\mathrm{E}(Y_i \mid \text{存在})}{\mathrm{E}(Y_i \mid \text{不存在})} = e^{\beta_j},
+\]
+前提是其余所有解释变量保持不变。类似地，对于连续解释变量 $x_k$，每增加一个单位都会对率 $\mu$ 产生 $e^{\beta_k}$ 的乘性效应。因此，参数估计值常在指数尺度 $e^{\beta}$ 上按率之比来解释。
+
+关于参数 $\beta_j$ 的假设可以用 Wald 统计量、得分统计量或似然比统计量来检验。置信区间也可类似地估计。例如，对于参数 $\beta_j$，近似有
+\begin{equation}
+  \frac{b_j - \beta_j}{s.e.(b_j)} \sim \mathrm{N}(0, 1). \tag{9.4}
+\end{equation}
+或者，也可以通过比较适当定义的嵌套模型的拟合优度来检验假设（见第 5 章）。
+
+拟合值为
+\[
+  \widehat{Y}_i = \widehat{\mu}_i = n_i e^{\mathbf{x}_i^{\mathrm{T}} \mathbf{b}}, \quad i = 1, \ldots, N.
+\]
+这些拟合值常记为 $e_i$，因为它们是期望值 $\mathrm{E}(Y_i) = \mu_i$ 的估计值。由于对 Poisson 分布有 $\mathrm{var}(Y_i) = \mathrm{E}(Y_i)$，$Y_i$ 的标准误由 $\sqrt{e_i}$ 估计，因此 \term{Pearson 残差}{Pearson residuals}为
+\begin{equation}
+  r_i = \frac{o_i - e_i}{\sqrt{e_i}}, \tag{9.5}
+\end{equation}
+其中 $o_i$ 表示 $Y_i$ 的观测值。如 6.2.6 节所述，这些残差可进一步改进为
+\[
+  r_{pi} = \frac{o_i - e_i}{\sqrt{e_i}\sqrt{1 - h_i}},
+\]
+其中杠杆值 $h_i$ 是帽子矩阵主对角线上的第 $i$ 个元素。
+
+对于 Poisson 分布，式 (9.5) 给出的残差与卡方拟合优度统计量满足关系
+\[
+  X^2 = \sum r_i^2 = \sum \frac{(o_i - e_i)^2}{e_i},
+\]
+这正是列联表中卡方统计量的常用定义。
+
+Poisson 模型的偏差已在 5.6.3 节给出，可写作
+\begin{equation}
+  D = 2 \sum [o_i \log(o_i / e_i) - (o_i - e_i)]. \tag{9.6}
+\end{equation}
+
+然而，对于大多数模型有 $\sum o_i = \sum e_i$（见习题 9.1），因此偏差简化为
+\begin{equation}
+  D = 2 \sum [o_i \log(o_i / e_i)]. \tag{9.7}
+\end{equation}
+
+\term{偏差残差}{deviance residuals}是式 (9.6) 中 $D$ 的各个分量，
+\begin{equation}
+  d_i = \mathrm{sign}(o_i - e_i) \sqrt{2 [o_i \log(o_i / e_i) - (o_i - e_i)]}, \quad i = 1, \ldots, N \tag{9.8}
+\end{equation}
+从而有 $D = \sum d_i^2$。
+
+拟合优度统计量 $X^2$ 与 $D$ 密切相关。利用 7.5 节给出的 Taylor 级数展开
+\[
+  o \log\left(\frac{o}{e}\right) = (o - e) + \frac{1}{2} \frac{(o - e)^2}{e} + \ldots
+\]
+由式 (9.6) 可近似得到
+\begin{align*}
+  D &= 2 \sum_{i=1}^{N} \left[ (o_i - e_i) + \frac{1}{2} \frac{(o_i - e_i)^2}{e_i} - (o_i - e_i) \right] \\
+    &= \sum_{i=1}^{N} \frac{(o_i - e_i)^2}{e_i} = X^2.
+\end{align*}
+
+统计量 $D$ 和 $X^2$ 可以直接用作拟合优度度量，因为它们可直接由数据和拟合模型算出（不涉及像正态分布中的 $\sigma^2$ 那样的多余参数）。可以将它们与自由度为 $N - p$ 的中心卡方分布比较，其中 $p$ 为估计的参数个数。卡方分布对 $X^2$ 抽样分布的近似往往优于对 $D$ 抽样分布的近似（见 7.5 节）。
+
+一些软件还会提供另外两个汇总统计量：似然比卡方统计量和伪 $R^2$。它们基于两个模型的对数似然函数最大值之比较：其一是不含协变量、所有 $Y_i$ 具有相同率参数 $\beta_1$ 的最小模型 $\log \mu_i = \log n_i + \beta_1$，其二是含 $p$ 个参数的模型 (9.3)。似然比卡方统计量 $C = 2\,[l(\mathbf{b}) - l(\mathbf{b}_{\mathrm{min}})]$ 通过与自由度为 $p - 1$ 的中心卡方分布比较，对假设 $\beta_2 = \ldots = \beta_p = 0$ 给出整体检验（见习题 7.4）。非正式地，伪 $R^2 = [l(\mathbf{b}_{\mathrm{min}}) - l(\mathbf{b})] / l(\mathbf{b}_{\mathrm{min}})$ 提供了一个直观的拟合度量。
+
+其他诊断，如 delta-beta 及相关统计量，同样适用于 Poisson 模型。

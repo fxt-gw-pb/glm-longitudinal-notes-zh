@@ -1,0 +1,137 @@
+\subsection{延伸阅读}
+
+Collett（1991）的第 6.7 节对二分类数据的随机效应模型作了较为非技术性的讨论。Agresti（2002）的第 12 章对分类数据的广义线性混合效应模型作了详细但在数学上更具挑战性的阐述。
+
+\paragraph{文献评注}
+
+广义线性混合效应模型的理论基础可追溯至 Skellam（1948）对 beta-二项分布的引入。自那时起，关于广义线性混合效应模型的统计学文献迅速增长。该领域的若干重要文献包括 Cox（1970）、Pierce 和 Sands（1975）、Williams（1982）、Stiratelli 等（1984）、Anderson 和 Aitkin（1985）、Gilmour 等（1985）、Wong 和 Mason（1985）、Schall（1991）、Zeger 和 Karim（1991）、Breslow 和 Clayton（1993）以及 Hedeker 和 Gibbons（1994）。Molenberghs 等（2010）提出了一大类广义线性模型，通过引入两组单独的随机效应，同时处理过度离散与相关。
+
+前文介绍的边际极大似然法基于数值积分似然函数，需要计算对随机效应的积分。计算该积分通常采用一种称为自适应 Gauss 求积的方法，Pinheiro 和 Bates（1995）对其作了详细阐述；另见 Anderson 和 Aitkin（1985）以及 Hedeker 和 Gibbons（1994，1996）。Lesaffre 和 Spiessens（2001）给出了一个引人注目的例子，说明拟合广义线性混合效应模型时使用过少求积点的危害；另见习题 14.1.10。Stiratelli 等（1984）提出了另一种近似方法，由此导出一种称为惩罚准似然（PQL）的方法。Breslow 和 Lin（1995）以及 Lin 和 Breslow（1996）介绍了一种基于高阶 Laplace 近似的更精确近似方法。
+
+最后，Neyman 和 Scott（1948）定义了所谓的附带参数问题，并表明当模型参数的个数随观测数目增长时，极大似然估计（MLE）可能会出现问题。Andersen（1970）讨论了条件似然的使用以及条件 ML 估计量的性质。在纵向数据情形下，Conaway（1992）和 Rathouz（2004）讨论了不完整响应数据的条件 ML 估计。
+
+\subsection*{习题}
+\addcontentsline{toc}{subsection}{习题}
+
+\begin{enumerate}[label=\textbf{14.\arabic*}, leftmargin=*]
+  \item 在一项比较两种用于治疗趾甲感染的口服抗真菌治疗（200 mg/天 Itraconazole 与 250 mg/天 Terbinafine）的随机、双盲、平行组、多中心研究中（De Backer 等，1998；另见 Lesaffre 和 Spiessens，2001），患者在基线（第 0 周）以及此后的第 4、8、12、24、36 和 48 周接受了甲剥离程度（甲板与甲床分离的程度）评估。甲剥离结局变量为二分类变量（无或轻度对比中度或重度）。该二分类结局在 294 名患者上进行了评估，共包含 1908 次测量。分析的主要目的是比较两种口服抗真菌治疗（Itraconazole 和 Terbinafine）在研究期间对二分类甲剥离结局概率变化的影响。
+
+  原始数据存储于外部文件：\texttt{toenail.dat}
+
+  数据集的每一行包含以下 5 个变量：
+
+  ID\quad Y\quad Treatment\quad Month\quad Visit
+
+  \emph{注}：二分类甲剥离结局变量 $Y$ 的编码为 0 $=$ 无或轻度，1 $=$ 中度或重度。分类变量 Treatment 的编码为 1 $=$ Terbinafine，0 $=$ Itraconazole。变量 Month 表示测量的确切时间（单位：月）。变量 Visit 表示随访编号（随访编号 1--7 分别对应第 0、4、8、12、24、36 和 48 周的计划随访）。
+
+  \begin{enumerate}[label=\textbf{14.1.\arabic*}, leftmargin=*]
+    \item 首先，考虑一个针对中度或重度甲剥离对数比值的\emph{边际}模型。使用 GEE 拟合一个模型，假定对数比值随时间呈线性趋势，两个处理组具有共同截距但斜率不同：
+    \[
+      \mathrm{logit}\{E(Y_{ij})\} = \beta_1 + \beta_2\,\mathrm{Month}_{ij} + \beta_3\,\mathrm{Treatment}_i \times \mathrm{Month}_{ij}.
+    \]
+
+    假定重复二分类响应之间的关联具有“可交换”对数比值比（若可用软件不允许以对数比值比参数化个体内关联，则改用“可交换”相关）。
+
+    \item 该模型中 $\beta_2$ 的解释是什么？
+
+    \item 该模型中 $\beta_3$ 的解释是什么？
+
+    \item 根据习题 14.1.1 的分析结果，关于处理对中度或重度甲剥离的对数比值随时间变化的效应，你可以得出什么结论？给出支持你结论的结果。
+
+    \item 接下来，考虑一个具有随机变化截距的广义线性混合效应模型，用以描述患者特异的中度或重度甲剥离对数比值。使用极大似然法（ML）拟合一个模型，使对数比值随时间呈线性趋势，并允许斜率依赖于处理组：
+    \[
+      \mathrm{logit}\{E(Y_{ij} \mid b_i)\} = (\beta_1 + b_i) + \beta_2\,\mathrm{Month}_{ij} + \beta_3\,\mathrm{Treatment}_i \times \mathrm{Month}_{ij},
+    \]
+    其中假定在给定 $b_i$ 的条件下，$Y_{ij}$ 服从 Bernoulli 分布。假定 $b_i \sim N(0, \sigma_b^2)$。
+
+    \item $\sigma_b^2$ 的估计值是多少？请解释该估计方差的大小。
+
+    \item $\beta_2$ 估计值的解释是什么？
+
+    \item $\beta_3$ 估计值的解释是什么？
+
+    \item 比较并对照边际模型与混合效应模型得到的 $\beta_3$ 估计值。它们为何可能不同？
+
+    \item 依次增加所用求积点的个数，重复习题 14.1.5 的分析。比较求积点个数分别为 2、5、10、20、30 和 50 时模型参数的估计值与标准误。结果是否依赖于求积点的个数？
+  \end{enumerate}
+
+  \item 皮肤癌预防研究是一项随机、双盲、安慰剂对照临床试验，旨在评估 $\beta$-胡萝卜素预防高危研究对象非黑色素瘤皮肤癌的效果（Greenberg 等，1989，1990；另见 Stukel，1993）。共有 1805 名研究对象被随机分配接受安慰剂或每日 50 mg $\beta$-胡萝卜素，持续 5 年。研究对象每年接受一次检查，若怀疑癌变则行活检，以确定自上次检查以来新发皮肤癌的数目。结局变量是每年新发皮肤癌数目的计数。该结局在 1683 名研究对象上进行了评估，共包含 7081 次测量。分析的主要目的是比较 $\beta$-胡萝卜素对皮肤癌发生率的影响。
+
+  原始数据存储于外部文件：\texttt{skin.dat}
+
+  数据集的每一行包含以下 9 个变量：
+
+  ID\quad Center\quad Age\quad Skin\quad Gender\quad Exposure\quad Y\quad Treatment\quad Year
+
+  \emph{注}：结局变量 $Y$ 是每年新发皮肤癌数目的计数。分类变量 Treatment 的编码为 1 $=$ $\beta$-胡萝卜素，0 $=$ 安慰剂。变量 Year 表示随访年份。分类变量 Gender 的编码为 1 $=$ 男性，0 $=$ 女性。分类变量 Skin 表示皮肤类型，编码为 1 $=$ 易晒伤，0 $=$ 其他。变量 Exposure 是既往皮肤癌数目的计数。变量 Age 是每位研究对象在随机化时的年龄（单位：岁）。
+
+  \begin{enumerate}[label=\textbf{14.2.\arabic*}, leftmargin=*]
+    \item 考虑一个具有随机变化截距的广义线性混合效应模型，用以描述个体特异的皮肤癌对数发生率。使用极大似然法（ML）拟合一个模型，使对数发生率随时间呈线性趋势，并允许斜率依赖于处理组：
+    \[
+      \log\{E(Y_{ij} \mid b_i)\} = (\beta_1 + b_i) + \beta_2\,\mathrm{Year}_{ij} + \beta_3\,\mathrm{Treatment}_i \times \mathrm{Year}_{ij},
+    \]
+    其中假定在给定 $b_i$ 的条件下，$Y_{ij}$ 服从 Poisson 分布。假定 $b_i \sim N(0, \sigma_b^2)$。
+
+    \item $\sigma_b^2$ 的估计值是多少？请解释该估计方差的大小。
+
+    \item $\beta_2$ 估计值的解释是什么？
+
+    \item $\beta_3$ 估计值的解释是什么？
+
+    \item 根据习题 14.2.1 的分析结果，关于 $\beta$-胡萝卜素对皮肤癌对数发生率的效应，你可以得出什么结论？给出支持你结论的结果。
+
+    \item 获取每位研究对象随机效应的预测值（经验 BLUP）。
+    \begin{enumerate}[label=(\alph*), leftmargin=*]
+      \item 计算预测值的样本方差。该值与习题 14.2.2 中得到的 $\sigma_b^2$ 估计值相比如何？二者为何可能不同？
+
+      \item 绘制预测值分别对年龄和既往皮肤癌数目计数的图。你可以得出什么结论？
+    \end{enumerate}
+
+    \item 在调整皮肤类型、年龄和既往皮肤癌数目计数后，重复习题 14.2.1 的分析。关于 $\beta$-胡萝卜素对调整后皮肤癌对数发生率的效应，你可以得出什么结论？
+  \end{enumerate}
+
+  \item 在美国国立精神卫生研究所（NIMH）精神分裂症协作研究中，437 名患者被随机分配接受四种药物之一：安慰剂、chlorpromazine、fluphenazine 或 thioridazine；后三种药物均为抗精神病药物。研究方案规定在第 0、1、3 和 6 周进行纵向测量。极小一部分患者还在第 2、4 和 5 周接受了额外测量。所关注的结局变量是一个衡量“病情严重程度”的四级有序量表，取自住院患者多维精神病学量表（Lorr 和 Klett，1966）的第 79 条目。该有序量表的四个类别分别对应：1 $=$ “正常或边缘性精神疾病”，2 $=$ “轻度或中度患病”，3 $=$ “明显患病”，4 $=$ “重度或极重度患病”（Gibbons 和 Hedeker，1994；另见 Hedeker 和 Gibbons，2006）。本研究中存在大量流失，尤其是在安慰剂组中；但就本习题而言，可以忽略缺失数据对分析的潜在影响。分析的主要目的是评估研究期间获得更有利响应的比值变化，并确定抗精神病药物治疗是否对这些变化有影响。
+
+  原始数据存储于外部文件：\texttt{schizophrenia.dat}
+
+  数据集的每一行包含以下 4 个变量：
+
+  ID\quad Y\quad Trt\quad Week
+
+  \emph{注}：有序结局变量 $Y$ 的编码为 1 $=$ “正常或边缘性精神疾病”，2 $=$ “轻度或中度患病”，3 $=$ “明显患病”，4 $=$ “重度或极重度患病”。分类处理变量 Trt 的编码为 1 $=$ 抗精神病药物，0 $=$ 安慰剂；也就是说，三种抗精神病药物（chlorpromazine、fluphenazine 或 thioridazine）合并为一个组，与安慰剂进行比较。变量 Week 表示测量的时间（单位：周）。
+
+  \begin{enumerate}[label=\textbf{14.3.\arabic*}, leftmargin=*]
+    \item 考虑一个具有随机变化截距和斜率的比例优势模型，用以描述患者特异的响应累积对数比值。使用极大似然法（ML）拟合一个模型，使累积对数比值随时间呈线性趋势，并允许斜率依赖于处理组：
+    \begin{align*}
+      \log\left\{ \frac{\Pr(Y_{ij} \le k \mid b_i)}{\Pr(Y_{ij} > k \mid b_i)} \right\} &= \alpha_k + \beta_1\,\mathrm{Trt}_i + \beta_2\,\mathrm{Week}_{ij} \\
+      &\quad + \beta_3\,\mathrm{Trt}_i \times \mathrm{Week}_{ij} + b_{1i} + b_{2i}\,\mathrm{Week}_{ij},
+    \end{align*}
+    其中假定在给定 $b_{1i}$ 和 $b_{2i}$ 的条件下，$Y_{ij}$ 服从多项分布。假定 $b_{1i}$ 和 $b_{2i}$ 服从二元正态分布，均值为零，协方差矩阵为 $2 \times 2$ 矩阵 $G$。
+
+    \item $\beta_2$ 估计值的解释是什么？
+
+    \item $\beta_3$ 估计值的解释是什么？
+
+    \item 根据习题 14.3.1 的分析结果，关于抗精神病药物治疗对获得更有利响应的对数比值随时间变化的效应，你可以得出什么结论？给出支持你结论的结果。
+
+    \item 用平方根变换后的时间替代时间（单位：周），重复习题 14.3.1 的分析：
+    \begin{align*}
+      \log\left\{ \frac{\Pr(Y_{ij} \le k \mid b_i)}{\Pr(Y_{ij} > k \mid b_i)} \right\} &= \alpha_k + \beta_1\,\mathrm{Trt}_i + \beta_2\,\sqrt{\mathrm{Week}_{ij}} \\
+      &\quad + \beta_3\,\mathrm{Trt}_i \times \sqrt{\mathrm{Week}_{ij}} + b_{1i} + b_{2i}\,\sqrt{\mathrm{Week}_{ij}}.
+    \end{align*}
+
+    \item 根据习题 14.3.5 的结果，估计接受安慰剂的患者在第 6 周相对于基线获得更有利响应的比值变化。
+
+    \item 根据习题 14.3.5 的结果，估计接受抗精神病药物治疗的患者在第 6 周相对于基线获得更有利响应的比值变化。
+
+    \item 根据习题 14.3.5 的结果，预计大约有多少百分比接受安慰剂的患者会随时间表现出改善？
+
+    \item 根据习题 14.3.5 的结果，预计大约有多少百分比接受抗精神病药物治疗的患者会随时间表现出改善？
+
+    \item 根据习题 14.3.5 的分析结果，关于抗精神病药物治疗对获得更有利响应的对数比值随时间变化的效应，你可以得出什么结论？给出支持你结论的结果。
+
+    \item 在习题 14.3.1 中，假定累积对数比值的变化与时间（单位：周）呈线性关系。在习题 14.3.5 中，假定累积对数比值的变化与平方根变换后的时间（$\sqrt{\mathrm{weeks}}$）呈线性关系。这两个模型中哪一个对数据的拟合似乎更好？给出支持你结论的结果。
+
+    \item 依次增加所用求积点的个数，重复习题 14.3.5 的分析。比较求积点个数分别为 2、5、10、20、30 和 50 时模型参数的估计值与标准误。结果是否依赖于求积点的个数？
+  \end{enumerate}
+\end{enumerate}

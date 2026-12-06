@@ -1,0 +1,27 @@
+% 第 17.2 节：三类缺失数据机制下，响应指示变量 R_i 依赖什么。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgrey}{HTML}{555555}\definecolor{okgreen}{HTML}{009E73}
+\begin{center}
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  v/.style={draw=okgrey,thick,rounded corners=2pt,minimum width=11mm,minimum height=8mm,inner sep=1pt,fill=white},
+  vm/.style={v,dashed,fill=black!4},
+  r/.style={draw=okverm,very thick,circle,minimum size=9mm,inner sep=0pt,fill=okverm!8},
+  ar/.style={-{Stealth[length=5pt]},thick,okgrey},
+  arx/.style={-{Stealth[length=5pt]},very thick,okverm},
+  lb/.style={font=\footnotesize,align=flush center,text=black!75}]
+\foreach \k/\title/\sub/\xo/\yo/\ym in {0/MCAR/{$R_i$ 只与 $X_i$ 有关}/1/0/0, 1/MAR/{给定 $X_i$ 与 $Y_i^O$，与 $Y_i^M$ 无关}/1/1/0, 2/NMAR/{给定 $X_i$ 与 $Y_i^O$，仍与 $Y_i^M$ 有关}/1/1/1} {
+\begin{scope}[xshift=\k*5.2cm]
+  \node[lb,font=\small\bfseries] at (1.6,2.75) {\title};
+  \node[v] (x) at (0,1.6) {$X_i$};
+  \node[v] (yo) at (1.6,1.6) {$Y_i^O$};
+  \node[vm] (ym) at (3.2,1.6) {$Y_i^M$};
+  \node[r] (r) at (1.6,0) {$R_i$};
+  \draw[ar] (x) -- (yo); \draw[okblue,thick,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (yo) -- (ym);
+  \ifnum\xo=1 \draw[arx] (x) -- (r); \fi
+  \ifnum\yo=1 \draw[arx] (yo) -- (r); \fi
+  \ifnum\ym=1 \draw[arx] (ym) -- (r); \fi
+  \node[lb] at (1.6,-0.95) {\sub};
+\end{scope}}
+\node[lb,text=black!60] at (6.8,-1.7) {实线框：观测到的量；虚线框：缺失的部分；橙色箭头：缺失过程依赖的量；蓝色双箭头：同一研究对象的反复测量彼此相关};
+\end{tikzpicture}}
+\end{center}

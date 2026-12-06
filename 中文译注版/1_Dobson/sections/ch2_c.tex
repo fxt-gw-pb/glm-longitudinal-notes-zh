@@ -1,0 +1,68 @@
+这两个模型表面上似乎并无差异，这一情况可通过检验原假设 $\mathrm{H}_0$（对应模型 (2.6)）与备择假设 $\mathrm{H}_1$（对应模型 (2.7)）来考察。若 $\mathrm{H}_0$ 正确，则最小值 $\widehat{S}_1$ 与 $\widehat{S}_0$ 应几乎相等。若数据支持该假设，我们便有理由选用更简单的模型 (2.6) 来描述数据。另一方面，若更一般的假设 $\mathrm{H}_1$ 为真，则 $\widehat{S}_0$ 应远大于 $\widehat{S}_1$，此时模型 (2.7) 更为合适。
+
+为评估数值 $\widehat{S}_1$ 与 $\widehat{S}_0$ 的相对大小，我们需要利用相应随机变量的抽样分布：
+\[
+  \widehat{S}_1 = \sum_{j=1}^{J} \sum_{k=1}^{K} (Y_{jk} - a_j - b_j x_{jk})^2
+\]
+和
+\[
+  \widehat{S}_0 = \sum_{j=1}^{J} \sum_{k=1}^{K} (Y_{jk} - a_j - b x_{jk})^2.
+\]
+可以证明（见习题 2.3），
+\begin{align*}
+  \widehat{S}_1 &= \sum_{j=1}^{J} \sum_{k=1}^{K} [Y_{jk} - (\alpha_j + \beta_j x_{jk})]^2 - K \sum_{j=1}^{J} (\overline{Y}_j - \alpha_j - \beta_j \bar{x}_j)^2 \\
+  &\quad - \sum_{j=1}^{J} (b_j - \beta_j)^2 \Bigl(\sum_{k=1}^{K} x_{jk}^2 - K \bar{x}_j^2\Bigr)
+\end{align*}
+且随机变量 $Y_{jk}$、$\overline{Y}_j$ 与 $b_j$ 均相互独立，并服从如下分布：
+\begin{align*}
+  Y_{jk} &\sim \mathrm{N}(\alpha_j + \beta_j x_{jk}, \sigma^2), \\
+  \overline{Y}_j &\sim \mathrm{N}(\alpha_j + \beta_j \bar{x}_j, \sigma^2 / K), \\
+  b_j &\sim \mathrm{N}\Bigl(\beta_j, \sigma^2 / \Bigl(\sum_{k=1}^{K} x_{jk}^2 - K \bar{x}_j^2\Bigr)\Bigr).
+\end{align*}
+
+因此，$\widehat{S}_1 / \sigma^2$ 是服从正态分布的随机变量平方和的线性组合。一般而言，共有 $JK$ 个随机变量 $(Y_{jk} - \alpha_j - \beta_j x_{jk})^2 / \sigma^2$、$J$ 个随机变量 $(\overline{Y}_j - \alpha_j - \beta_j \bar{x}_j)^2 K / \sigma^2$ 以及 $J$ 个随机变量 $(b_j - \beta_j)^2 (\sum_k x_{jk}^2 - K \bar{x}_j^2) / \sigma^2$。它们均相互独立，且各自服从 $\chi^2(1)$ 分布。由 1.5 节中卡方分布的性质可得，$\widehat{S}_1 / \sigma^2 \sim \chi^2(JK - 2J)$。类似地，若 $\mathrm{H}_0$ 正确，则 $\widehat{S}_0 / \sigma^2 \sim \chi^2[JK - (J + 1)]$。在本例中 $J = 2$，故 $\widehat{S}_1 / \sigma^2 \sim \chi^2(2K - 4)$ 且 $\widehat{S}_0 / \sigma^2 \sim \chi^2(2K - 3)$。在每种情形下，自由度均等于观测数减去所估计的参数个数。
+
+\begin{supnote}
+原书说 $Y_{jk}$、$\overline{Y}_j$ 与 $b_j$“均相互独立”，这个说法不严格：$\overline{Y}_j$ 和 $b_j$ 都是由 $Y_{jk}$ 算出来的，不会与 $Y_{jk}$ 独立。推导真正用到的是把上面 $\widehat{S}_1$ 的式子移项：
+\[
+  \sum_{j=1}^{J}\sum_{k=1}^{K}\bigl[Y_{jk}-(\alpha_j+\beta_j x_{jk})\bigr]^2
+  = \widehat{S}_1 + K\sum_{j=1}^{J}(\overline{Y}_j-\alpha_j-\beta_j\bar{x}_j)^2
+  + \sum_{j=1}^{J}(b_j-\beta_j)^2\Bigl(\sum_{k=1}^{K}x_{jk}^2-K\bar{x}_j^2\Bigr).
+\]
+左边除以 $\sigma^2$ 服从 $\chi^2(JK)$；右边三项的自由度分别是 $JK-2J$、$J$、$J$，加起来正好是 $JK$。由 1.5 节的结果，右边三项相互独立，且 $\widehat{S}_1/\sigma^2\sim\chi^2(JK-2J)$。也就是说，相互独立的是 $\widehat{S}_1$、$\overline{Y}_j$ 和 $b_j$。
+\end{supnote}
+
+若 $\beta_1$ 与 $\beta_2$ 不相等（对应 $\mathrm{H}_1$），则 $\widehat{S}_0 / \sigma^2$ 服从自由度为 $JK - (J + 1)$ 的非中心卡方分布。另一方面，只要模型 (2.7) 能很好地描述数据，$\widehat{S}_1 / \sigma^2$ 便服从自由度为 $JK - 2J$ 的中心卡方分布。
+
+统计量 $\widehat{S}_0 - \widehat{S}_1$ 表示模型 (2.7) 相比模型 (2.6) 在拟合上的改进。若 $\mathrm{H}_0$ 正确，则
+\[
+  \frac{1}{\sigma^2}(\widehat{S}_0 - \widehat{S}_1) \sim \chi^2(J - 1).
+\]
+若 $\mathrm{H}_0$ 不正确，则 $(\widehat{S}_0 - \widehat{S}_1) / \sigma^2$ 服从非中心卡方分布。然而，由于 $\sigma^2$ 未知，我们无法将 $(\widehat{S}_0 - \widehat{S}_1) / \sigma^2$ 直接与 $\chi^2(J - 1)$ 分布比较。为此，我们改用 $(\widehat{S}_0 - \widehat{S}_1) / \sigma^2$ 与服从中心卡方分布的随机变量 $\widehat{S}_1 / \sigma^2$ 各自除以相应自由度后的比值，以此消去 $\sigma^2$，
+\[
+  F = \frac{(\widehat{S}_0 - \widehat{S}_1)/\sigma^2}{(J - 1)} \Bigg/ \frac{\widehat{S}_1/\sigma^2}{(JK - 2J)} = \frac{(\widehat{S}_0 - \widehat{S}_1)/(J - 1)}{\widehat{S}_1/(JK - 2J)}.
+\]
+若 $\mathrm{H}_0$ 正确，由 1.4.4 节可知，$F$ 服从中心分布 $F(J - 1, JK - 2J)$。若 $\mathrm{H}_0$ 不正确，则 $F$ 服从非中心 F 分布，此时计算得到的 $F$ 值会大于中心 F 分布下的预期值（见图 2.5）。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig2-5.pdf}   % book: Figure 2.5
+  \caption{中心与非中心 F 分布}
+\end{figure}
+
+在出生体重与胎龄的例子中，$F$ 值为
+\[
+  \frac{(658770.8 - 652424.5)/1}{652424.5/20} = 0.19.
+\]
+与 $F(1, 20)$ 分布相比，该值显然不具有统计显著性。因此，数据并未提供反对假设 $\mathrm{H}_0 \colon \beta_1 = \beta_2$ 的证据；出于简单性考虑，设定相同斜率但不同截距的模型 (2.6) 更为合适。
+
+\begin{supfig}{$F$ 检验：观测值在 $F(1,20)$ 分布中的位置}
+\supgraphic[0.75]{ch2-f-test.pdf}
+$\mathrm{H}_0$（斜率相同）成立时，$F$ 服从 $F(1,20)$ 分布。观测值 $F=0.19$ 落在分布的主体部分，右侧面积即 P 值，约为 0.66；要在 5\% 水平上拒绝 $\mathrm{H}_0$，$F$ 需要超过 4.35。注意 $F(1,20)$ 的密度从 0 附近一路下降，与图 2.5 中单峰的示意曲线形状不同；图 2.5 只是示意中心与非中心 $F$ 分布的差别，相当于分子自由度大于 2 的情形。
+\end{supfig}
+
+\begin{rcheck}
+用 R 复算（\texttt{code/ch2\_check.R}，数据取自 \texttt{dobson} 程序包）：表 2.4 的各项和、表 2.5 的估计值、表 2.6 的拟合值都与原书一致；$\widehat{S}_1=652424.5$，$\widehat{S}_0=658770.75$（原书 658770.8 是用三位小数的估计值算的，只差在舍入），$F=0.195$，P 值 0.664。
+\end{rcheck}
+
+这两个例子阐明了统计建模的主要思想与方法，下面将作更一般的讨论。

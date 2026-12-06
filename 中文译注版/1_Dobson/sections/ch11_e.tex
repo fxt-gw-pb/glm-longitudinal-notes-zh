@@ -1,0 +1,57 @@
+\subsection{非正态数据的重复测量模型}
+
+借助第 4 章的思路，正态模型的得分方程 (11.4) 可以推广到其他分布。对于广义线性模型
+\[
+  \mathrm{E}(Y_i) = \mu_i, \quad g(\mu_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta} = \eta_i
+\]
+（其中 $Y_1, Y_2, \ldots, Y_N$ 为相互独立的随机变量，其分布属于指数族），对参数 $\beta_j$（$j = 1, \ldots, p$），式 (4.18) 给出的得分为
+\[
+  U_j = \sum_{i=1}^{N} \frac{(y_i - \mu_i)}{\mathrm{var}(Y_i)} x_{ij} \left(\frac{\partial \mu_i}{\partial \eta_i}\right).
+\]
+后两项来自
+\[
+  \frac{\partial \mu_i}{\partial \beta_j} = \frac{\partial \mu_i}{\partial \eta_i} \cdot \frac{\partial \eta_i}{\partial \beta_j} = \frac{\partial \mu_i}{\partial \eta_i} x_{ij}.
+\]
+因此，该广义模型（响应 $Y_i$ 相互独立，$i = 1, \ldots, N$）的得分方程可以写作
+\begin{equation}
+  U_j = \sum_{i=1}^{N} \frac{(y_i - \mu_i)}{\mathrm{var}(Y_i)} \frac{\partial \mu_i}{\partial \beta_j} = 0, \qquad j = 1, \ldots, p. \tag{11.11}
+\end{equation}
+
+对于重复测量，设 $\mathbf{y}_i$ 表示研究对象 $i$ 的响应向量，满足 $\mathrm{E}(\mathbf{y}_i) = \boldsymbol{\mu}_i$、$g(\boldsymbol{\mu}_i) = \mathbf{X}_i^{\mathrm{T}} \boldsymbol{\beta}$，并设 $\mathbf{D}_i$ 为由导数 $\partial \boldsymbol{\mu}_i / \partial \beta_j$ 构成的矩阵。为简化记号，假设所有研究对象的测量次数相同，均为 $n$。
+
+与方程 (11.11) 类似的广义估计方程（GEE）为
+\begin{equation}
+  \mathbf{U} = \sum_{i=1}^{N} \mathbf{D}_i^{\mathrm{T}} \mathbf{V}_i^{-1} (\mathbf{y}_i - \boldsymbol{\mu}_i) = \mathbf{0}. \tag{11.12}
+\end{equation}
+这些方程也称为\term{准得分方程}{quasi-score equations}。矩阵 $\mathbf{V}_i$ 可以写作
+\[
+  \mathbf{V}_i = \mathbf{A}_i^{\frac{1}{2}} \mathbf{R}_i \mathbf{A}_i^{\frac{1}{2}} \phi,
+\]
+其中 $\mathbf{A}_i$ 是元素为 $\mathrm{var}(y_{ik})$ 的对角矩阵，$\mathbf{R}_i$ 是 $\mathbf{y}_i$ 的相关矩阵，$\phi$ 是用以考虑过度离散的常数。
+
+Liang 和 Zeger（1986）证明，如果相关矩阵 $\mathbf{R}_i$ 设定正确，估计量 $\widehat{\boldsymbol{\beta}}$ 是相合且渐近正态的。此外，$\widehat{\boldsymbol{\beta}}$ 对 $\mathbf{R}_i$ 的误设相当稳健。他们将 $\mathbf{R}_i$ 称为\term{工作相关矩阵}{working correlation matrix}，并建议结合对研究设计的认识和探索性分析的结果来选择合理的形式。$\mathbf{R}_i$ 最好仅依赖少数几个参数，例如假定为可交换或自回归结构（见上文 11.3 节）。
+
+式 (11.12) 给出的 GEE 需迭代求解。首先取 $\mathbf{R}_i$ 为单位矩阵且 $\phi = 1$，求解方程 (11.12) 以估计参数 $\boldsymbol{\beta}$。利用这些估计值计算拟合值 $\widehat{\boldsymbol{\mu}}_i = g^{-1}(\mathbf{X}_i^{\mathrm{T}} \widehat{\boldsymbol{\beta}})$，进而得到残差 $\mathbf{y}_i - \widehat{\boldsymbol{\mu}}_i$。再据此估计 $\mathbf{A}_i$、$\mathbf{R}_i$ 的参数及 $\phi$。然后重新求解式 (11.12)，得到改进后的估计值 $\widehat{\boldsymbol{\beta}}$，如此反复，直至收敛。
+
+\ifshowsup\needspace{12\baselineskip}\fi
+\begin{supfig}{GEE 的迭代求解}
+\input{figures/sup/ch11-gee-flow.tex}
+与 4.3 节的迭代加权最小二乘相仿，$\widehat{\boldsymbol{\beta}}$ 和工作协方差 $\mathbf{V}_i$ 轮流更新：有了 $\widehat{\boldsymbol{\beta}}$ 才能算残差，有了残差才能估计相关，有了相关才能更好地估计 $\widehat{\boldsymbol{\beta}}$。收敛后，标准误用本节末的三明治估计量，而不是直接用 $\mathfrak{I}^{-1}$。
+\end{supfig}
+
+
+大多数商业软件和免费软件程序都提供求解 GEE 的功能。尽管 GEE 背后的概念相对简单，但在实践中会出现不少复杂问题。例如，对于二分类数据，相关并非自然的关联度量，已有人提出使用比值比的替代度量（Lipsitz 等，1991）。
+
+对于 GEE，使用三明治估计量来估计 $\mathrm{var}(\widehat{\boldsymbol{\beta}})$ 比正态情形更为重要（见 11.3 节）。该估计量为
+\[
+  \mathbf{V}_s(\widehat{\boldsymbol{\beta}}) = \mathfrak{I}^{-1} \mathbf{C} \mathfrak{I}^{-1},
+\]
+其中
+\[
+  \mathfrak{I} = \sum_{i=1}^{N} \mathbf{D}_i^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} \mathbf{D}_i
+\]
+是信息矩阵，且
+\[
+  \mathbf{C} = \sum_{i=1}^{N} \mathbf{D}_i^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} (\mathbf{y}_i - \widehat{\boldsymbol{\mu}}_i)(\mathbf{y}_i - \widehat{\boldsymbol{\mu}}_i)^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} \mathbf{D}_i.
+\]
+于是，在渐近意义下，$\widehat{\boldsymbol{\beta}}$ 服从分布 $\mathrm{MVN}\bigl(\boldsymbol{\beta}, \mathbf{V}_s(\widehat{\boldsymbol{\beta}})\bigr)$，并可利用 Wald 统计量作推断。

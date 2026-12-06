@@ -1,0 +1,43 @@
+% 第 7 章情景 1a 与 1b 的数据生成过程。在 supfig 框内 \input。
+\begin{center}
+\definecolor{okV}{HTML}{D55E00}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  d/.style={draw=black!55,rounded corners=1.5pt,inner sep=2pt,align=center,fill=white,minimum width=1.2cm,font=\footnotesize},
+  pup/.style={circle,draw=black!55,inner sep=0pt,minimum size=4.2pt},
+  pupc/.code 2 args={\foreach \v [count=\n from 0] in #2 {\pgfmathsetmacro\px{#1-0.4+0.2*mod(\n,5)}\pgfmathsetmacro\py{\n<5 ? -1.55 : -1.78}\ifnum\v=1 \node[pup,fill=okV] at (\px,\py) {};\else \node[pup,fill=white] at (\px,\py) {};\fi}},
+  ar/.style={-{Stealth[length=4pt]},black!70},
+  lb/.style={font=\footnotesize,align=center,text=black!75,anchor=north}]
+% ---- 情景 1a ----
+\node[font=\bfseries] at (2.475,1.25) {情景 1a：没有窝效应};
+\node[d,font=\small] (p0) at (2.475,0.45) {所有母鼠：$p = 0.5$};
+\foreach \i/\x/\txt/\bits in {
+  1/0/{母鼠 1\\$p=0.5$}/{1,0,0,1,1,0,1,0,0,1},
+  2/1.65/{母鼠 2\\$p=0.5$}/{0,1,1,0,0,1,0,1,0,0},
+  3/3.3/{$\cdots$\\$\cdots$}/{1,1,0,0,1,0,0,1,1,0},
+  4/4.95/{母鼠 24\\$p=0.5$}/{0,1,0,1,1,0,1,1,0,0}} {
+  \node[d] (a\i) at (\x,-0.75) {\txt};
+  \draw[ar] (p0) -- (a\i);
+  \tikzset{pupc={\x}{\bits}}
+}
+\node[lb] at (2.475,-2.0) {每只仔鼠都是 Bernoulli(0.5)，240 只相互独立；\\每窝缺陷数 $\sim$ Binomial(10, 0.5)，方差 2.5};
+% ---- 情景 1b ----
+\begin{scope}[xshift=8.0cm]
+\node[font=\bfseries] at (2.475,1.25) {情景 1b：有窝效应};
+\node[d,font=\small] (q0) at (2.475,0.45) {每只母鼠各抽一个 $p_i \sim$ Beta(0.5, 0.5)};
+\foreach \i/\x/\txt/\bits in {
+  1/0/{母鼠 1\\$p_1=0.08$}/{0,0,0,0,0,0,1,0,0,0},
+  2/1.65/{母鼠 2\\$p_2=0.71$}/{1,1,0,1,1,1,0,1,1,0},
+  3/3.3/{$\cdots$\\$\cdots$}/{0,0,1,0,0,0,1,0,0,0},
+  4/4.95/{母鼠 24\\$p_{24}=0.95$}/{1,1,1,1,1,1,1,1,1,1}} {
+  \node[d] (b\i) at (\x,-0.75) {\txt};
+  \draw[ar] (q0) -- (b\i);
+  \tikzset{pupc={\x}{\bits}}
+}
+\node[lb] at (2.475,-2.0) {同窝 10 只仔鼠共用同一个 $p_i$，所以彼此相关；\\每窝缺陷数的方差 $2.5\times(1+9\times0.5)=13.75$};
+\end{scope}
+\draw[black!30,dashed] (6.35,1.45) -- (6.35,-2.85);
+\node[pup,fill=okV] at (5.2,-3.3) {}; \node[font=\footnotesize,anchor=west] at (5.3,-3.3) {有缺陷};
+\node[pup,fill=white] at (6.6,-3.3) {}; \node[font=\footnotesize,anchor=west] at (6.7,-3.3) {正常};
+\end{tikzpicture}}
+\end{center}

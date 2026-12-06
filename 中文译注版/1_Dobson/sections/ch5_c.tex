@@ -1,0 +1,225 @@
+\subsection{偏差的抽样分布}
+
+偏差又称\term{对数似然（比）统计量}{log-likelihood (ratio) statistic}，其表达式为
+\[
+  D = 2[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y})].
+\]
+
+由式 (5.4)，若 $\mathbf{b}$ 是参数 $\boldsymbol{\beta}$ 的极大似然估计量（从而 $\mathbf{U}(\mathbf{b}) = \mathbf{0}$），则近似有
+\[
+  l(\boldsymbol{\beta}) - l(\mathbf{b}) = -\frac{1}{2}(\boldsymbol{\beta} - \mathbf{b})^{\mathrm{T}} \mathfrak{I}(\mathbf{b}) (\boldsymbol{\beta} - \mathbf{b}).
+\]
+因此，统计量
+\[
+  2[l(\mathbf{b}; \mathbf{y}) - l(\boldsymbol{\beta}; \mathbf{y})] = (\boldsymbol{\beta} - \mathbf{b})^{\mathrm{T}} \mathfrak{I}(\mathbf{b}) (\boldsymbol{\beta} - \mathbf{b})
+\]
+由式 (5.7)，它服从卡方分布 $\chi^2(p)$，其中 $p$ 是参数个数。
+
+\begin{supfig}{例 4.4：Wald 的椭圆与真实的似然比区域}
+\supgraphic[0.62]{ch5-wald-lr.pdf}
+用第 4 章例 4.4 的数据（表 4.3）。蓝色实线围出的是满足 $2[l(\mathbf{b})-l(\boldsymbol{\beta})]\le 5.99$ 的 $\boldsymbol{\beta}$（5.99 是 $\chi^2(2)$ 的上 5\% 点）；橙色虚线是把对数似然换成式 (5.4) 的二次近似后得到的 $(\mathbf{b}-\boldsymbol{\beta})^{\mathrm{T}}\mathfrak{I}(\mathbf{b})(\mathbf{b}-\boldsymbol{\beta})\le 5.99$，这里的 $\mathfrak{I}(\mathbf{b})$ 就是表 4.4 中 $\mathfrak{I}^{-1}$ 的逆。二次近似是对称的椭圆；真实区域在靠近灰色区域的一侧（$x=-1$ 处的均值 $\beta_1-\beta_2$ 接近 0）收得更紧，另一侧伸得更远。两者在 $\mathbf{b}$ 附近大致重合，离 $\mathbf{b}$ 越远差得越多，这就是上式只“近似”成立的意思。
+\end{supfig}
+
+由此结果可以导出偏差的抽样分布：
+\begin{align}
+  D &= 2[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y})] \notag \\
+    &= 2[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\boldsymbol{\beta}_{\mathrm{max}}; \mathbf{y})] \notag \\
+    &\quad - 2[l(\mathbf{b}; \mathbf{y}) - l(\boldsymbol{\beta}; \mathbf{y})] + 2[l(\boldsymbol{\beta}_{\mathrm{max}}; \mathbf{y}) - l(\boldsymbol{\beta}; \mathbf{y})]. \tag{5.12}
+\end{align}
+式 (5.12) 中的第一个方括号项服从分布 $\chi^2(m)$，其中 $m$ 是饱和模型的参数个数。第二项服从分布 $\chi^2(p)$，其中 $p$ 是所关注模型的参数个数。第三项 $\upsilon = 2[l(\boldsymbol{\beta}_{\mathrm{max}}; \mathbf{y}) - l(\boldsymbol{\beta}; \mathbf{y})]$ 是一个正常数；如果所关注的模型对数据的拟合几乎与饱和模型一样好，该常数将接近于零。因此，由 1.5 节的结果可知，偏差的抽样分布近似为
+\[
+  D \sim \chi^2(m - p, \upsilon),
+\]
+其中 $\upsilon$ 为非中心参数。偏差构成了广义线性模型中大多数假设检验的基础。这将在 5.7 节中讨论。
+
+\begin{supfig}{式 (5.12) 的三项：四个对数似然值之间的落差}
+\input{figures/sup/ch5-decomp.tex}
+四条横线是同一组数据 $\mathbf{y}$ 下的四个对数似然值，越高表示越大（两列之间的相对高低只是示意）。式 (5.12) 把偏差（红色）拆成三段落差：第一项减第二项再加第三项，正好从 $l(\mathbf{b}_{\max};\mathbf{y})$ 走到 $l(\mathbf{b};\mathbf{y})$。第一、二项都是同一个模型里“估计值处”与“参数真值处”的落差，按上面 $2[l(\mathbf{b};\mathbf{y})-l(\boldsymbol{\beta};\mathbf{y})]\sim\chi^2(p)$ 的结果，分别服从 $\chi^2(m)$ 和 $\chi^2(p)$；第三项只含参数真值、不含估计值，本书把它当作常数 $\upsilon$（严格地说它也随数据变化，这里是近似的说法），所关注的模型越接近饱和模型，它越接近 0。于是 $D$ 近似服从自由度为 $m-p$ 的（非中心）卡方分布。非中心卡方分布的形状见第 1 章的补充图。
+\end{supfig}
+
+如果响应变量 $Y_i$ 服从正态分布，则 $D$ 精确服从卡方分布。然而，在这种情况下，$D$ 依赖于 $\mathrm{var}(Y_i) = \sigma^2$，而后者在实践中通常是未知的。这意味着 $D$ 不能直接用作拟合优度统计量（见例 5.6.2）。
+
+对于服从其他分布的 $Y_i$，$D$ 的抽样分布可能仅近似服从卡方分布。不过，例如对二项分布和 Poisson 分布而言，$D$ 可以直接计算并用作拟合优度统计量（见例 5.6.1 和例 5.6.3）。
+
+\subsubsection{例：二项模型的偏差}
+
+如果响应变量 $Y_1, \ldots, Y_N$ 相互独立且 $Y_i \sim \mathrm{Bin}(n_i, \pi_i)$，则对数似然函数为
+\[
+  l(\boldsymbol{\beta}; \mathbf{y}) = \sum_{i=1}^{N} \left[ y_i \log \pi_i - y_i \log(1 - \pi_i) + n_i \log(1 - \pi_i) + \log \binom{n_i}{y_i} \right].
+\]
+
+对于饱和模型，各 $\pi_i$ 互不相同，因此 $\boldsymbol{\beta} = [\pi_1, \ldots, \pi_N]^{\mathrm{T}}$。极大似然估计值为 $\widehat{\pi}_i = y_i / n_i$，于是对数似然函数的最大值为
+\begin{align*}
+  l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) &= \sum \left[ y_i \log\left(\frac{y_i}{n_i}\right) - y_i \log\left(\frac{n_i - y_i}{n_i}\right) \right. \\
+  &\qquad \left. + n_i \log\left(\frac{n_i - y_i}{n_i}\right) + \log \binom{n_i}{y_i} \right].
+\end{align*}
+
+对于含 $p < N$ 个参数的任意其他模型，记 $\widehat{\pi}_i$ 为各概率的极大似然估计值，记 $\widehat{y}_i = n_i \widehat{\pi}_i$ 为拟合值。则在这些取值处求得的对数似然函数为
+\begin{align*}
+  l(\mathbf{b}; \mathbf{y}) &= \sum \left[ y_i \log\left(\frac{\widehat{y}_i}{n_i}\right) - y_i \log\left(\frac{n_i - \widehat{y}_i}{n_i}\right) \right. \\
+  &\qquad \left. + n_i \log\left(\frac{n_i - \widehat{y}_i}{n_i}\right) + \log \binom{n_i}{y_i} \right].
+\end{align*}
+
+因此，偏差为
+\begin{align*}
+  D &= 2\,[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y})] \\
+    &= 2 \sum_{i=1}^{N} \left[ y_i \log\left(\frac{y_i}{\widehat{y}_i}\right) + (n_i - y_i) \log\left(\frac{n_i - y_i}{n_i - \widehat{y}_i}\right) \right].
+\end{align*}
+
+\subsubsection{例：正态线性模型的偏差}
+
+考虑模型
+\[
+  \mathrm{E}(Y_i) = \mu_i = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2), \quad i = 1, \ldots, N,
+\]
+其中各 $Y_i$ 相互独立。对数似然函数为
+\[
+  l(\boldsymbol{\beta}; \mathbf{y}) = -\frac{1}{2\sigma^2} \sum_{i=1}^{N} (y_i - \mu_i)^2 - \frac{1}{2} N \log(2\pi\sigma^2).
+\]
+
+对于饱和模型，所有 $\mu_i$ 可以互不相同，因此 $\boldsymbol{\beta}$ 有 $N$ 个元素 $\mu_1, \ldots, \mu_N$。将对数似然函数对每个 $\mu_i$ 求导并求解估计方程，可得 $\widehat{\mu}_i = y_i$。因此，饱和模型的对数似然函数最大值为
+\[
+  l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) = -\frac{1}{2} N \log(2\pi\sigma^2).
+\]
+
+对于含 $p < N$ 个参数的任意其他模型，由式 (5.11)，设
+\[
+  \mathbf{b} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y}
+\]
+为极大似然估计量。相应的对数似然函数最大值为
+\[
+  l(\mathbf{b}; \mathbf{y}) = -\frac{1}{2\sigma^2} \sum (y_i - \mathbf{x}_i^{\mathrm{T}}\mathbf{b})^2 - \frac{1}{2} N \log(2\pi\sigma^2).
+\]
+
+因此，偏差为
+\begin{align}
+  D &= 2[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y})] \notag \\
+    &= \frac{1}{\sigma^2} \sum_{i=1}^{N} (y_i - \mathbf{x}_i^{\mathrm{T}}\mathbf{b})^2 \tag{5.13} \\
+    &= \frac{1}{\sigma^2} \sum_{i=1}^{N} (y_i - \widehat{\mu}_i)^2, \tag{5.14}
+\end{align}
+其中 $\widehat{\mu}_i$ 表示拟合值 $\mathbf{x}_i^{\mathrm{T}}\mathbf{b}$。
+
+在只有一个参数的特殊情形下，例如对所有 $i$ 均有 $\mathrm{E}(Y_i) = \mu$ 时，$\mathbf{X}$ 是由 $N$ 个 1 组成的向量，于是 $b = \widehat{\mu} = \sum_{i=1}^{N} y_i / N = \bar{y}$，且对所有 $i$ 均有 $\widehat{\mu}_i = \bar{y}$。因此，
+\[
+  D = \frac{1}{\sigma^2} \sum_{i=1}^{N} (y_i - \bar{y})^2.
+\]
+
+但该统计量与样本方差 $S^2$ 有关：
+\[
+  S^2 = \frac{1}{N - 1} \sum_{i=1}^{N} (y_i - \bar{y})^2 = \frac{\sigma^2 D}{N - 1}.
+\]
+由习题 1.4(d) 知 $(N - 1)S^2 / \sigma^2 \sim \chi^2(N - 1)$，因此精确有 $D \sim \chi^2(N - 1)$。
+
+更一般地，由式 (5.13) 有
+\begin{align*}
+  D &= \frac{1}{\sigma^2} \sum (y_i - \mathbf{x}_i^{\mathrm{T}}\mathbf{b})^2 \\
+    &= \frac{1}{\sigma^2} (\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\mathbf{b}),
+\end{align*}
+其中设计矩阵 $\mathbf{X}$ 的各行为 $\mathbf{x}_i$。项 $(\mathbf{y} - \mathbf{X}\mathbf{b})$ 可以写作
+\begin{align*}
+  \mathbf{y} - \mathbf{X}\mathbf{b} &= \mathbf{y} - \mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y} \\
+    &= [\mathbf{I} - \mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}]\mathbf{y} = [\mathbf{I} - \mathbf{H}]\mathbf{y},
+\end{align*}
+其中 $\mathbf{H} = \mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}$，称为\term{“帽子”矩阵}{``hat'' matrix}。因此，$D$ 中的二次型可以写作
+\[
+  (\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\mathbf{b}) = \{[\mathbf{I} - \mathbf{H}]\mathbf{y}\}^{\mathrm{T}}[\mathbf{I} - \mathbf{H}]\mathbf{y} = \mathbf{y}^{\mathrm{T}}[\mathbf{I} - \mathbf{H}]\mathbf{y},
+\]
+这是因为 $\mathbf{H}$ 是幂等的（即 $\mathbf{H} = \mathbf{H}^{\mathrm{T}}$ 且 $\mathbf{H}\mathbf{H} = \mathbf{H}$）。$\mathbf{I}$ 的秩为 $N$，$\mathbf{H}$ 的秩为 $p$，因此 $\mathbf{I} - \mathbf{H}$ 的秩为 $N - p$；于是，由 1.4.2 节第 8 项可知，$D$ 服从自由度为 $N - p$、非中心参数为 $\lambda = (\mathbf{X}\boldsymbol{\beta})^{\mathrm{T}}(\mathbf{I} - \mathbf{H})(\mathbf{X}\boldsymbol{\beta}) / \sigma^2$ 的卡方分布。但 $(\mathbf{I} - \mathbf{H})\mathbf{X} = \mathbf{0}$，因此 $D$ 精确服从中心分布 $\chi^2(N - p)$（更多细节见 Forbes 等，2010）。
+
+\begin{supfig}{帽子矩阵 $\mathbf{H}$ 把 $\mathbf{y}$ 投影到一个平面上}
+\input{figures/sup/ch5-projection.tex}
+把 $N$ 个观测看成 $N$ 维空间里的一个向量 $\mathbf{y}$。不论 $\boldsymbol{\beta}$ 取什么值，$\mathbf{X}\boldsymbol{\beta}$ 都落在由 $\mathbf{X}$ 的 $p$ 列张成的平面里；估计值 $\mathbf{X}\mathbf{b}=\mathbf{H}\mathbf{y}$ 是这个平面上离 $\mathbf{y}$ 最近的点，即 $\mathbf{y}$ 的垂直投影。残差 $\mathbf{y}-\mathbf{X}\mathbf{b}$ 与平面垂直，$D$ 就是它的长度的平方除以 $\sigma^2$。已经在平面上的点再投影一次不会变，所以 $\mathbf{H}\mathbf{H}=\mathbf{H}$；与平面垂直的方向共有 $N-p$ 个，残差只能在这些方向上变动，所以 $D$ 的自由度是 $N-p$。
+\end{supfig}
+
+\term{尺度化偏差}{scaled deviance}这一术语有时用于指代
+\[
+  \sigma^2 D = \sum (y_i - \widehat{\mu}_i)^2.
+\]
+如果模型对数据拟合良好，则 $D \sim \chi^2(N - p)$。服从分布 $\chi^2(N - p)$ 的随机变量的期望值为 $N - p$（见 1.4.2 节第 2 项），因此 $D$ 的期望值为 $N - p$。
+
+由此给出 $\sigma^2$ 的一个估计值：
+\[
+  \widetilde{\sigma}^2 = \frac{\sum (y_i - \widehat{\mu}_i)^2}{N - p}.
+\]
+一些统计软件会对正态线性模型输出尺度化偏差，并将 $\widetilde{\sigma}^2$ 称为尺度参数。
+
+\begin{supnote}[补充理解：R 和其他书里的“偏差”指的是哪一个]
+本书把 $D=\frac{1}{\sigma^2}\sum(y_i-\widehat{\mu}_i)^2$ 叫偏差，把 $\sigma^2D=\sum(y_i-\widehat{\mu}_i)^2$ 叫尺度化偏差。McCullagh 和 Nelder 的《Generalized Linear Models》以及 R 的叫法正好相反：残差平方和 $\sum(y_i-\widehat{\mu}_i)^2$ 叫偏差，除以 $\sigma^2$ 之后才叫尺度化偏差。例如在 R 中用 \texttt{glm(..., family = gaussian)} 拟合正态模型，\texttt{deviance()} 给出的是残差平方和。看软件输出时要先弄清它给的是哪一个。
+\end{supnote}
+
+偏差还与标准化残差的平方和有关（见 2.3.4 节）：
+\[
+  \sum_{i=1}^{N} r_i^2 = \frac{1}{\widehat{\sigma}^2} \sum_{i=1}^{N} (y_i - \widehat{\mu}_i)^2,
+\]
+其中 $\widehat{\sigma}^2$ 是 $\sigma^2$ 的一个估计值。这为标准化残差的整体大小提供了一个粗略的经验法则。如果模型拟合良好，从而 $D \sim \chi^2(N - p)$，则大致可以预期 $\sum r_i^2 = N - p$。
+
+\subsubsection{例：Poisson 模型的偏差}
+
+如果响应变量 $Y_1, \ldots, Y_N$ 相互独立且 $Y_i \sim \mathrm{Po}(\lambda_i)$，则对数似然函数为
+\[
+  l(\boldsymbol{\beta}; \mathbf{y}) = \sum y_i \log \lambda_i - \sum \lambda_i - \sum \log y_i!.
+\]
+
+对于饱和模型，各 $\lambda_i$ 互不相同，因此 $\boldsymbol{\beta} = [\lambda_1, \ldots, \lambda_N]^{\mathrm{T}}$。极大似然估计值为 $\widehat{\lambda}_i = y_i$，于是对数似然函数的最大值为
+\[
+  l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) = \sum y_i \log y_i - \sum y_i - \sum \log y_i!.
+\]
+
+设所关注的模型有 $p < N$ 个参数。由极大似然估计量 $\mathbf{b}$ 可算得估计值 $\widehat{\lambda}_i$，又因 $\mathrm{E}(Y_i) = \lambda_i$，从而得到拟合值 $\widehat{y}_i = \widehat{\lambda}_i$。此时对数似然的最大值为
+\[
+  l(\mathbf{b}; \mathbf{y}) = \sum y_i \log \widehat{y}_i - \sum \widehat{y}_i - \sum \log y_i!.
+\]
+因此，偏差为
+\begin{align*}
+  D &= 2[l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y})] \\
+    &= 2\left[\sum y_i \log(y_i / \widehat{y}_i) - \sum (y_i - \widehat{y}_i)\right].
+\end{align*}
+
+对于大多数模型，可以证明 $\sum y_i = \sum \widehat{y}_i$（见习题 9.1）。因此，如果用 $o_i$ 表示观测值 $y_i$，用 $e_i$ 表示估计的期望值 $\widehat{y}_i$，则 $D$ 可以写作
+\[
+  D = 2 \sum o_i \log(o_i / e_i).
+\]
+
+在这种情况下，$D$ 的值可以直接由数据算出（不像正态分布那样依赖于未知常数 $\sigma^2$）。这一数值可以与分布 $\chi^2(N - p)$ 比较。下面的例子说明了这一思路。
+
+表 5.1 中的数据与例 4.4 有关，该例对 Poisson 响应拟合了一条直线。拟合值为
+\[
+  \widehat{y}_i = b_1 + b_2 x_i,
+\]
+其中 $b_1 = 7.45163$，$b_2 = 4.93530$（见表 4.4）。算得 $D = 2 \times (0.94735 - 0) = 1.8947$，相对于自由度 $N - p = 9 - 2 = 7$ 而言很小。在 4.4 节用 Stata 或 R 拟合模型得到的输出中即给出了这一 $D$ 值。事实上，$D$ 低于 $\chi^2(7)$ 分布的下 5\% 尾部，表明模型对数据拟合良好——对于这样一小套人工数据而言，这或许并不出人意料！
+
+\begin{table}[htbp]
+  \centering
+  \caption{Poisson 回归例 4.4 的结果} % book: Table 5.1
+  \small
+  \begin{tabular}{rrrr}
+    \toprule
+    $x_i$ & $y_i$ & $\widehat{y}_i$ & $y_i \log(y_i / \widehat{y}_i)$ \\
+    \midrule
+    $-1$ &  2 &  2.51633 & $-0.45931$ \\
+    $-1$ &  3 &  2.51633 &   0.52743  \\
+      0  &  6 &  7.45163 & $-1.30004$ \\
+      0  &  7 &  7.45163 & $-0.43766$ \\
+      0  &  8 &  7.45163 &   0.56807  \\
+      0  &  9 &  7.45163 &   1.69913  \\
+      1  & 10 & 12.38693 & $-2.14057$ \\
+      1  & 12 & 12.38693 & $-0.38082$ \\
+      1  & 15 & 12.38693 &   2.87112  \\
+    \midrule
+    \multicolumn{1}{l}{合计} & 72 & 72 & 0.94735 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supnote}[补充理解：表 5.1 最后一列有负数，$D$ 却不会是负的]
+$y_i<\widehat{y}_i$ 时 $y_i\log(y_i/\widehat{y}_i)$ 为负，所以表 5.1 最后一列有正有负。但 $D$ 的每一项是 $2[y_i\log(y_i/\widehat{y}_i)-(y_i-\widehat{y}_i)]$；把它看作 $\widehat{y}_i$ 的函数，它在 $\widehat{y}_i=y_i$ 处取最小值 0，所以每一项都 $\ge 0$。例如第 3 行（$y_i=6$，$\widehat{y}_i=7.45163$）：$6\log(6/7.45163)=-1.30004$，减去 $6-7.45163=-1.45163$ 后为 $0.15159$，乘 2 得 $0.30318$。本例 $\sum(y_i-\widehat{y}_i)=0$，所以只用最后一列的合计也能算出 $D$。
+\end{supnote}
+
+\begin{rcheck}
+用 R 复算（\texttt{code/ch5\_check.R}，数据取自 \texttt{dobson} 程序包的 \texttt{poisson}）：拟合值与表 5.1 一致；最后一列有两行在第 5 位小数上差 1（R 为 1.69912 和 $-0.38083$），R 算得的合计为 0.94733，书中的 0.94735 是把取整后的各行相加得到的。$D=1.8947$ 与 \texttt{glm()} 给出的残差偏差相同；$\chi^2(7)$ 的下 5\% 点为 2.167，$P(\chi^2(7)\le 1.8947)=0.035$。
+\end{rcheck}
+
+\begin{supfig}{偏差 $D$ 近似服从 $\chi^2(N-p)$：按例 4.4 的设计重复抽样}
+\supgraphic[0.98]{ch5-devsim.pdf}
+（a）以表 5.1 的拟合值 2.52、7.45、12.39（分别对应 $x=-1,0,1$）为真实均值，按例 4.4 的设计（9 个观测）抽取 Poisson 计数 4000 次，每次拟合同样的直线模型并算出 $D$（约 0.5\% 的样本拟合出的均值不为正，已剔除）。直方图与 $\chi^2(9-2)=\chi^2(7)$ 的密度相当接近。表 5.1 的 $D=1.8947$ 落在左尾，这样小的 $D$ 在模拟中约占 3\%。（b）真实均值换成 7.52、7.45、17.39，三者不在一条直线上，直线模型拟合不好，$D$ 整体右移（均值约 12.9），约 37\% 的样本超过上 5\% 点（直线正确时约为 6\%）；这对应正文中非中心参数 $\upsilon>0$ 的情形。
+\end{supfig}

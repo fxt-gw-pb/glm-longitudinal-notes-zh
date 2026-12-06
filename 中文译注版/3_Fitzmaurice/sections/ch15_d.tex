@@ -1,0 +1,109 @@
+\subsection{案例研究}
+
+本节我们考察用于分析两项研究纵向数据的广义线性混合效应模型，以说明本章介绍的主要思想。第一个例子考察含随机效应的 Poisson 回归模型，用于分析一项抗癫痫药物 progabide 临床试验中癫痫发作的计数数据。第二个例子考察含随机效应的 logistic 回归模型，用于分析一项避孕女性随机临床试验中的闭经数据。这两组数据此前已在第 14.7 节中用自适应 Gauss 求积拟合的 GLMM 分析过。此处我们采用 PQL 方法对条件均值拟合类似的模型，以凸显该方法适用与不适用的情形。我们还给出采用 MQL 方法的分析结果，以着重说明该方法得到的是边际模型而非条件（或个体特异）模型的回归参数估计值。
+
+\paragraph{抗癫痫药物临床试验}
+
+第一个例子采用 Leppik 等（1987）开展的一项安慰剂对照临床试验的数据，该试验共纳入 59 名癫痫患者。部分性发作患者随机分配接受 progabide 或安慰剂，作为标准抗癫痫治疗的辅助用药。治疗前，记录了此前 8 周区间内的癫痫发作次数。随机化后连续四次门诊随访，也记录了每次随访前 2 周区间内的癫痫发作计数。基线和随机化后四次随访时的平均发作率（每周）如图 15.1 所示。注意，两个处理组随时间变化的平均发作率大约在每周 3 次至每周 5 次之间。因此，任意一个 2 周区间内癫痫发作次数的期望计数约为 6 至 10。正如下文将要讨论的，平均发作次数相对较大，会影响 PQL 方法所用近似的精度。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig15-1.png} % book: Figure 15.1
+  \caption{progabide 组和安慰剂组在基线、第 2 周、第 4 周、第 6 周和第 8 周的平均发作率（每周）}
+\end{figure}
+
+如第 14.7 节所述，患者 49 是一个离群值，在所有时点上都有极端计数。为作示例说明，我们排除该患者的观测（$N = 58$），重复表 14.7 所展示的分析。也就是说，针对癫痫发作的个体特异期望计数（或期望率），我们考虑如下混合效应对数线性回归模型：
+\begin{align*}
+  \log E(Y_{ij} \mid b_i) &= \log(\mathrm{T}_{ij}) + (\beta_1 + b_{1i}) + (\beta_2 + b_{2i})\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Trt}_i \\
+  &\quad + \beta_4\,\mathrm{Trt}_i \times \mathrm{Time}_{ij},
+\end{align*}
+其中，$Y_{ij}$ 是第 $i$ 名患者在第 $j$ 个观测时期（$j = 0, \ldots, 4$）的癫痫发作次数，$\mathrm{T}_{ij}$ 是第 $j$ 个时期的长度（当 $j = 0$ 时 $\mathrm{T}_{ij} = 8$，当 $j = 1, 2, 3, 4$ 时 $\mathrm{T}_{ij} = 2$）。纳入偏移量 $\log(\mathrm{T}_{ij})$，是因为基线期（8 周）与随后连续四个随访期（各为 2 周区间）的“风险时间”不同。变量 $\mathrm{Trt}$ 是处理组的指示变量：若个体随机分配至安慰剂组则 $\mathrm{Trt} = 0$，若随机分配至 progabide 组则 $\mathrm{Trt} = 1$。二分类变量 $\mathrm{Time}$ 表示基线期和随访期：基线期取 $\mathrm{Time} = 0$，随访期（第 1--4 期）取 $\mathrm{Time} = 1$。给定 $b_i$ 时，假定各 $Y_{ij}$ 相互独立且服从 Poisson 分布，且 $\mathrm{Var}(Y_{ij} \mid b_i) = E(Y_{ij} \mid b_i)$。最初，我们假定 $\mathrm{Var}(Y_{ij} \mid b_i)$ 具有 Poisson 变异，并固定 $\phi = 1$。在后续分析中，我们将 $\phi$ 作为待由数据估计的参数纳入模型，以允许潜在的过度离散。最后，我们假定随机截距和随机斜率 $b_i$ 服从均值为零、协方差矩阵为 $2 \times 2$ 矩阵 $G$ 的二元正态分布。
+
+该对数线性模型的固定效应与协方差参数的 PQL 估计值列于表 15.3。对原假设 $\mathrm{H}_0\colon \beta_4 = 0$ 的检验表明，在 0.05 水平上存在显著的时间 $\times$ 处理交互作用。这些结果表明，两种处理在期望发作率的个体特异变化方面存在差异：对于接受 progabide 治疗的典型患者，其期望发作率较基线的降幅更大。具体而言，对于接受安慰剂的患者，发作率几乎没有期望变化（即 $1 - e^{0.0115} \approx 0$）；而对于接受 progabide 治疗的患者，发作的期望降幅约为 30\%（即 $1 - e^{0.0115 - 0.3415} \approx 0.28$）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{癫痫发作数据（排除患者 49）混合效应对数线性回归模型的 PQL 估计值与标准误} % book: Table 15.3
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & 1.0869 & 0.1344 & 8.09 \\
+    $\mathrm{Time}$ & 0.0115 & 0.1058 & 0.11 \\
+    $\mathrm{Trt}$ & $-0.0074$ & 0.1868 & $-0.04$ \\
+    $\mathrm{Trt} \times \mathrm{Time}$ & $-0.3415$ & 0.1490 & $-2.29$ \\
+    \addlinespace
+    $g_{11} = \mathrm{Var}(b_{1i})$ & 0.4579 & 0.0954 & \\
+    $g_{22} = \mathrm{Var}(b_{2i})$ & 0.2196 & 0.0594 & \\
+    $g_{12} = \mathrm{Cov}(b_{1i}, b_{2i})$ & 0.0122 & 0.0537 & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：PQL 估计假定 $\phi$ 固定为 1。
+\end{table}
+
+将固定效应和协方差参数的 PQL 估计值与表 14.7 中相应的“真实”ML 估计值（基于 50 点自适应 Gauss 求积求得）进行比较颇具启发性。总体而言，两者高度吻合，表明 PQL 方法在这一情形下提供了适当的近似。这是意料之中的，因为如前所述，各时点癫痫发作计数的均值相对较大。因此，对于这组特定数据，合理使用 PQL 方法所需的条件得到了满足。我们还重复了这一 PQL 分析，但将 $\phi$ 作为待由数据估计的参数纳入模型，以允许潜在的过度离散。由此得到的过度离散估计值为 $\widehat{\phi} = 1.94$，表明数据中的条件变异可能是 Poisson 变异所预测的两倍。不过应当说明，此时随机效应方差的估计值明显小于表 15.3 中的结果，这或许反映出 $\phi$ 与方差成分参数在解释数据变异方面相互竞争。时间 $\times$ 处理交互作用的固定效应估计值为 $\widehat{\beta}_4 = -0.303$（$\mathrm{SE} = 0.151$），在量级上与表 15.3 中的估计值相当，且就 progabide 的益处得出了相同的结论。
+
+最后，我们改用 MQL 方法重新拟合原模型（假定 $\phi = 1$）。该分析的结果列于表 15.4。注意，固定效应的估计值与表 15.3 所列结果存在明显差异。例如，最受关注的效应 $\beta_4$ 的估计值在绝对值上小了约 12\%。相反，截距的估计值大了约 24\%。% 原书误作 35%，见差异说明
+固定效应估计值的这些差异并非抽样变异的反映，而是反映了 PQL 与 MQL 方法推断目标的不同。也就是说，MQL 方法得到的并非模型
+\begin{align*}
+  \log E(Y_{ij} \mid b_i) &= \log(\mathrm{T}_{ij}) + (\beta_1 + b_{1i}) + (\beta_2 + b_{2i})\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Trt}_i \\
+  &\quad + \beta_4\,\mathrm{Trt}_i \times \mathrm{Time}_{ij}
+\end{align*}
+中的固定效应估计值；相反，它得到的是边际模型
+\[
+  \log E(Y_{ij}) = \log(\mathrm{T}_{ij}) + \beta_1 + \beta_2\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Trt}_i + \beta_4\,\mathrm{Trt}_i \times \mathrm{Time}_{ij}
+\]
+中的回归参数估计值，该边际模型具有相同的对数连接函数与方差函数 $\mathrm{Var}(Y_{ij}) = E(Y_{ij})$，且其“工作”协方差是通过引入随机变化的截距和斜率来确定的。
+为进一步印证这一点，我们使用标准的 GEE 方法将上述边际模型拟合于癫痫数据。在非结构化“工作”协方差下求得的回归参数 GEE 估计值列于表 15.5。不出所料，估计得到的回归参数与 MQL 方法所得结果非常接近。回归参数估计值之间的微小差异，源自“工作”协方差的不同选择。一般而言，在数据完整且样本量相对较大时，我们预期 MQL 方法与更为标准的 GEE 方法所得估计值之间不会存在重要差异。事实上，将 MQL 方法应用于 GLMM 时，只应将其视为估计边际模型参数的一种 GEE 方法，该方法颇具悖论意味地通过引入随机效应来设定“工作”协方差。因此，将 MQL 方法应用于 GLMM 时，随机效应的设定仅对相应边际模型中“工作”协方差的隐含选择产生影响——该边际模型分别对边际均值和边际方差假定了相同的连接函数与方差函数。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{癫痫数据：四种方法的估计值}
+\supgraphic[0.98]{ch15-epi-methods.pdf}
+上两行估计条件均值模型的 $\beta^*$，下两行估计边际模型的 $\beta$。菱形由 ML 估计按 16.3 节的对数连接公式 $\log E(Y_{ij})=X_{ij}'\beta^*+\frac{1}{2}Z_{ij}'GZ_{ij}$ 换算而来：本例 $Z_{ij}'=(1,\mathrm{Time}_{ij})$，截距加 $\frac{1}{2}g_{11}$，Time 的系数加 $g_{12}+\frac{1}{2}g_{22}$，Trt 和 Trt$\times$Time 不变。代入表 14.7 得截距 1.296、Time 0.131，与 MQL、GEE 的 1.33--1.35 和 0.11 接近。本例关心的 Trt$\times$Time 不在 $Z_{ij}$ 中，四种方法都在 $-0.30$ 至 $-0.35$ 之间。
+\end{supfig}
+
+\begin{table}[htbp]
+  \centering
+  \caption{癫痫发作数据（排除患者 49）混合效应对数线性回归模型的 MQL 估计值与标准误} % book: Table 15.4
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & 1.3476 & 0.1574 & 8.56 \\
+    $\mathrm{Time}$ & 0.1118 & 0.1159 & 0.96 \\
+    $\mathrm{Trt}$ & $-0.1068$ & 0.1937 & $-0.55$ \\
+    $\mathrm{Trt} \times \mathrm{Time}$ & $-0.3024$ & 0.1711 & $-1.77$ \\
+    \addlinespace
+    $g_{11} = \mathrm{Var}(b_{1i})$ & 0.5182 & 0.1043 & \\
+    $g_{22} = \mathrm{Var}(b_{2i})$ & 0.3697 & 0.0834 & \\
+    $g_{12} = \mathrm{Cov}(b_{1i}, b_{2i})$ & $-0.0127$ & 0.0660 & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：MQL 估计假定 $\phi$ 固定为 1；标准误基于经验方差估计量。
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{癫痫发作数据（排除患者 49）边际对数线性回归模型的 GEE 估计值与标准误} % book: Table 15.5
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & 1.3312 & 0.1611 & 8.26 \\
+    $\mathrm{Time}$ & 0.1141 & 0.0926 & 1.23 \\
+    $\mathrm{Trt}$ & $-0.1021$ & 0.1959 & $-0.52$ \\
+    $\mathrm{Trt} \times \mathrm{Time}$ & $-0.3167$ & 0.1494 & $-2.12$ \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：采用非结构化“工作”协方差的 GEE 估计；标准误基于经验方差估计量。
+\end{table}
+
+\begin{rcheck}[R 复算：癫痫数据（表 15.3--15.5）]
+用 \texttt{ala2e} 的 \texttt{epilepsy} 数据，去掉 49 号（$N=58$）。表 15.3、表 15.4 用自写的 \texttt{glmm\_pl}（\texttt{code/ch1516\_check.R}：按上面的流程图构造工作响应，用 REML 拟合加权线性混合效应模型，$\phi=1$）复算，估计值和标准误与原书逐位一致（$g_{11}$ 的标准误 0.0955，原书 0.0954），PQL 迭代 7 次，MQL 2 次。MQL 的 $\widehat{\beta}_4$ 比 PQL 的小 11.5\%，截距大 24\%（$1.3476/1.0869=1.24$），原书写作 35\%，已改正。$\phi$ 一并估计时得 $\widehat{\phi}=1.94$、$\widehat{\beta}_4=-0.3027$（0.1508），与 15.6 节一致。本例 MQL 的估计值与独立、可交换工作相关的 GEE 完全相同。表 15.5：\texttt{geepack::geeglm}（\texttt{corstr = "unstructured"}）给出 1.3336、0.1146、$-0.1026$、$-0.3149$，与原书差在第三位。SAS 的非结构化相关矩估计 $\widehat{R}_{jk}=\sum_i e_{ij}e_{ik}/\{(N-p)\widehat{\phi}\}$，其中 $\widehat{\phi}=\sum_{i,j}e_{ij}^2/(\sum_i n_i-p)$，两个分母都减 $p$，geepack 都不减；按 SAS 的分母自写后，估计值和标准误与表 15.5 逐位一致。
+\end{rcheck}

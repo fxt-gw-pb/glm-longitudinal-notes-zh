@@ -1,0 +1,92 @@
+\subsection{拟合优度统计量}
+
+我们可以不采用极大似然估计，而是通过最小化加权平方和
+\[
+  S_w = \sum_{i=1}^{N} \frac{(y_i - n_i \pi_i)^2}{n_i \pi_i (1 - \pi_i)}
+\]
+来估计参数，因为 $\mathrm{E}(Y_i) = n_i \pi_i$ 且 $\mathrm{var}(Y_i) = n_i \pi_i (1 - \pi_i)$。
+
+这等价于最小化 \term{Pearson 卡方统计量}{Pearson chi-squared statistic}
+\[
+  X^2 = \sum \frac{(o - e)^2}{e},
+\]
+其中 $o$ 表示表 7.1 中的观测频数，$e$ 表示期望频数，求和遍及该表的全部 $2 \times N$ 个单元格。原因在于
+\begin{align*}
+  X^2 &= \sum_{i=1}^{N} \frac{(y_i - n_i \pi_i)^2}{n_i \pi_i} + \sum_{i=1}^{N} \frac{[(n_i - y_i) - n_i(1 - \pi_i)]^2}{n_i(1 - \pi_i)} \\
+      &= \sum_{i=1}^{N} \frac{(y_i - n_i \pi_i)^2}{n_i \pi_i (1 - \pi_i)}(1 - \pi_i + \pi_i) = S_w.
+\end{align*}
+
+在估计的期望频数处求值时，统计量 $X^2$ 为
+\begin{equation}
+  X^2 = \sum_{i=1}^{N} \frac{(y_i - n_i \widehat{\pi}_i)^2}{n_i \widehat{\pi}_i (1 - \widehat{\pi}_i)} \tag{7.6}
+\end{equation}
+它与式 (7.5) 中的偏差渐近等价：
+\[
+  D = 2 \sum_{i=1}^{N} \left[ y_i \log\left(\frac{y_i}{n_i \widehat{\pi}_i}\right) + (n_i - y_i) \log\left(\frac{n_i - y_i}{n_i - n_i \widehat{\pi}_i}\right) \right].
+\]
+
+证明 $X^2$ 与 $D$ 之间的关系，需利用 $s \log(s/t)$ 在 $s = t$ 处的 Taylor 级数展开，即
+\[
+  s \log \frac{s}{t} = (s - t) + \frac{1}{2} \frac{(s - t)^2}{t} + \ldots .
+\]
+
+因此，
+\begin{align*}
+  D &= 2 \sum_{i=1}^{N} \{ (y_i - n_i \widehat{\pi}_i) + \frac{1}{2} \frac{(y_i - n_i \widehat{\pi}_i)^2}{n_i \widehat{\pi}_i} + [(n_i - y_i) - (n_i - n_i \widehat{\pi}_i)] \\
+    &\quad + \frac{1}{2} \frac{[(n_i - y_i) - (n_i - n_i \widehat{\pi}_i)]^2}{n_i - n_i \widehat{\pi}_i} + \ldots \} \\
+    &\cong \sum_{i=1}^{N} \frac{(y_i - n_i \widehat{\pi}_i)^2}{n_i \widehat{\pi}_i (1 - \widehat{\pi}_i)} = X^2.
+\end{align*}
+\begin{supderiv}[补充推导：$D\cong X^2$ 的中间一步]
+记 $e_1=n_i\widehat{\pi}_i$、$e_2=n_i-n_i\widehat{\pi}_i$，则 $y_i-e_1=-[(n_i-y_i)-e_2]$。花括号里的两个一次项正好相消；两个二次项分子相同，都是 $(y_i-n_i\widehat{\pi}_i)^2$，合并得
+\[
+\frac{1}{2}(y_i-n_i\widehat{\pi}_i)^2\left[\frac{1}{n_i\widehat{\pi}_i}+\frac{1}{n_i(1-\widehat{\pi}_i)}\right]
+=\frac{1}{2}\,\frac{(y_i-n_i\widehat{\pi}_i)^2}{n_i\widehat{\pi}_i(1-\widehat{\pi}_i)} .
+\]
+乘以前面的 2，略去三次及更高次项，就得到 $X^2$。
+\end{supderiv}
+
+在模型正确的假设下，$D$ 的渐近分布为 $D \sim \chi^2(N - p)$，因此近似有 $X^2 \sim \chi^2(N - p)$。在 $D$ 与 $X^2$ 之间如何选择，取决于它们对 $\chi^2(N - p)$ 分布的近似是否适当。已有一些证据表明 $X^2$ 往往优于 $D$，因为 $D$ 容易受到极小频数的过度影响（Cressie 和 Read，1989）。不过，如果期望频数过小（例如小于 1），这两种近似都可能较差。
+
+特别地，如果每个观测都有不同的协变量模式，从而 $y_i$ 取 0 或 1，那么 $D$ 和 $X^2$ 都不能提供有用的拟合度量。例如，当解释变量为连续变量时就可能出现这种情况。此时最常用的方法由 Hosmer 和 Lemeshow（1980）提出。他们的思路是按预测概率将观测分入若干组。通常采用大约 10 个组，每组的观测数大致相等。这 $g$ 个组中观测到的成功数和失败数按表 7.1 所示方式汇总。然后计算该 $g \times 2$ 列联表的 Pearson 卡方统计量，用作拟合度量。这一 \term{Hosmer--Lemeshow 统计量}{Hosmer--Lemeshow statistic}记为 $X_{\mathit{HL}}^2$。模拟研究表明，$X_{\mathit{HL}}^2$ 的抽样分布近似为 $\chi^2(g - 2)$。7.8 节的例子将演示这一统计量的用法。
+
+有时会将拟合模型的对数似然函数与最小模型的对数似然函数相比较，后者中所有 $\pi_i$ 的取值都相等（这与定义偏差所用的饱和模型相对）。在\term{最小模型}{minimal model}下，$\widetilde{\pi} = (\sum y_i) / (\sum n_i)$。记 $\widehat{\pi}_i$ 为所关注模型下 $Y_i$ 的估计概率（从而拟合值为 $\widehat{y}_i = n_i \widehat{\pi}_i$）。该统计量定义为
+\[
+  C = 2 \left[ l(\widehat{\boldsymbol{\pi}}; \mathbf{y}) - l(\widetilde{\boldsymbol{\pi}}; \mathbf{y}) \right],
+\]
+其中 $l$ 是式 (7.4) 给出的对数似然函数。因此，
+\[
+  C = 2 \sum \left[ y_i \log\left(\frac{\widehat{y}_i}{n_i \widetilde{\pi}_i}\right) + (n_i - y_i) \log\left(\frac{n_i - \widehat{y}_i}{n_i - n_i \widetilde{\pi}_i}\right) \right].
+\]
+由 5.2 节的结论可知，如果 $p$ 个参数中除截距项 $\beta_1$ 外全为零，则 $C$ 的近似抽样分布为 $\chi^2(p - 1)$（见习题 7.4）。否则，$C$ 将服从非中心分布。因此，$C$ 是用于检验“简约模型不需要任何解释变量”这一假设的检验统计量。$C$ 有时称为\term{似然比卡方统计量}{likelihood ratio chi-squared statistic}。
+
+类比多重线性回归中的 $R^2$（见 6.3.2 节），有时还会使用另一个统计量
+\[
+  \text{伪 } R^2 = \frac{l(\widetilde{\boldsymbol{\pi}}; \mathbf{y}) - l(\widehat{\boldsymbol{\pi}}; \mathbf{y})}{l(\widetilde{\boldsymbol{\pi}}; \mathbf{y})},
+\]
+它表示与最小模型相比，所关注模型中的各项使对数似然函数获得的相对改善比例。一些统计软件会将该统计量作为拟合优度度量输出。与 $R^2$ 一样，伪 $R^2$ 的抽样分布不易确定（因此无法求得 P 值），而且它会随着模型中加入更多参数而增大。因此，常用多种伪 $R^2$ 的修正形式来对参数个数进行校正（例如，见 Liao 和 McGee，2003）。对于 logistic 回归，即使其他指标表明模型对数据拟合良好，$R^2$ 类度量也常常显得小得惊人。原因在于，伪 $R^2$ 度量的是个体结局 $Y_i$ 的可预测性，而非全部事件发生率的可预测性（Mittlbock 和 Heinzl，2001）。
+
+\term{赤池信息准则}{Akaike information criterion}$\mathrm{AIC}$ 与 Schwarz 准则或\term{贝叶斯信息准则}{Bayesian information criterion}$\mathrm{BIC}$ 是另外两种基于对数似然函数、并对估计的参数个数和数据量作了校正的拟合优度统计量。它们通常定义如下：
+\begin{equation}
+  \mathrm{AIC} = -2l(\widehat{\boldsymbol{\pi}}; \mathbf{y}) + 2p \tag{7.7}
+\end{equation}
+\[
+  \mathrm{BIC} = -2l(\widehat{\boldsymbol{\pi}}; \mathbf{y}) + p \times \ln(\text{观测数}),
+\]
+其中 $p$ 为估计的参数个数。例如，统计软件 R 采用的就是这一 $\mathrm{AIC}$ 定义。不过，Stata 采用的版本略有不同：
+\[
+  \mathrm{AIC}_{\mathrm{Stata}} = (-2l(\widehat{\boldsymbol{\pi}}; \mathbf{y}) + 2p)/N,
+\]
+其中 $N$ 为表 7.1 中的亚组数，以及
+\[
+  \mathrm{BIC}_{\mathrm{Stata}} = D - (N - p) \ln \sum_{i=1}^{N} n_i,
+\]
+其中 $D$ 为模型的偏差，$(N - p)$ 为相应的自由度，$\sum_{i=1}^{N} n_i$ 为总观测数。
+
+注意，本节讨论的统计量（伪 $R^2$ 除外）概括了某个特定模型对数据的拟合程度。因此，统计量取值较小、从而 P 值较大，表明模型拟合良好。这些统计量通常不适合检验嵌套模型的参数假设，但在比较非嵌套模型时可能特别有用。
+
+对于甲虫死亡率例子（7.3.1 节）中的 logistic 模型，不含解释变量的模型对数似然为 $l(\widetilde{\boldsymbol{\pi}}; \mathbf{y}) = (-167.5203 - 155.2002) = -322.7205$，而 $l(\widehat{\boldsymbol{\pi}}; \mathbf{y}) = (-167.5203 - 18.7151) = -186.2354$，因此统计量 $C = 2 \times (-186.2354 - (-322.7205)) = 272.970$，自由度为 1，表明斜率参数 $\beta_2$ 毫无疑问是必需的！伪 $R^2$ 的值为 $2 \times (-322.72051 - (-186.23539))/2 \times (-322.72051) = 0.4229$，表明拟合尚可但并不算极佳。通常计算的 $\mathrm{AIC} = -2 \times (-18.7151) + 2 \times 2 = 41.430$——例如，这就是 R 给出的数值。Stata 给出的结果为 $\mathrm{AIC}_{\mathrm{Stata}} = 41.430/8 = 5.179$，以及 $\mathrm{BIC}_{\mathrm{Stata}} = 11.2322 - (8 - 2) \times \ln 481 = -25.823$。与 logistic 模型相比，拟合极值模型时所有这些指标都显示出明显改善。
+
+\begin{rcheck}
+R 复算：$l(\widetilde{\boldsymbol{\pi}};\mathbf{y})$、$l(\widehat{\boldsymbol{\pi}};\mathbf{y})$ 去掉常数项 $\sum\log\binom{n_i}{y_i}=167.5203$ 后为 $-322.7205$、$-186.2354$，$C=272.970$，伪 $R^2=0.4229$，$\mathrm{AIC}=41.430$，$\mathrm{AIC}_{\mathrm{Stata}}=5.179$，$\mathrm{BIC}_{\mathrm{Stata}}=-25.823$，都与书一致。极值模型对应为 $C=280.756$，$\mathrm{AIC}=33.644$，$\mathrm{AIC}_{\mathrm{Stata}}=4.206$，$\mathrm{BIC}_{\mathrm{Stata}}=-33.609$。
+注意伪 $R^2$ 与用哪种对数似然有关：这里用的是不含常数项的值；若用 R、Stata 报告的含常数项的值（$-155.2002$、$-18.7151$），伪 $R^2=0.8794$。$C$ 是两个对数似然之差，不受影响。7.8 节表 7.11 用的是含常数项的值。
+\end{rcheck}

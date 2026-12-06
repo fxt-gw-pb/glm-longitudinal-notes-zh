@@ -1,0 +1,23 @@
+% 第 11 章的路线图：重复测量数据的几种分析途径（11.1 节末）。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiGreen}{HTML}{009E73}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,fill=white,text width=4.1cm,minimum height=1.55cm},
+  hd/.style={font=\footnotesize\bfseries,align=center},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick}]
+\node[md,text width=2.9cm,minimum height=2.2cm] (src) at (0,0) {重复测量数据\\[2pt]\footnotesize 纵向：同一人测多次\\ 聚集：同一群内有多人\\[2pt] 观测之间不独立};
+\node[md,draw=black!40,dashed] (pool) at (4.7,1.45) {\textbf{朴素合并}（11.2 节）\\[1pt]\footnotesize 把 192 个观测\\当作相互独立（表 11.3）};
+\node[md,draw=black!40,dashed] (red) at (9.7,1.45) {\textbf{数据缩减}（11.2 节）\\[1pt]\footnotesize 每人先拟合一条直线，\\再比较 24 个截距和斜率};
+\node[md,draw=oiBlue,thick] (gee) at (4.7,-1.45) {\textbf{对相关结构建模}\\ 正态：重复测量模型（11.3 节）\\ 非正态：GEE（11.4 节）\\[1pt]\footnotesize 设定 $\mathbf{V}_i$ 或工作相关矩阵，三明治标准误};
+\node[md,draw=oiVerm,thick] (mlm) at (9.7,-1.45) {\textbf{多层（混合）模型}\\（11.5 节）\\[1pt]\footnotesize 用随机效应 $a_j$、$b_j$ 描述个体差异，\\相关由随机效应产生};
+\node[md,text width=2.9cm,minimum height=2.2cm] (cmp) at (14.4,0) {11.6 节\\[2pt]\footnotesize 在卒中数据上\\比较各种方法\\（表 11.7、表 11.8）};
+\node[hd,text=black!60] at (7.2,2.55) {不对相关建模};
+\node[hd,text=black!80] at (7.2,-3.15) {对相关建模};
+\draw[ar] (src.east) -- ++(0.35,0) |- (pool.west);
+\draw[ar] (src.east) -- ++(0.35,0) |- (gee.west);
+\draw[ar] (pool) -- (red);
+\draw[ar] (red.east) -- ++(0.35,0) |- (cmp.west);
+\draw[ar] (mlm.east) -- ++(0.35,0) |- (cmp.west);
+\end{tikzpicture}}
+\end{center}

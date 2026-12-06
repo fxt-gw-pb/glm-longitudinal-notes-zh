@@ -1,0 +1,55 @@
+% 第 9.4 节三种概率模型：哪些合计是固定的。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  cell/.style={draw=black!50,minimum width=9mm,minimum height=6mm,inner sep=0pt},
+  tot/.style={minimum width=10mm,minimum height=6mm,inner sep=0pt,text=black!55},
+  fix/.style={draw=oiVerm,very thick,fill=oiVerm!12,minimum width=10mm,minimum height=6mm,inner sep=0pt,text=black}]
+\node[font=\footnotesize\bfseries] at (1.70,1.25) {Poisson 模型（9.4.1）};
+\node[cell] at (0.00,0.00) {$y_{11}$};
+\node[cell] at (0.90,0.00) {$y_{12}$};
+\node[cell] at (1.80,0.00) {$y_{13}$};
+\node[tot] at (2.85,0.00) {$y_{1\cdot}$};
+\node[cell] at (0.00,-0.60) {$y_{21}$};
+\node[cell] at (0.90,-0.60) {$y_{22}$};
+\node[cell] at (1.80,-0.60) {$y_{23}$};
+\node[tot] at (2.85,-0.60) {$y_{2\cdot}$};
+\node[tot] at (0.00,-1.2) {$y_{\cdot 1}$};
+\node[tot] at (0.90,-1.2) {$y_{\cdot 2}$};
+\node[tot] at (1.80,-1.2) {$y_{\cdot 3}$};
+\node[tot] at (2.85,-1.2) {$n$};
+\node[font=\footnotesize,text=oiVerm!85!black] at (1.70,-1.95) {没有固定的合计};
+\node[font=\scriptsize,text=black!65] at (1.70,-2.45) {各格互相独立};
+\node[font=\footnotesize\bfseries] at (6.70,1.25) {多项模型（9.4.2）};
+\node[cell] at (5.00,0.00) {$y_{11}$};
+\node[cell] at (5.90,0.00) {$y_{12}$};
+\node[cell] at (6.80,0.00) {$y_{13}$};
+\node[tot] at (7.85,0.00) {$y_{1\cdot}$};
+\node[cell] at (5.00,-0.60) {$y_{21}$};
+\node[cell] at (5.90,-0.60) {$y_{22}$};
+\node[cell] at (6.80,-0.60) {$y_{23}$};
+\node[tot] at (7.85,-0.60) {$y_{2\cdot}$};
+\node[tot] at (5.00,-1.2) {$y_{\cdot 1}$};
+\node[tot] at (5.90,-1.2) {$y_{\cdot 2}$};
+\node[tot] at (6.80,-1.2) {$y_{\cdot 3}$};
+\node[fix] at (7.85,-1.2) {$n$};
+\node[font=\footnotesize,text=oiVerm!85!black] at (6.70,-1.95) {只有总数 $n$ 固定};
+\node[font=\scriptsize,text=black!65] at (6.70,-2.45) {例：黑色素瘤横断面研究，$n=400$};
+\node[font=\footnotesize\bfseries] at (11.70,1.25) {乘积多项模型（9.4.3）};
+\node[cell] at (10.00,0.00) {$y_{11}$};
+\node[cell] at (10.90,0.00) {$y_{12}$};
+\node[cell] at (11.80,0.00) {$y_{13}$};
+\node[fix] at (12.85,0.00) {$y_{1\cdot}$};
+\node[cell] at (10.00,-0.60) {$y_{21}$};
+\node[cell] at (10.90,-0.60) {$y_{22}$};
+\node[cell] at (11.80,-0.60) {$y_{23}$};
+\node[fix] at (12.85,-0.60) {$y_{2\cdot}$};
+\node[tot] at (10.00,-1.2) {$y_{\cdot 1}$};
+\node[tot] at (10.90,-1.2) {$y_{\cdot 2}$};
+\node[tot] at (11.80,-1.2) {$y_{\cdot 3}$};
+\node[tot] at (12.85,-1.2) {$n$};
+\node[font=\footnotesize,text=oiVerm!85!black] at (11.70,-1.95) {每行合计固定};
+\node[font=\scriptsize,text=black!65] at (11.70,-2.45) {例：随机对照试验的各组人数};
+\end{tikzpicture}}
+\end{center}

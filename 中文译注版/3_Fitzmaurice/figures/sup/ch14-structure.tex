@@ -1,0 +1,38 @@
+% 第 14.2 节：边际模型与广义线性混合效应模型怎样处理个体内关联。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgrey}{HTML}{555555}\definecolor{okgreen}{HTML}{009E73}
+\begin{center}
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  v/.style={draw=okgrey,thick,circle,minimum size=9mm,inner sep=0pt,fill=white},
+  re/.style={draw=okverm,very thick,circle,minimum size=9mm,inner sep=0pt,fill=okverm!8},
+  ar/.style={-{Stealth[length=5pt]},thick,okgrey},
+  lb/.style={font=\footnotesize,align=flush center,text=black!75},
+  card/.style={draw=okgrey!60,rounded corners=1pt,fill=black!3,font=\footnotesize,align=flush left,text width=6.4cm,inner sep=4pt}]
+% ---- (a) 边际模型 ----
+\begin{scope}
+\node[lb] at (1.8,2.9) {(a) 边际模型（第 12--13 章）};
+\node[v] (x) at (1.8,1.7) {$X_i$};
+\node[v] (y1) at (0,0) {$Y_{i1}$}; \node[v] (y2) at (1.8,0) {$Y_{i2}$}; \node[v] (y3) at (3.6,0) {$Y_{i3}$};
+\foreach \y in {y1,y2,y3} \draw[ar] (x) -- (\y);
+\draw[okblue,thick,dashed,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (y1) -- (y2);
+\draw[okblue,thick,dashed,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (y2) -- (y3);
+\draw[okblue,thick,dashed,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (y1) to[bend right=35] (y3);
+\node[lb,text=okblue] at (1.8,-1.25) {均值模型之外，\\直接设定两两关联（工作相关）};
+\end{scope}
+% ---- (b) GLMM ----
+\begin{scope}[xshift=6.3cm]
+\node[lb] at (1.8,2.9) {(b) 广义线性混合效应模型（本章）};
+\node[v] (x) at (0.5,1.7) {$X_i$};
+\node[re] (b) at (3.1,1.7) {$b_i$};
+\node[lb,text=okverm,anchor=west] at (3.65,1.7) {$\sim N(0,G)$};
+\node[v] (y1) at (0,0) {$Y_{i1}$}; \node[v] (y2) at (1.8,0) {$Y_{i2}$}; \node[v] (y3) at (3.6,0) {$Y_{i3}$};
+\foreach \y in {y1,y2,y3} {\draw[ar] (x) -- (\y); \draw[ar,okverm] (b) -- (\y);}
+\node[lb,text=okverm] at (1.8,-1.25) {$Y$ 之间没有连线：给定 $b_i$ 时条件独立；\\不知道 $b_i$ 时，共享同一个 $b_i$ 使它们相关};
+\end{scope}
+% ---- 三部分设定 ----
+\node[card] at (15.6,2.05) {\textbf{(1) 条件分布}：给定 $b_i$，$Y_{ij}$ 来自指数族（Bernoulli、Poisson、多项……），彼此独立};
+\node[card] at (15.6,0.8) {\textbf{(2) 线性预测子}：$\eta_{ij}=X_{ij}'\beta+Z_{ij}'b_i$，$b_i\sim N(0,G)$};
+\node[card] at (15.6,-0.3) {\textbf{(3) 连接函数}：$g\{E(Y_{ij}\mid b_i)\}=\eta_{ij}$};
+\node[lb,text width=6.4cm] at (15.6,-1.2) {恒等连接 + 正态分布就是第 8 章的线性混合效应模型};
+\end{tikzpicture}}
+\end{center}

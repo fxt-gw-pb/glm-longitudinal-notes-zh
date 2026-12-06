@@ -1,0 +1,23 @@
+% 10.6 节：在模型 C.1（原假设）下为 1 号花盆的植株 11、12 生成一组自助株高。在 supfig 框内 \input。
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  d/.style={draw=black!55,rounded corners=1.5pt,inner sep=3pt,align=center,fill=white,font=\footnotesize},
+  h/.style={draw=black!35,dashed,rounded corners=1.5pt,inner sep=3pt,align=center,font=\footnotesize,text=black!70},
+  ar/.style={-{Stealth[length=4pt]},black!70},
+  lv/.style={font=\footnotesize\bfseries,anchor=east,text=black!80}]
+\node[d] (fe) at (4.2,0) {固定效应取模型 C.1 的估计值\\ 灭菌、恢复草原土壤：平均截距 $1.512-0.088=1.424$，平均斜率 $0.101+0.059=0.160$};
+\node[d] (pot) at (4.2,-1.55) {1 号花盆：抽 $\tilde u_1\sim N(0,\,0.240^2)$，得 $-0.192$\\ $a_1=1.232$，\ $b_1=0.160$};
+\node[h,anchor=west] (h0) at (8.75,-1.55) {原假设：没有 $\tilde v_1$\\ 同处理的花盆斜率相同};
+\node[d] (p11) at (1.2,-3.25) {植株 11：抽 $(u_{11},v_{11})$，得 $(0.336,\,0.029)$\\ $a_{11}=1.568$，\ $b_{11}=0.189$};
+\node[d] (p12) at (7.2,-3.25) {植株 12：另抽一对 $(u_{12},v_{12})$\\ 得到自己的 $a_{12}$、$b_{12}$};
+\node[d] (y11) at (1.2,-5.15) {抽 4 个 $\epsilon_{11k}\sim N(0,\,0.287^2)$：\\ $-0.311,\ 0.119,\ 0.241,\ -0.066$\\ 第 13、18、23、28 天的株高：\\ $1.257,\ 2.632,\ 3.699,\ 4.337$};
+\node[d] (y12) at (7.2,-5.15) {另抽 4 个 $\epsilon_{12k}$\\ 得到植株 12 的 4 个株高};
+\draw[ar] (fe) -- (pot); \draw[ar] (pot) -- (p11); \draw[ar] (pot) -- (p12);
+\draw[ar] (p11) -- (y11); \draw[ar] (p12) -- (y12);
+\draw[black!35,dashed] (pot.east) -- (h0.west);
+\node[lv] at (-2.4,-1.55) {第 3 层}; \node[lv] at (-2.4,-3.25) {第 2 层}; \node[lv] at (-2.4,-5.15) {第 1 层};
+\node[font=\footnotesize,align=center,text=black!75] at (4.2,-6.75)
+  {32 个花盆、413 个观测都这样生成 $\to$ 分别拟合模型 C.1 与模型 C $\to$ 得到 1 个似然比统计量 $\to$ 重复 1000 次，画成图 10.15};
+\end{tikzpicture}}
+\end{center}

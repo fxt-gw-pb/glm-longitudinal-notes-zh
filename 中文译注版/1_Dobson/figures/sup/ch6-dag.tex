@@ -1,0 +1,38 @@
+% 同一张 DAG（图 6.4），两个不同的研究问题（6.3.3 节）。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiOrange}{HTML}{E69F00}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+  v/.style={draw=black!60,align=center,minimum width=1.35cm,minimum height=0.75cm,inner sep=2pt},
+  med/.style={v,dashed,text=black!60},
+  a/.style={-{Stealth[length=4pt]},black!35},
+  hot/.style={-{Stealth[length=5pt]},line width=1.3pt},
+  tag/.style={font=\scriptsize,inner sep=1pt}]
+% (a) 关注高温的效应
+\begin{scope}
+  \node[v,fill=oiBlue!20] (Ta) at (-2.3,0.5) {高温};
+  \node[v,fill=black!8] (Da) at (2.3,0.5) {死亡};
+  \node[med] (Fa) at (-1.1,1.9) {火灾};
+  \node[med] (Pa) at (1.1,1.9) {空气污染};
+  \node[med] (Ba) at (0,-0.85) {停电};
+  \draw[hot,oiBlue] (Ta) -- (Da);
+  \draw[hot,oiBlue!55] (Ta) -- (Fa); \draw[hot,oiBlue!55] (Fa) -- (Pa);
+  \draw[hot,oiBlue!55] (Fa) -- (Da); \draw[hot,oiBlue!55] (Pa) -- (Da);
+  \draw[hot,oiBlue!55] (Ta) -- (Ba); \draw[hot,oiBlue!55] (Ba) -- (Da);
+  \node[tag,text=black!60] at (0,2.65) {虚线框：位于因果路径上（中介）};
+  \node[align=center] at (0,-1.85) {(a) 关注高温对死亡的效应\\火灾、污染、停电\textbf{不}放入模型};
+\end{scope}
+% (b) 关注停电的效应
+\begin{scope}[xshift=6.6cm]
+  \node[v,fill=oiOrange!35] (Tb) at (-2.3,0.5) {高温};
+  \node[v,fill=black!8] (Db) at (2.3,0.5) {死亡};
+  \node[v] (Fb) at (-1.1,1.9) {火灾};
+  \node[v] (Pb) at (1.1,1.9) {空气污染};
+  \node[v,fill=oiBlue!20] (Bb) at (0,-0.85) {停电};
+  \draw[a] (Tb) -- (Fb); \draw[a] (Fb) -- (Pb); \draw[a] (Fb) -- (Db); \draw[a] (Pb) -- (Db);
+  \draw[hot,oiBlue] (Bb) -- (Db);
+  \draw[hot,oiOrange] (Tb) -- (Bb); \draw[hot,oiOrange] (Tb) -- (Db);
+  \node[tag,text=oiOrange!80!black] at (0,2.65) {橙色：高温同时指向停电和死亡};
+  \node[align=center] at (0,-1.85) {(b) 关注停电对死亡的效应\\高温是混杂因素，\textbf{应}放入模型};
+\end{scope}
+\end{tikzpicture}
+\end{center}

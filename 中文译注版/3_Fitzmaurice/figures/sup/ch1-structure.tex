@@ -1,0 +1,40 @@
+% 第 1.2 节：纵向数据、聚集数据、多层数据的结构。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  grp/.style={draw=black!55,rounded corners=1.5pt,inner sep=3pt,align=flush center,fill=white},
+  obs/.style={circle,draw=#1,fill=#1!25,minimum size=11pt,inner sep=0pt,font=\scriptsize},
+  ln/.style={black!45},
+  ttl/.style={font=\small\bfseries,align=flush center},
+  lb/.style={font=\footnotesize,align=flush center,text=black!75}]
+% (a) 纵向数据
+\node[ttl] at (2.1,1.25) {(a) 纵向数据};
+\node[grp] (I) at (2.1,0.3) {个体 $i$};
+\foreach \k/\x in {1/0.3,2/1.5,3/2.7,4/3.9} {
+  \node[obs=okblue] (a\k) at (\x,-1.2) {$Y_{i\k}$};
+  \draw[ln] (I.south) -- (a\k.north);
+}
+\draw[-{Stealth[length=4pt]},okblue,thick] (0,-1.9) -- (4.3,-1.9) node[right,font=\footnotesize] {时间};
+\node[lb] at (2.1,-2.55) {同一个体在不同时点的重复测量\\ 群内有先后顺序};
+% (b) 聚集数据
+\node[ttl] at (7.6,1.25) {(b) 聚集数据};
+\node[grp] (C) at (7.6,0.3) {群 $i$（家庭、学校、诊所……）};
+\foreach \k/\x in {1/5.95,2/7.05,3/8.15,4/9.25} {
+  \node[obs=okverm] (b\k) at (\x,-1.2) {$Y_{i\k}$};
+  \draw[ln] (C.south) -- (b\k.north);
+}
+\node[lb] at (7.6,-2.55) {同一群内的不同单位\\ 群内没有自然顺序};
+% (c) 多层数据
+\node[ttl] at (13.3,1.25) {(c) 多层数据};
+\node[grp] (K) at (13.3,0.3) {诊所};
+\node[grp] (P1) at (12.2,-0.75) {患者 1};
+\node[grp] (P2) at (14.4,-0.75) {患者 2};
+\draw[ln] (K.south) -- (P1.north); \draw[ln] (K.south) -- (P2.north);
+\foreach \x/\p/\n in {11.6/P1/1,12.2/P1/2,12.8/P1/3,13.8/P2/4,14.4/P2/5,15.0/P2/6} {
+  \node[obs=okgreen,minimum size=8pt] (c\n) at (\x,-1.7) {};
+  \draw[ln] (\p.south) -- (c\n.north);
+}
+\node[lb] at (13.3,-2.55) {不止一个层次的聚集：\\ 诊所内的患者，患者内的重复测量};
+\end{tikzpicture}}
+\end{center}

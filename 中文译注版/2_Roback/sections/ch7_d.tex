@@ -1,0 +1,81 @@
+\subsection{习题}
+
+\subsubsection{概念题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{相关数据的例子。}对下列每项研究：
+  \begin{itemize}
+    \item 指出最基本的观测单位
+    \item 指出归组单位（可能有多层归组）
+    \item 说明所测量的响应及其变量类型（正态、二分类、Poisson 等）
+    \item 用一句话描述组内相关
+    \item 指出固定效应和随机效应
+  \end{itemize}
+  \begin{enumerate}[label=\alph*.]
+    \item \emph{护士压力研究。}在 25 家医院中各随机选取四个病房，并随机分配这些病房为本病房的护士提供减压项目，或作为对照。研究期结束时，从每个病房随机抽取 10 名护士，完成一项测量工作相关压力的测验。假定与之相关的因素包括护士的工作经验、年龄、医院规模和病房类型。
+    \item \emph{癫痫研究。}研究者开展了一项随机对照研究，患者被随机分配接受抗癫痫药物或安慰剂。对每位患者，在基线时测量 2 周内的癫痫发作次数。在随后连续四次随访中，每次确定过去 2 周内的癫痫发作次数。记录了患者的年龄、性别以及随访次序。
+    \item \emph{蟑螂！}在一项蟑螂侵扰研究中，在随机抽取的 100 套纽约市公寓的厨房、浴室和卧室中设置捕虫器。目标是在给定租户收入和楼龄的条件下估计蟑螂侵扰程度。
+    \item \emph{草原恢复。}中西部一所小型学院的研究者决定用试验方法探究土壤重建项目中变异的根本原因，以便使今后的项目更有效。他们组织生态学入门课的学生，每周收集装有土壤样本的花盆中植物的数据。将检查这些数据以比较：
+    \begin{itemize}
+      \item 两种草原植物——紫穗槐属的 leadplant（\emph{Amorpha canescens}）和松果菊类的 coneflower（\emph{Ratibida pinnata}）——的发芽和生长情况。
+      \item 来自耕作（农业）田地、天然草原和恢复（重建）草原的土壤。
+      \item 灭菌的效应：一半土壤样本经过灭菌，以确定观察到的变异是否由根际差异造成。
+    \end{itemize}
+    \item \emph{明尼苏达州的氡。}氡是一种致癌物——一种天然存在的放射性气体，其衰变产物也具有放射性——已知在高浓度时会导致肺癌。EPA 在全美抽取了 80,000 多户住宅。每栋住宅都来自一个随机抽取的县，并对每栋住宅的每一层都进行了测量。为改进氡的估计，还纳入了县一级的铀测量值。
+    \item \emph{青少年饮酒。}Curran 等（1997）收集了 82 名青少年从 14 岁开始在三个时间点的数据，以评估影响青少年饮酒行为的因素。数据集 \texttt{alcohol.csv}（来源：Singer 和 Willett（2003））中的关键变量如下：
+    \begin{itemize}
+      \item \texttt{id}：研究对象的数字标识符
+      \item \texttt{age}：14、15 或 16
+      \item \texttt{coa}：青少年为酗酒者子女时取 1，否则取 0
+      \item \texttt{male}：男性取 1，女性取 0
+      \item \texttt{peer}：同伴饮酒的一个测量值，在每位研究对象 14 岁时测得。它是关于偶尔或经常饮酒的朋友所占比例的两个 6 分条目之和的平方根。
+      \item \texttt{alcuse}：主要响应。四个条目——(a) 喝啤酒或葡萄酒，(b) 喝烈酒，(c) 一次连喝 5 杯或以上，(d) 喝醉——各按 8 分制计分，从 0=“完全没有”到 7=“每天”。\texttt{alcuse} 是这四个条目之和的平方根。
+    \end{itemize}
+    主要研究问题包括：
+    \begin{itemize}
+      \item 饮酒的轨迹是否因父母是否酗酒而不同？
+      \item 饮酒的轨迹是否因同伴饮酒情况而不同？
+    \end{itemize}
+  \end{enumerate}
+
+  \item \textbf{再谈母鼠与仔鼠。}描述如何通过允许各窝大小不同来推广仔鼠与母鼠的例子。
+\end{enumerate}
+
+\subsubsection{引导题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{探索 beta 分布。}在母鼠与仔鼠案例研究中，我们用 beta 分布随机选取一只母鼠产下有缺陷仔鼠的概率。尽管第 3 章已经介绍过 beta 分布，但动手调整参数 $\alpha$ 和 $\beta$，看看可能出现哪些分布范围和形状，是很有价值的。绘制 beta 密度曲线的一些基本 R 代码见本题末尾。
+  \begin{enumerate}[label=\alph*.]
+    \item beta 随机变量取哪些值？
+    \item 在母鼠与仔鼠的模拟中，这些值代表什么？
+    \item 可能的取值依赖于 $\alpha$ 或 $\beta$ 吗？
+    \item 当 $\alpha = \beta$ 时，beta 密度有什么特点？
+    \item 当 $\alpha \neq \beta$ 时，密度会怎样？
+    \item $\alpha$ 或 $\beta$ 的大小如何影响密度？
+    \item $\alpha$ 与 $\beta$ 之间的差如何影响密度？
+    \item 如果你想模拟这样一群母鼠：大多数缺陷概率较低，少数缺陷概率很高，你会怎么做？
+    \item 如果你想模拟这样一群母鼠：大多数缺陷概率较高，少数缺陷概率很低，你会怎么做？
+    \item 如果你想模拟这样一个母鼠总体：一半的缺陷概率很高，一半很低，你会怎么做？
+    \item 如果你已经做过一项预试验，收集了产下畸形仔鼠的母鼠数目的数据，你会如何确定 $\alpha$ 和 $\beta$ 的值？
+  \end{enumerate}
+
+\begin{RCode}[R]
+# beta 分布的输入必须在 0 和 1 之间
+p <- seq(0,1,by=.05)
+
+# 用 dbeta 绘制 beta 密度；这里我选了 a=5，b=1
+density <- dbeta(p,5,1)
+plot(p, density, type = "l")
+\end{RCode}
+
+  \item \textbf{母鼠与仔鼠（续）。}按以下方式修改母鼠与仔鼠的模拟。在每种情形下，作图并描述你修改后的模拟结果。
+  \begin{enumerate}[label=\alph*.]
+    \item 为情景 1b 选择另一个 beta 分布。
+    \item 把情景 1a 和 1b 中 beta 分布的中心放在 0.5 以外的某处。
+    \item 用 3 个剂量和一个你自己选定的基础 logistic 模型重做情景 2a。然后像情景 2b 那样构造 beta 分布，与你的 3 个剂量相匹配。
+  \end{enumerate}
+\end{enumerate}
+
+\subsubsection{关于相关二分类结局的说明}
+
+在母鼠与仔鼠案例研究中模拟的相关二项计数，实际上就是 beta-二项随机变量，与第 3 章引导题中模拟的那些相同。事实上，我们可以用 beta-二项 pdf 的形式为过度离散的二项变量建模。与用离散参数估计值来考虑相关这种较为通用的形式不同，beta-二项模型更为具体，参数化程度也很高。这种方法涉及更多假定，但也可能比准似然方法提供更多信息。不过，如果 beta-二项模型不正确，我们的结果就可能产生误导。尽管如此，beta-二项结构相当灵活，适用于许多情形。

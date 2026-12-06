@@ -1,0 +1,103 @@
+\subsection{方差成分的激增}
+
+我们在 10.5 节中的建模任务之所以较为简化，是因为第 2 层没有协变量。当多层模型扩展到三层或更多层时，即便只在较低层级加入寥寥几个协变量，也可能导致整个模型需要估计的参数（固定效应和方差成分）数量大幅增加。在本节中，我们将考察模型参数的数量在何时、为何会急剧膨胀，并探讨应对这类潜在复杂模型的策略。
+
+例如，考虑模型 C，我们需要估计的参数共有 15 个：8 个固定效应加上 7 个方差成分（第 1 层 1 个、第 2 层 3 个、第 3 层 3 个）。如果在模型 C 中仅向第 2 层关于 $a_{ij}$ 和 $b_{ij}$ 的方程加入单个协变量（比如说，每粒种子的大小），现在我们总共需要估计 30 个参数！这个新的多层模型（模型 C\_plus）可写作如下形式：
+
+\begin{itemize}
+  \item 第 1 层（植株内的时间点）：
+  \[
+  Y_{ijk} = a_{ij} + b_{ij}\textrm{time}_{ijk} + \epsilon_{ijk}
+  \]
+  \item 第 2 层（花盆内的植株）：
+  \begin{align*}
+  a_{ij} &= a_{i} + c_{i}\textrm{seedsize}_{ij} + u_{ij} \\
+  b_{ij} &= b_{i} + d_{i}\textrm{seedsize}_{ij} + v_{ij}
+  \end{align*}
+  \item 第 3 层（花盆）：
+  \begin{align*}
+  a_{i} &= \alpha_{0} + \alpha_{1}\textrm{strl}_{i} + \alpha_{2}\textrm{cult}_{i} + \alpha_{3}\textrm{rem}_{i} + \tilde{u}_{i} \\
+  b_{i} &= \beta_{0} + \beta_{1}\textrm{strl}_{i} + \beta_{2}\textrm{cult}_{i} + \beta_{3}\textrm{rem}_{i} + \tilde{v}_{i} \\
+  c_{i} &= \gamma_{0} + \gamma_{1}\textrm{strl}_{i} + \gamma_{2}\textrm{cult}_{i} + \gamma_{3}\textrm{rem}_{i} + \tilde{w}_{i} \\
+  d_{i} &= \delta_{0} + \delta_{1}\textrm{strl}_{i} + \delta_{2}\textrm{cult}_{i} + \delta_{3}\textrm{rem}_{i} + \tilde{z}_{i}
+  \end{align*}
+\end{itemize}
+或者写作复合模型：
+\begin{align*}
+Y_{ijk} &= [\alpha_{0} + \alpha_{1}\textrm{strl}_{i} + \alpha_{2}\textrm{cult}_{i} + \alpha_{3}\textrm{rem}_{i} + \gamma_{0}\textrm{seedsize}_{ij} + \\
+&\quad \beta_{0}\textrm{time}_{ijk} + \beta_{1}\textrm{strl}_{i}\textrm{time}_{ijk} + \beta_{2}\textrm{cult}_{i}\textrm{time}_{ijk} + \beta_{3}\textrm{rem}_{i}\textrm{time}_{ijk} + \\
+&\quad \gamma_{1}\textrm{strl}_{i}\textrm{seedsize}_{ij} + \gamma_{2}\textrm{cult}_{i}\textrm{seedsize}_{ij} + \gamma_{3}\textrm{rem}_{i}\textrm{seedsize}_{ij} + \\
+&\quad \delta_{0}\textrm{seedsize}_{ij}\textrm{time}_{ijk} + \delta_{1}\textrm{strl}_{i}\textrm{seedsize}_{ij}\textrm{time}_{ijk} + \\
+&\quad \delta_{2}\textrm{cult}_{i}\textrm{seedsize}_{ij}\textrm{time}_{ijk} + \delta_{3}\textrm{rem}_{i}\textrm{seedsize}_{ij}\textrm{time}_{ijk}] + \\
+&\quad [\tilde{u}_{i} + u_{ij} + \epsilon_{ijk} + \tilde{w}_{i}\textrm{seedsize}_{ij} + \tilde{v}_{i}\textrm{time}_{ijk} + v_{ij}\textrm{time}_{ijk} + \\
+&\quad \tilde{z}_{i}\textrm{seedsize}_{ij}\textrm{time}_{ijk}]
+\end{align*}
+其中 $\epsilon_{ijk} \sim N(0,\sigma^2)$，
+\[
+\left[ \begin{array}{c}
+  u_{ij} \\ v_{ij}
+\end{array} \right] \sim N \left( \left[
+\begin{array}{c}
+  0 \\ 0
+\end{array} \right], \left[
+\begin{array}{cc}
+  \sigma_{u}^{2} & \\
+  \sigma_{uv} & \sigma_{v}^{2}
+\end{array} \right] \right) ,
+\]
+且
+\[
+\left[ \begin{array}{c}
+  \tilde{u}_{i} \\ \tilde{v}_{i} \\ \tilde{w}_{i} \\ \tilde{z}_{i}
+\end{array} \right] \sim N \left( \left[
+\begin{array}{c}
+  0 \\ 0 \\ 0 \\ 0
+\end{array} \right], \left[
+\begin{array}{cccc}
+  \sigma_{\tilde{u}}^{2} & & & \\
+  \sigma_{\tilde{u}\tilde{v}} & \sigma_{\tilde{v}}^{2} & & \\
+  \sigma_{\tilde{u}\tilde{w}} & \sigma_{\tilde{v}\tilde{w}} & \sigma_{\tilde{w}}^{2} & \\
+  \sigma_{\tilde{u}\tilde{z}} & \sigma_{\tilde{v}\tilde{z}} & \sigma_{\tilde{w}\tilde{z}} & \sigma_{\tilde{z}}^{2}
+\end{array} \right] \right) .
+\]
+
+这样一来，第 3 层的四个方程各自有 4 个固定效应需要估计，合计产生 16 个固定效应。此外，由于第 3 层有四个方程，花盆层面的误差协方差矩阵为 $4 \times 4$，包含 10 个需要估计的方差成分：每个误差项（4 个）对应一个方差，每对误差项（6 对）对应一个相关。第 1 层（1 个方差项）与第 2 层（2 个方差项和 1 个相关）的误差结构保持不变，因此方差成分总计为 14 个。
+
+现在考虑在上一段的模型中再增加一个第 1 层协变量。此时需要估计多少个模型参数？（试着写出多层模型并数一数参数个数。）正确答案是总计 52 个参数！其中包括 24 个固定效应（来自 6 个第 3 层方程）和 28 个方差成分（第 1 层 1 个、第 2 层 6 个、第 3 层 21 个）。
+
+即便只是从单一数据集估计模型 C\_plus 中的 30 个参数，也是一项艰巨的任务，在计算上极具挑战性。本质上，我们（或所使用的统计软件包）必须确定这 30 个参数取值的哪一种组合，能够使该模型及观测数据对应的似然达到最大。即使在最简单的情形下，每个参数只有两种可能取值，也有超过十亿种可能的组合需要考虑！但如果我们的主要兴趣在于固定效应，模型中实际只有 5 个协变量（及其相应的交互作用）。怎样才能让第 1 层含 1 个协变量、第 2 层含 1 个协变量、第 3 层含 3 个协变量的三层模型更易于拟合呢？合理的选项包括：
+
+\begin{itemize}
+  \item 假定所有误差项相互独立，从而减少方差成分的数量；即把所有相关项都设为 0。
+  \item 从第 2 层和第 3 层的某些方程中去掉误差项，从而减少方差成分的数量。研究者通常会从\term{随机截距模型}{random intercepts model}入手，即只在第 2 层和第 3 层的第一个方程中保留误差项。对灰毛紫穗槐数据而言，这意味着我们会刻画不同植株和不同花盆在第 13 天株高（截距）上的变异，但假定时间和种子大小的效应在不同花盆和不同植株间保持恒定。
+  \item 去掉预期没有意义的交互作用项，从而减少固定效应的数量。只需减少第 2 层和第 3 层某些方程中的项数，就能消去不同层级协变量之间的交互作用项。并没有规定同一层级的所有方程都必须包含相同的预测变量集合。除非有充分的理由，研究者通常不会在某层级除截距之外的方程中加入协变量。
+\end{itemize}
+
+按照上述选项，我们原本可能含 30 个参数的模型（C\_plus）可以简化为下面这个 9 参数模型：
+
+\begin{itemize}
+  \item 第 1 层：
+  \[
+  Y_{ijk} = a_{ij} + b_{ij}\textrm{time}_{ijk} + \epsilon_{ijk}
+  \]
+  \item 第 2 层：
+  \begin{align*}
+  a_{ij} &= a_{i} + c_{i}\textrm{seedsize}_{ij} + u_{ij} \\
+  b_{ij} &= b_{i}
+  \end{align*}
+  \item 第 3 层：
+  \begin{align*}
+  a_{i} &= \alpha_{0} + \alpha_{1}\textrm{strl}_{i} + \alpha_{2}\textrm{cult}_{i} + \alpha_{3}\textrm{rem}_{i} + \tilde{u}_{i} \\
+  b_{i} &= \beta_{0} \\
+  c_{i} &= \gamma_{0}
+  \end{align*}
+\end{itemize}
+其中 $\epsilon_{ijk} \sim N(0,\sigma^2)$，$u_{ij} \sim N(0,\sigma_{u}^{2})$，且 $\tilde{u}_{i} \sim N(0,\sigma_{\tilde{u}}^{2})$。或者写作复合模型：
+\begin{align*}
+Y_{ijk} &= [\alpha_{0} + \alpha_{1}\textrm{strl}_{i} + \alpha_{2}\textrm{cult}_{i} + \alpha_{3}\textrm{rem}_{i} + \gamma_{0}\textrm{seedsize}_{ij} + \beta_{0}\textrm{time}_{ijk}] + \\
+&\quad [\tilde{u}_{i} + u_{ij} + \epsilon_{ijk}]
+\end{align*}
+
+按照第二个选项，我们构建了一个随机截距模型，只在每一层的第一个（截距）方程中保留误差项。这不仅消去了所移除误差项对应的方差项，而且由于任何一层都不再存在成对的误差项，也一并消去了误差项之间的相关项（正如选项 1 所建议的）。此外，按照选项 3 的建议，我们还消去了每一层中除截距方程外所有其他方程里的预测变量（及其固定效应系数）。
+
+这个简化后的 9 参数模型实质上包含：控制灭菌和土壤类型后花盆的随机效应（$\sigma_{\tilde{u}}^{2}$）、控制种子大小后花盆内植株的随机效应（$\sigma_{u}^{2}$），以及单个植株围绕时间趋势的误差随机效应（$\sigma^{2}$）。我们必须假定，时间的效应对所有植株和所有花盆都相同，且不依赖于种子大小、灭菌或土壤类型。类似地，我们也必须假定，种子大小的效应对每个花盆都相同，且不依赖于灭菌或土壤类型。虽然限制较多，但像这样的随机截距模型不失为一个合理的起点，因为仅仅考虑第 2 层和第 3 层观测单位的变异，就能为所关注的固定效应及其标准误提供更好的估计值。

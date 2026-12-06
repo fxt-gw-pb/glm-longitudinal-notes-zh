@@ -1,0 +1,211 @@
+\subsection{案例研究：NLSY 数据分析}
+
+\subsubsection{建模计划}
+
+现在，你应当已经对运用似然原理、从家庭性别构成数据求取参数估计值有了一定体会。接下来，这些思路将应用于 Rodgers 和 Doughty（2001）表 2 汇总的 NLSY 数据。除性别无条件模型和性别条件模型外，我们还将研究若干模型，将夫妻何时停止继续生育的可能选择纳入其中。
+
+\subsubsection{探索性数据分析}
+
+我们首先开展探索性数据分析（EDA），以期为研究问题提供启发。这一步旨在寻找线索，判断哪一个模型最为合理。首先关注的统计量是样本中的男孩比例。在 10,672 个孩子中，有 5,416 名男孩，即男孩比例为 0.507。虽然这一比例非常接近 0.500，但应当注意，0.007 的差异在人口层面上可能具有实际意义。
+
+表 2.4 展示了 NLSY 数据集中 5,626 个一孩、二孩或三孩家庭的家庭构成数据。该数据集共包含 10,672 个孩子。由于我们关注的是男性比例，我们来计算各类家庭规模的性别比和男性比例。在一孩家庭中，男女之比小于 1（97 男 : 100 女），而二孩和三孩家庭的性别比均为 104 名男孩比 100 名女孩，这与偏好男性的总体中所预期的情况一致。尽管我们的研究问题并未专门要求按家庭规模分层计算这些指标，但它们仍能帮助我们了解数据中的性别失衡状况。
+
+\begin{table}[htbp]
+  \centering
+  \caption{NLSY 数据中具有给定构成的家庭数与孩子数。性别比与男性比例按家庭规模给出。} % book: Table 2.4
+  \small
+  \begin{tabular}{lrrcc}
+    \toprule
+    家庭构成 & 家庭数 & 孩子数 & 男 : 女 & $p_B$ \\
+    \midrule
+    B   & 930 &  930 & 97:100  & 0.494 \\
+    G   & 951 &  951 &         &       \\
+    \addlinespace
+    BB  & 582 & 1164 & 104:100 & 0.511 \\
+    BG  & 666 & 1332 &         &       \\
+    GB  & 666 & 1332 &         &       \\
+    GG  & 530 & 1060 &         &       \\
+    \addlinespace
+    BBB & 186 &  558 & 104:100 & 0.510 \\
+    BBG & 177 &  531 &         &       \\
+    BGG & 173 &  519 &         &       \\
+    BGB & 148 &  444 &         &       \\
+    GBB & 151 &  453 &         &       \\
+    GGB & 125 &  375 &         &       \\
+    GBG & 182 &  546 &         &       \\
+    GGG & 159 &  477 &         &       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表 2.5 有助于考察：若生男孩的概率为 0.5，性别是否具有家族倾向。由简单概率可知，在二孩家庭中，所有孩子性别相同的比例应为 50\%（BB 或 GG 对比 BG 或 GB），但在我们的数据中仅观察到 45\%。对于三孩家庭，男孩和女孩共有 8 种可能的出生顺序，因此预期其中有 2 种（25\%）为全同性别（BBB 或 GGG），但实际上在三孩家庭中有 27\% 属于性别全同。这些结果并未为“性别具有家族倾向”提供压倒性证据。其中可能存在一些干扰因素：生男孩的概率可能不等于 0.5，或者夫妻可能在等待生男孩、生女孩，或两者都要。
+
+\begin{table}[htbp]
+  \centering
+  \caption{NLSY 数据中按家庭孩子数分组的全同性别家庭比例。注意，一孩家庭在性别上均为同质，因此这里考察二孩和三孩家庭。} % book: Table 2.5
+  \small
+  \begin{tabular}{lrrc}
+    \toprule
+    孩子数 & 家庭数 & 全同性别家庭数 & 全同性别比例 \\
+    \midrule
+    二孩 & 2444 & 1112 & 45\% \\
+    三孩 & 1301 &  345 & 27\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表 2.6 列出了按家庭规模分组的家庭数，以及其中仅有一个男孩且该男孩最后出生的家庭所占百分比。这类家庭中有一部分可能“等待”着生一个男孩，待男孩出生后便停止生育。我们看到，一孩家庭中孩子为男孩的比例略低于预期的 50\%。在二孩家庭的各类构成中，我们预期有四分之一（即 25\%）属于仅有一个男孩且排在最后的情形，而我们的数据集中这一比例为 27\%。三孩家庭中仅有一个男孩且最后出生的比例只有 9.6\%，但在理论上我们预期三孩家庭中应有八分之一（即 12.5\%）属于这种情况。因此，若生男孩的概率确实为 50\%，似乎并没有证据支持“家庭会等待生男孩”的观点。
+
+\begin{table}[htbp]
+  \centering
+  \caption{NLSY 数据中仅有一个男孩且该男孩最后出生的家庭比例。} % book: Table 2.6
+  \small
+  \begin{tabular}{lrrc}
+    \toprule
+    孩子数 & 家庭数 & 仅一男孩且最后出生家庭数 & 仅一男孩且最后出生比例 \\
+    \midrule
+    一孩 & 1881 & 930 & 49.4\% \\
+    二孩 & 2444 & 666 & 27.2\% \\
+    三孩 & 1301 & 125 &  9.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+关于“性别具有家族倾向”或“夫妻等待生育男孩（或女孩）”的想法，还有许多其他表述与探索方式。其他例子见 Rodgers 和 Doughty（2001）。
+
+\subsubsection{性别无条件模型的似然函数}
+
+我们针对 NLSY 中的一孩、二孩和三孩家庭，构造性别无条件模型的似然函数。各种性别构成的频数见表 2.4。
+
+构成不同的家庭会对似然函数贡献不同的因子。例如，表 2.7 给出了若干家庭构成的似然贡献示例，其中的系数取自表 2.4。
+
+\begin{table}[htbp]
+  \centering
+  \caption{NLSY 数据中部分家庭构成在性别无条件模型下对似然函数的贡献。} % book: Table 2.7
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    家庭构成 & 似然贡献 \\
+    \midrule
+    G   & $(1 - p_B)^{951}$ \\
+    GB  & $(1 - p_B)^{666} p_B^{666}$ \\
+    BGB & $p_B^{2*148}(1 - p_B)^{148}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+现在，我们写出数据在性别无条件模型下的完整似然函数。
+\begin{align*}
+  \mathrm{Lik}(p_B) &= p_B^{930} p_G^{951} p_{BB}^{582} \cdots p_{BBG}^{177} \cdots p_{GGG}^{159} \\
+  &= p_B^{930 + 2*582 + 666 + 666 + \cdots + 182}(1 - p_B)^{951 + 666 + 666 + 2*530 + \cdots + 3*159} \\
+  &= p_B^{5416}(1 - p_B)^{5256}
+\end{align*}
+
+这一非常简洁的似然函数表明，每个孩子都会贡献一个形如 $p_B$ 或 $1 - p_B$ 的因子。已知共有 10,672 个孩子，你对这一模型中生男孩概率估计值的最佳猜测是什么？我们可以利用前文的结果求出 $p_B$ 的 MLE。
+\begin{equation*}
+\begin{split}
+  \hat{p_B} &= \frac{nBoys}{nBoys + nGirls} \\
+  &= \frac{5416}{5416 + 5256} \\
+  &= 0.507
+\end{split}
+\end{equation*}
+
+\subsubsection{性别条件模型的似然函数}
+
+上一节所考察的同样几类家庭构成在性别条件模型中对似然函数的贡献见表 2.8。
+
+\begin{table}[htbp]
+  \centering
+  \caption{NLSY 数据中部分家庭构成在性别条件模型下对似然函数的贡献。} % book: Table 2.8
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    家庭构成 & 似然贡献 \\
+    \midrule
+    G   & $(1 - p_{B|N})^{951}$ \\
+    GB  & $(1 - p_{B|N})^{666} p_{B|\textrm{G Bias}}^{666}$ \\
+    BGB & $p_{B|N}^{2*148}(1 - p_{B|\textrm{B Bias}})^{148}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表 2.9 最后三列的乘积给出了 NLSY 中所有一孩、二孩和三孩家庭在性别条件模型下的似然贡献。我们将似然函数写作三个参数 $p_{B|N}$、$p_{B|\textrm{B Bias}}$ 和 $p_{B|\textrm{G Bias}}$ 的函数。
+
+\begin{table}[htbp]
+  \centering
+  \caption{性别无条件模型与性别条件模型下 NLSY 家庭的似然贡献。} % book: Table 2.9
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrllll}
+    \toprule
+    & & & \multicolumn{3}{c}{性别条件模型} \\
+    \cmidrule(lr){4-6}
+    家庭构成 & 家庭数 & 性别无条件 & 第 1 个孩子 & 第 2 个孩子 & 第 3 个孩子 \\
+    \midrule
+    B   & 930 & $p_B$            & $p_{B|N}$     &                         &                         \\
+    G   & 951 & $(1 - p_B)$      & $1 - p_{B|N}$ &                         &                         \\
+    \addlinespace
+    BB  & 582 & $p_B^2$          & $p_{B|N}$     & $p_{B|\textrm{B Bias}}$     &                     \\
+    BG  & 666 & $p_B (1 - p_B)$  & $p_{B|N}$     & $1 - p_{B|\textrm{B Bias}}$ &                     \\
+    GB  & 666 & $(1 - p_B) p_B$  & $1 - p_{B|N}$ & $p_{B|\textrm{G Bias}}$     &                     \\
+    GG  & 530 & $(1 - p_B)^2$    & $1 - p_{B|N}$ & $1 - p_{B|\textrm{G Bias}}$ &                     \\
+    \addlinespace
+    BBB & 186 & $p_B^3$          & $p_{B|N}$     & $p_{B|\textrm{B Bias}}$     & $p_{B|\textrm{B Bias}}$     \\
+    BBG & 177 & $p_B^2 (1 - p_B)$ & $p_{B|N}$    & $p_{B|\textrm{B Bias}}$     & $1 - p_{B|\textrm{B Bias}}$ \\
+    BGG & 173 & $p_B (1 - p_B)^2$ & $p_{B|N}$    & $1 - p_{B|\textrm{B Bias}}$ & $1 - p_{B|N}$               \\
+    BGB & 148 & $p_B^2 (1 - p_B)$ & $p_{B|N}$    & $1 - p_{B|\textrm{B Bias}}$ & $p_{B|N}$                   \\
+    GBB & 151 & $p_B^2 (1 - p_B)$ & $1 - p_{B|N}$ & $p_{B|\textrm{G Bias}}$    & $p_{B|N}$                   \\
+    GGB & 125 & $p_B (1 - p_B)^2$ & $1 - p_{B|N}$ & $1 - p_{B|\textrm{G Bias}}$ & $p_{B|\textrm{G Bias}}$    \\
+    GBG & 182 & $p_B (1 - p_B)^2$ & $1 - p_{B|N}$ & $p_{B|\textrm{G Bias}}$    & $1 - p_{B|N}$               \\
+    GGG & 159 & $(1 - p_B)^3$    & $1 - p_{B|N}$ & $1 - p_{B|\textrm{G Bias}}$ & $1 - p_{B|\textrm{G Bias}}$ \\
+    \midrule
+    对数似然 & & $-7396.067$ & & $-7391.448$ & \\
+    AIC     & & 14794.13     & & 14788.90    & \\
+    BIC     & & 14801.41     & & 14810.72    & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{multline*}
+  \mathrm{Lik}(p_{B|N}, p_{B|\textrm{B Bias}}, p_{B|\textrm{G Bias}}) \\
+  = \big[ p_{B|N}^{930}(1 - p_{B|N})^{951} (p_{B|N} p_{B|\textrm{B Bias}})^{582} \cdots \\
+  ((1 - p_{B|N})(1 - p_{B|\textrm{G Bias}})(1 - p_{B|\textrm{G Bias}}))^{159} \big] \\
+  = \big[ p_{B|N}^{3161}(1 - p_{B|N})^{3119} p_{B|\textrm{B Bias}}^{1131} (1 - p_{B|\textrm{B Bias}})^{1164} p_{B|\textrm{G Bias}}^{1124}(1 - p_{B|\textrm{G Bias}})^{973} \big]
+\end{multline*}
+
+\begin{multline}
+  \log(\mathrm{Lik}(p_{B|N}, p_{B|\textrm{B Bias}}, p_{B|\textrm{G Bias}})) = \\
+  3161\log(p_{B|N}) + 3119\log(1 - p_{B|N}) + 1131\log(p_{B|\textrm{B Bias}}) \\
+  + 1164\log(1 - p_{B|\textrm{B Bias}}) + 1124\log(p_{B|\textrm{G Bias}}) + 973\log(1 - p_{B|\textrm{G Bias}})
+  \tag{2.3}
+\end{multline}
+
+为了用微积分估计男孩进入中性家庭（即男孩与女孩人数相等的家庭）的概率 $p_{B|N}$，我们从方程 (2.3) 中的对数似然函数出发。固定其余参数不变，将对数似然函数对 $p_{B|N}$ 求导，即可得到一个直观的估计值。
+\begin{align*}
+  \hat{p}_{B|N} &= \frac{3161}{3161 + 3119} \\
+  &= 0.5033
+\end{align*}
+
+孩子加入中性家庭的情况共有 6,280 次，其中 3,161 次是男孩。因此，当孩子加入男孩与女孩人数相等（包括尚无孩子）的家庭时，该孩子为男孩这一概率的 MLE 为 0.5033。
+
+类似地，可以求得 $p_{B|\textrm{B Bias}}$ 和 $p_{B|\textrm{G Bias}}$ 的 MLE：
+\begin{align*}
+  \hat{p}_{B|\textrm{B Bias}} &= \frac{1131}{1131 + 1164} \\
+  &= 0.4928 \\
+  & \\
+  \hat{p}_{B|\textrm{G Bias}} &= \frac{1124}{1124 + 973} \\
+  &= 0.5360
+\end{align*}
+
+这些结果是否与“男孩或女孩具有家族倾向”的观点一致？我们考虑性别条件模型，是因为我们曾假设，在偏男的家庭中，新出生孩子为男孩的概率会更高。然而，我们发现，若家庭已偏男，下一个孩子为男孩的概率估计值（0.493）实际上反而低于下一个孩子为女孩的概率。类似地，在女孩多于男孩的家庭中，新加入孩子为女孩的情况约占 46.4\%，因此几乎没有证据支持“女孩或男孩具有家族倾向”这一说法。
+
+\begin{supfig}{NLSY 数据中三个条件概率的估计}
+\supgraphic[0.82]{ch2-nlsy-cond.pdf}
+点是性别条件模型三个参数的估计值，横线是 95\% 置信区间（Wald 区间 $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$，$n$ 为在该状态下出生的孩子数；区间为本讲义另加）。如果“性别具有家族倾向”，偏男家庭的点应在右边、偏女家庭的点应在左边；实际恰好相反。
+\end{supfig}
+
+\begin{rcheck}
+用 R 把表 2.4 的 14 种家庭构成逐个孩子展开复算（\texttt{code/ch2\_check.R}）：男孩 5416、女孩 5256，$\hat p_B=0.5075$，最大对数似然 $-7396.067$；性别条件模型三种状态下的男孩数/孩子数为 3161/6280、1131/2295、1124/2097，三个 MLE 与正文一致，最大对数似然 $-7391.448$。表 2.9 底部原书所印的性别条件模型对数似然 $-7374.238$ 和两个模型的 AIC、BIC 与此不符，已按 $\mathrm{AIC}=-2\log L+2p$、$\mathrm{BIC}=-2\log L+p\log(n)$（$p$ 为参数个数，$n=10672$）改正；表 2.6 三孩家庭的比例也已改为 9.6\%。
+\end{rcheck}
+
+尽管初步估计值并不支持这一观点，我们仍来正式考察已有性别构成是否会影响生男孩的概率。为此，我们将看看性别条件模型是否在统计上显著优于性别无条件模型。

@@ -1,0 +1,51 @@
+\subsection{习题}
+
+\subsubsection{概念题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item 二分类随机变量的标准差在 $p$ 取何值时最小？何时最大？
+
+  \item 超几何随机变量与二项随机变量有何不同？又有何相似之处？
+
+  \item 指数随机变量与 Poisson 随机变量之间有何关系？
+
+  \item 几何随机变量与指数随机变量有何相似之处？又有何不同？
+
+  \item 某大学理学院正在选举由 5 名成员组成的新委员会。共有 35 名申请者，其中 10 名来自数学系。哪种分布有助于对选出 $X$ 名数学系委员会成员的概率建模？
+
+  \item 第 1 章请你考虑过这样一个场景：\emph{“明尼苏达州污染控制局希望利用交通流量数据，预测以每立方英尺计数衡量的颗粒物分布。”}哪种分布可能适用于对这一每立方英尺计数建模？为什么？
+
+  \item 第 1 章还请你考虑过这样一个场景：\emph{“研究人员试图考察社会经济地位和父母稳定性是否能预测低出生体重。他们将低出生体重定义为低于 2500 g，因此我们的响应变量是二分类的：低出生体重为 1，非低出生体重为 0。”}哪种分布可能适用于对新生儿是否为低出生体重建模？
+
+  \item 第 1 章还请你考虑过这样一个场景：\emph{“研究人员关注大象的年龄如何影响雄象的交配模式。特别是，年长的大象是否交配更为成功，雄象交配是否存在最佳年龄？收集的数据包括每头大象的年龄以及某一年内的交配次数。”}哪种分布适用于对这些大象在某一年内的交配次数建模？为什么？
+
+  \item 描述一个可以用 gamma 分布建模的场景。
+\end{enumerate}
+
+\subsubsection{引导题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{beta-二项分布。}我们可以通过混合两个随机变量来生成更多分布。beta-二项随机变量是 $n$ 固定的二项随机变量，其参数 $p$ 服从参数 $\alpha, \beta$ 固定的 beta 分布。具体来说，我们先从该 beta 分布中抽取 $p_1$，再生成第一个观测值 $y_1$，即来自二项 $(n, p_1)$ 分布的随机成功次数。接着，我们从该 beta 分布中生成一个新的 $p_2$，并用参数为 $n, p_2$ 的二项分布生成第二个观测值 $y_2$。我们持续这一过程，直至满足需要。
+
+  注意到所有观测值 $y_i$ 均为取值于 $0, 1, \ldots, n$ 的整数。考虑到这一点，用 \texttt{rbinom()} 从最普通的二项随机变量（$n = 10$，$p = 0.8$）中模拟 1,000 个观测值。绘制这些二项观测值的直方图。然后，按以下步骤生成一个 beta-二项分布：
+  \begin{enumerate}[label=(\alph*)]
+    \item 从参数为 $\alpha = 4$ 且 $\beta = 1$ 的 beta 分布中抽取 $p_i$。
+    \item 从参数为 $n = 10$ 且 $p = p_i$ 的二项分布中生成一个观测值 $y_i$。
+    \item 将 (a) 和 (b) 重复 1,000 次（$i = 1, \ldots, 1000$）。
+    \item 绘制这些 beta-二项观测值的直方图。
+  \end{enumerate}
+
+  比较“普通”二项分布与 beta-二项分布的直方图。它们的形状、标准差、均值、可能取值等相比如何？
+
+  \item \textbf{gamma-Poisson 混合 I。}使用 R 函数 \texttt{rpois()} 从最普通的 Poisson 随机变量 $X \sim \textrm{Poisson}(\lambda = 1.5)$ 中生成 10,000 个 $x_i$。绘制该分布的直方图，并记下其均值和标准差。接下来，设 $Y \sim \textrm{Gamma}(r = 3, \lambda = 2)$，用 \texttt{rgamma()} 从该分布中生成 10,000 个随机 $y_i$。现在考虑 10,000 个不同的 Poisson 分布，其中 $\lambda_i = y_i$。从每个 Poisson 分布中随机生成一个 $z_i$。绘制这些 $z_i$ 的直方图，并与原先 $X$（其中 $X \sim \textrm{Poisson}(1.5)$）的直方图比较。两者的均值和标准差相比如何？
+
+  \item \textbf{gamma-Poisson 混合 II。}负二项分布实际上可以表示为一种 gamma-Poisson 混合。在上一题的 gamma-Poisson 混合中，$Z \sim \textrm{Poisson}(\lambda)$，其中 $\lambda \sim \textrm{Gamma}(r = 3, \lambda' = 2)$。求负二项分布 $X \sim \textrm{Negative Binomial}(r, p)$ 的参数，使 $X$ 与 $Z$ 等价。提示：两个分布的均值必须相等，因此 $r(1-p)/p = 3/2$。通过直方图和汇总统计量展示你的负二项分布与第 2 题中的 gamma-Poisson 混合等价。论证：若想得到一个 $\textrm{NB}(r, p)$ 随机变量，可以改为从 Poisson 分布抽样，而其中的 $\lambda$ 值本身从参数为 $r$ 和 $\lambda' = \frac{p}{1-p}$ 的 gamma 分布中抽取。
+
+  \item \textbf{两个正态分布的混合}\ 有时，某个取值最适合用两个正态分布的混合来建模。在这种情况下，我们有 5 个参数——$\mu_1, \sigma_1, \mu_2, \sigma_2, \alpha$，其中 $0 < \alpha < 1$ 是混合参数，决定一个观测值来自第一个分布的概率。于是我们有 $f(y) = \alpha\ f_1(y) + (1-\alpha)\ f_2(y)$（其中 $f_i(y)$ 是参数为 $\mu_i, \sigma_i$ 的正态分布的 pdf）。可用这种方式建模的一个现象，是黄石国家公园老忠实间歇泉喷发之间的等待时间。该数据可在 R 中通过 \texttt{faithful} 获取，等待时间的直方图见图 3.13。我们这 5 个参数的 MLE 是使观测数据获得最大概率的取值组合。我们将尝试手动近似 MLE。为该分布找出一组 $\mu_1, \sigma_1, \mu_2, \sigma_2, \alpha$ 的取值组合，使对数似然高于 $-1050$。（命令 \texttt{dnorm(x, mean, sd)} 在假定 $Y \sim \textrm{N}(\mu, \sigma)$ 时输出 $f(y)$，有助于计算似然。）
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-13.pdf} % book: Figure 3.13
+  \caption{老忠实间歇泉喷发之间的等待时间}
+\end{figure}

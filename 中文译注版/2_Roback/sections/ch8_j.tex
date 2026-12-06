@@ -1,0 +1,150 @@
+\subsection{习题}
+
+\subsubsection{概念题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{房价。}Brown 和 Uyar（2004）描述了“A Hierarchical Linear Model Approach for Assessing the Effects of House and Neighborhood Characteristics on Housing Prices”（评估住宅特征与街区特征对房价影响的层级线性模型方法）。根据其论文标题：(a) 给出第 1 层和第 2 层的观测单位；(b) 列出第 1 层和第 2 层上可能的解释变量。
+
+  \item 在上一题中，为什么我们不能假定数据集中所有住宅都相互独立？假定住宅之间相互独立，可能对我们的分析造成什么影响？
+
+  \item 在上一题中，对下列每组预测变量：(a) 写出预测房价的两层模型；(b) 写出相应的复合模型；(c) 确定需要估计多少个模型参数（固定效应和方差成分）。
+  \begin{itemize}
+    \item 建筑面积，卧室数
+    \item 街区收入中位数，街区学校评分
+    \item 建筑面积，卧室数，房龄，街区房价中位数
+    \item 建筑面积，街区收入中位数，街区学校评分，街区房价中位数
+  \end{itemize}
+
+  \item \textbf{音乐表演焦虑。}描述一个使图 8.7 中两幅图可能讲述不同故事的情形。
+
+  \item 解释方程 (8.2) 中的 $a_{i}$ 与方程 (8.4) 中的 $\hat{a}_{i}$ 有何区别。
+
+  \item 为什么图 8.12(b) 中多元正态密度的等高线图从西南向东北倾斜，而图 8.12(a) 中的等高线图不倾斜？
+
+  \item 在表 8.3 中，注意独立性假定下估计系数的标准误低于其他分析方法下的标准误。为什么常常会这样？
+
+  \item 为什么模型 A（8.6.2 节）有时称为“无条件均值模型”？为什么它有时又称为“随机截距模型”？这两个名称彼此一致吗？
+
+  \item 考虑在模型 B（8.7.1 节）中加入一个表示小型合奏演出的指示变量。
+  \begin{itemize}
+    \item 写出表演焦虑的两层模型，
+    \item 写出相应的复合模型，
+    \item 确定需要估计多少个模型参数（固定效应和方差成分），并
+    \item 解释大型合奏前面那个系数的解释会如何变化。
+  \end{itemize}
+
+  \item 用你自己的话给出一条简短的规则，说明对一个估计系数作解释时，什么时候应当“保持另一个协变量不变”，什么时候应当“把该协变量设为 0”（见 8.8.1 节）。
+
+  \item 8.8.1 节中对 $\hat{\alpha}_{1}$ 的解释称：“不过，这一解释只对独奏和小型合奏成立。对于大型合奏，在保持 MPQNEM 不变时，演奏管弦乐器者与其他人之间的差值实际上由 $\hat{\alpha}_{1}+\hat{\beta}_{1}$ 给出。”证明这一说法成立。
+
+  \item 解释当我们改变模型时，下列参数估计值的解释如何变化（或不变）：
+  \begin{itemize}
+    \item 从模型 A 到 B、C、D、E 的 $\hat{\alpha}_{0}$
+    \item 从模型 B 到 C、D、E 的 $\hat{\beta}_{0}$
+    \item 从模型 C 到 D、E 的 $\hat{\alpha}_{1}$
+    \item 从模型 C 到 D、E 的 $\hat{\beta}_{1}$
+    \item 从模型 A 到 B、C、D、E 的 $\hat{\sigma}_{u}$
+    \item 从模型 B 到 C、D、E 的 $\hat{\sigma}_{v}$
+  \end{itemize}
+
+  \item 在 8.7.3 节中，从模型 B 转到模型 C 时，$\hat{\sigma}_{u}^{2}$ 略有增大。为什么可能会出现这种情况？
+
+  \item 除了 8.10 节中已经解释过的参数之外，解释模型 F 的其他估计参数：$\hat{\alpha}_{0}$、$\hat{\alpha}_{2}$、$\hat{\alpha}_{3}$、$\hat{\beta}_{0}$、$\hat{\gamma}_{0}$、$\hat{\zeta}_{0}$、$\hat{\rho}_{wx}$、$\hat{\sigma}^{2}$、$\hat{\sigma}_{u}^{2}$ 和 $\hat{\sigma}_{z}^{2}$。
+
+  \item 用你自己的话解释图 8.15。为什么在这种情形下 LLSR 会给出误导性的分析，而多层模型不会？
+
+  \item 用你自己的话概括图 8.16 和图 8.17。
+\end{enumerate}
+
+\subsubsection{引导题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{音乐表演中的快乐。}本章中，我们研究了预测音乐表演焦虑（用 PANAS 工具的负性情绪量表测量）的模型。现在，我们将考察预测演奏者演出前快乐程度（用 PANAS 工具的正性情绪量表测量）的模型。
+
+  首先，运行以下模型：
+  \begin{itemize}
+    \item 模型 A = 无条件均值模型
+    \item 模型 B = 第 1 层有指导教师观众类型的指示变量和学生观众类型的指示变量；第 2 层无预测变量
+    \item 模型 C = 第 1 层有指导教师观众类型的指示变量和学生观众类型的指示变量；第 2 层以中心化的 MPQ 专注分量表作为截距和所有斜率项的预测变量
+    \item 模型 D = 第 1 层有指导教师观众类型的指示变量和学生观众类型的指示变量；第 2 层以中心化的 MPQ 专注分量表和男性指示变量作为截距和所有斜率项的预测变量
+  \end{itemize}
+
+  \begin{enumerate}[label=\alph*.]
+    \item 用适当的图形，把正性情绪（快乐程度）与第 1 层和第 2 层协变量作比较，进行探索性数据分析。评述其中有意思的趋势，并用适当的汇总统计量支持你的评述。
+    \item 用本章的规范记号，报告模型 A 中固定效应和方差成分的估计值（不要求解释）。再报告并解释组内相关系数。
+    \item 用本章的规范记号，报告模型 B 中固定效应和方差成分的估计值。解释你对 $\hat{\alpha}_{0}$（截距）、$\hat{\beta}_{1}$（指导教师指示变量）和 $\hat{\sigma}_{u}$（截距的第 2 层标准差）的 MLE 估计值。再报告并解释一个适当的伪 $R^2$ 值。
+    \item 写出模型 C，既用分开的第 1 层和第 2 层模型，也用复合模型。务必写出误差项的分布。模型 C 中需要估计多少个参数？
+    \item 报告并解释模型 C 的以下参数估计值：$\hat{\alpha}_{0}$、$\hat{\alpha}_{1}$、$\hat{\gamma}_{0}$、$\hat{\beta}_{1}$、$\hat{\sigma}_{u}$、$\hat{\sigma}_{v}$ 和 $\hat{\rho}_{uv}$。方差成分的解释应当用标准差和相关系数来表述。
+    \item 报告并解释模型 D 中上述同样的参数估计值。在每种情形下，新的解释都应当只是对你在模型 C 中的解释稍作修改。用下划线或高亮标出模型 D 的解释中与模型 C 不同的部分。
+    \item 再报告并解释模型 D 的以下参数估计值：$\hat{\alpha}_{2}$ 和 $\hat{\beta}_{2}$。
+    \item 用偏差下降统计量（似然比检验）比较模型 C 与模型 D。给出检验统计量和 P 值，然后陈述结论。再用适当的伪 $R^2$ 值以及 AIC 和 BIC 统计量比较模型 C 和 D。
+  \end{enumerate}
+\end{enumerate}
+
+\subsubsection{开放题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{政治表态的模糊性。}Chapp 等（2018）在论文 \emph{Going Vague: Ambiguity and Avoidance in Online Political Messaging} 中，探讨了 2014 年国会候选人在政治议题上的模糊性。他们对 2012 年国会候选人网站的一个随机样本进行人工编码，给出模糊性得分。随后，用专为政治文本分析设计的程序 Wordscores，对 2014 年的共 870 个网站自动评分。在论文中，他们为候选人的模糊性拟合了一个多层模型，预测变量既有候选人层面的，也有选区层面的。他们的部分假设包括：
+  \begin{itemize}
+    \item “当现任者确实冒险发表议题声明时，这些声明会以更高的明确度为特征。”（假设 1b）
+    \item “（与选区居民之间的）意识形态距离会与更大的模糊性相关联。”（假设 2a）
+    \item “控制意识形态距离后，（候选人的）意识形态极端程度应当对应于更小的模糊性。”（假设 2b）
+    \item “（选区居民之间）态度的变异越大，言辞的模糊程度越高。”（假设 3a）
+    \item “（选区居民中）各亚群的构成越异质，言辞的模糊程度也越高。”（假设 3b）
+  \end{itemize}
+  他们的数据见 \texttt{ambiguity.csv}。关注的变量包括：
+  \begin{itemize}
+    \item \texttt{ambiguity}：给定的模糊性得分。得分越高表示越明确（越不模糊）
+    \item \texttt{democrat}：民主党人取 1，否则（共和党人）取 0
+    \item \texttt{incumbent}：现任者取 1，否则取 0
+    \item \texttt{ideology}：候选人左右倾向的测量值。得分越高（为正）表示候选人越保守，得分越低（为负）表示候选人越自由派。
+    \item \texttt{mismatch}：候选人意识形态与选区意识形态之间的距离（把候选人意识形态得分对选区意识形态得分作回归；mismatch 的值是每位候选人对应残差的绝对值）
+    \item \texttt{distID}：国会选区的唯一 ID
+    \item \texttt{distLean}：选区的政治倾向。得分越高表示选区越保守。
+    \item \texttt{attHeterogeneity}：选区内意识形态变异程度的测量值。得分越高表示选民之间态度的异质性越大。
+    \item \texttt{demHeterogeneity}：选区内人口学变异程度的测量值。得分越高表示选民之间人口学的异质性越大。
+  \end{itemize}
+  据此，拟合你自己的模型来检验 Chapp 等（2018）的这些假设。务必使用两层结构，以考虑候选人层面和选区层面的变量。
+
+  \item \textbf{芝加哥的 Airbnb。}Trinh 和 Ameri（2018）收集了 2016 年 8 月芝加哥 1561 个 Airbnb 房源的数据，然后并入了房源所在街区（芝加哥共 43 个街区）的信息。我们可以考察哪些特征与能要高价的房源相联系。进行 EDA，建立一个多层模型，并解释模型系数，以回答以下问题：高价房源有哪些特征？影响最大的特征是与单个房源相联系，还是与整个街区相联系？是否存在有意思的交互作用，即一个变量的效应取决于另一个变量的水平？
+
+  下列变量可在 \texttt{airbnb.csv} 中找到，或由其中的变量导出：
+  \begin{itemize}
+    \item \texttt{overall\_satisfaction}：0–5 分制的评分。
+    \item \texttt{satisfaction}：\texttt{overall\_satisfaction} 为 5 时取 1，否则取 0
+    \item \texttt{price}：一晚的价格（美元）
+    \item \texttt{reviews}：发布的评论数
+    \item \texttt{room\_type}：Entire home/apt（整套房屋／公寓）、Private room（独立房间）或 Shared room（合住房间）
+    \item \texttt{accommodates}：该房源可容纳的人数
+    \item \texttt{bedrooms}：卧室数
+    \item \texttt{minstay}：最短入住时长（天）
+    \item \texttt{neighborhood}：房源所在街区（43 个之一）
+    \item \texttt{district}：房源所在行政区（9 个之一）
+    \item \texttt{WalkScore}：街区步行便利程度（0–100）
+    \item \texttt{TransitScore}：街区公共交通便利程度（0–100）
+    \item \texttt{BikeScore}：街区骑行便利程度（0–100）
+    \item \texttt{PctBlack}：街区中黑人居民的比例
+    \item \texttt{HighBlack}：\texttt{PctBlack} 高于 0.60 时取 1，否则取 0
+  \end{itemize}
+
+  \item \textbf{Project 5183。}美国职业棒球大联盟球队科罗拉多落基山队（Colorado Rockies）在 2012 年 6 月 20 日发起了一项激进的试验。在无望进入季后赛、投手表现再次挣扎的情况下，落基山队决定从 6 月 20 日到年底，把先发投手的用球数限制在 75 球，希望借此改善陷入困境的先发轮值，教投手如何让打者打到球（这会使用球数较少），同时设法保护年轻投手的手臂。数据显示，随着比赛的进行，疲劳会成为影响投手表现的一个重要因素；如果投手不得不调整投球动作来弥补身体的疲劳，往往就会受伤。此外，在比赛后段再次面对同一批打者时，投手常常陷入困境。落基山队把他们的试验称为“Project 5183”，以示其主场库尔斯球场（Coors Field）的海拔，以及高海拔可能给投手带来的破坏。
+
+  一个学生团队从 FanGraphs 收集了 2012 年落基山队投手的数据，以评价 Project 5183（Sturtz 等，2013）。在一项成功的试验中，严格限制 75 球的科罗拉多投手会投出更多好球，但三振却更少（让打者打到球，而不是多投球去争取三振）。至于这些投手会投得更快（因为不必保留体力）还是投得更慢（为了投出更多好球），有不同的理论解释。但落基山队希望看到的最终结果是，在有用球数限制时，他们的投手投得更好（让对手得分更少）。
+
+  数据集 \texttt{FinalRockiesdata.csv} 包含 7 位先发投手的信息，他们在 6 月 20 日之前（无用球数限制）至少先发过一场，在 6 月 20 日之后（限制 75 球）也至少先发过一场。关键的响应变量包括：
+  \begin{itemize}
+    \item \texttt{vFA}：平均快速球球速
+    \item \texttt{K.9}：每九局三振数
+    \item \texttt{ERA}：每九局自责分
+    \item \texttt{Pitpct}：投出好球的百分比
+  \end{itemize}
+  主要关注的解释变量是 \texttt{PCL}（是否实行用球数限制的指示变量）。其他可能需要控制的潜在混杂变量包括 \texttt{Coors}（比赛是否在库尔斯球场进行；由于高海拔、空气稀薄，那里常常得分较多）和投手的年龄 \texttt{Age}。
+
+  写一份简短的报告，总结 Project 5183 的结果。（你可能会注意到有几个方差成分的估计值不寻常，例如估计方差为 0 或估计相关系数为 1。这些估计值遇到了边界约束；我们将在 10.5 节学习如何处理这些情形。目前先忽略这些方差成分；固定效应系数仍然可靠，其解释也仍然有效。）
+
+  \item \textbf{重复 Sadler 和 Miller 的论文。}尝试重复 Sadler 和 Miller（2010）表 2 中的模型 1 和模型 2。由于他们使用的是 SAS（采用非结构化协方差结构）而不是 R，我们预计参数估计值会有小的差异。
+  \begin{itemize}
+    \item 参数估计值、标准误、AIC 和所解释的变异是否吻合得很好？
+    \item 解释 Sadler 和 Miller 论文第 284 页的模型方程在哪些方面与其表 2 中的模型 2 不一致，或与我们写出两层模型的方式不一致。
+  \end{itemize}
+\end{enumerate}

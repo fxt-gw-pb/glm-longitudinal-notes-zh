@@ -1,0 +1,171 @@
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{9.\arabic*}, leftmargin=*]
+  \item
+    设 $Y_1, \ldots, Y_N$ 为独立随机变量，满足 $Y_i \sim \mathrm{Po}(\mu_i)$ 且 $\log \mu_i = \beta_1 + \sum_{j=2}^{J} x_{ij}\beta_j$，$i = 1, \ldots, N$。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        证明 $\beta_1$ 的得分统计量为 $U_1 = \sum_{i=1}^{N} (Y_i - \mu_i)$。
+
+      \item
+        由此证明，对于极大似然估计值 $\widehat{\mu}_i$，有 $\sum \widehat{\mu}_i = \sum y_i$。
+
+      \item
+        推导出在此情形下式 (9.6) 中的偏差表达式简化为式 (9.7)。
+    \end{enumerate}
+
+  \item
+    表 9.13 中的数据为不同保险类别（\emph{CAR}）汽车的保单数 $n$ 与理赔次数 $y$，按投保人年龄（\emph{AGE}）及居住地区（伦敦和其他主要城市记为 $\mathit{DIST} = 1$，其余地区记为 $\mathit{DIST} = 0$）列表整理。该表源自 Aitkin 等（2005）中的 \emph{CLAIMS} 数据集，原始数据取自 Baxter 等（1980）的一篇论文。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{汽车保险理赔：基于 Aitkin 等（2005）报告的 \emph{CLAIMS} 数据集} % book: Table 9.13
+      \begin{tabular}{ccrr@{\quad}rr}
+        \toprule
+        & & \multicolumn{2}{c}{$\mathit{DIST} = 0$} & \multicolumn{2}{c}{$\mathit{DIST} = 1$} \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+        \emph{CAR} & \emph{AGE} & $y$ & $n$ & $y$ & $n$ \\
+        \midrule
+        1 & 1 &  65 &  317 &   2 &  20 \\
+        1 & 2 &  65 &  476 &   5 &  33 \\
+        1 & 3 &  52 &  486 &   4 &  40 \\
+        1 & 4 & 310 & 3259 &  36 & 316 \\
+        2 & 1 &  98 &  486 &   7 &  31 \\
+        2 & 2 & 159 & 1004 &  10 &  81 \\
+        2 & 3 & 175 & 1355 &  22 & 122 \\
+        2 & 4 & 877 & 7660 & 102 & 724 \\
+        3 & 1 &  41 &  223 &   5 &  18 \\
+        3 & 2 & 117 &  539 &   7 &  39 \\
+        3 & 3 & 137 &  697 &  16 &  68 \\
+        3 & 4 & 477 & 3442 &  63 & 344 \\
+        4 & 1 &  11 &   40 &   0 &   3 \\
+        4 & 2 &  35 &  148 &   6 &  16 \\
+        4 & 3 &  39 &  214 &   8 &  25 \\
+        4 & 4 & 167 & 1019 &  33 & 114 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        计算每个类别的理赔率 $y/n$，并按 \emph{AGE}、\emph{CAR} 和 \emph{DIST} 绘制理赔率图，以初步了解这些因子的主效应。
+
+      \item
+        利用 Poisson 回归估计各主效应（每个因子均视为分类变量，并用指示变量建模）及交互作用项。
+
+      \item
+        根据 (b) 中的建模结果，Aitkin 等（2005）认定所有交互作用均不重要，并决定可将 \emph{AGE} 和 \emph{CAR} 视作连续变量处理。拟合一个包含这些特征的模型，并将其与 (b) 中得到的最佳模型进行比较。你能得出什么结论？
+    \end{enumerate}
+
+  \item
+    本题涉及表 9.6 中的流感疫苗试验数据。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        利用常规卡方检验和适当的对数线性模型，检验安慰剂组与疫苗组的响应分布相同的假设。
+
+      \item
+        对于响应分布齐性假设对应的模型，计算拟合值、Pearson 残差与偏差残差，以及拟合优度统计量 $X^2$ 和 $D$。表中哪些单元格对 $X^2$（或 $D$）的贡献最大？说明并解释这些结果。
+
+      \item
+        使用有序 logistic 回归重新分析这些数据，估计潜在连续响应变量的切点，以及两个处理组之间的位置平移。绘制一幅简图，说明构成该分析概念基础的模型（见习题 8.4）。
+    \end{enumerate}
+
+  \item
+    对于 $2 \times 2$ 列联表，最大对数线性模型可写作
+    \begin{align*}
+      \eta_{11} &= \mu + \alpha + \beta + (\alpha\beta), & \eta_{12} &= \mu + \alpha - \beta - (\alpha\beta), \\
+      \eta_{21} &= \mu - \alpha + \beta - (\alpha\beta), & \eta_{22} &= \mu - \alpha - \beta + (\alpha\beta),
+    \end{align*}
+    其中 $\eta_{jk} = \log\mathrm{E}(Y_{jk}) = \log(n\theta_{jk})$ 且 $n = \sum\sum Y_{jk}$。证明交互作用项 $(\alpha\beta)$ 为
+    \[
+      (\alpha\beta) = \frac{1}{4}\log\phi,
+    \]
+    其中 $\phi$ 为\term{比值比}{odds ratio}$(\theta_{11}\theta_{22})/(\theta_{12}\theta_{21})$，并由此证明 $\phi = 1$ 对应于无交互作用。
+
+  \item
+    利用对数线性模型考察表 8.5 中的住房满意度数据。每种住房类型中的受访人数可视为固定。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        首先，针对每种住房类型，分别分析与其他住户的接触同满意度水平（视为名义分类变量）之间的关联。
+
+      \item
+        接着，对所有住房类型同时进行 (a) 中的分析。
+
+      \item
+        将对数线性建模的结果与采用名义或有序 logistic 回归所得的结果进行比较（见习题 8.2）。
+    \end{enumerate}
+
+  \item
+    考虑一个 $2 \times K$ 列联表（表 9.14），其中列合计 $y_{.k}$ 对 $k = 1, \ldots, K$ 均固定。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{2 行 $K$ 列的列联表} % book: Table 9.14
+      \begin{tabular}{llllll}
+        \toprule
+        & 1 & $\ldots$ & $k$ & $\ldots$ & $K$ \\
+        \midrule
+        成功 & $y_{11}$ & & $y_{1k}$ & & $y_{1K}$ \\
+        失败 & $y_{21}$ & & $y_{2k}$ & & $y_{2K}$ \\
+        \midrule
+        合计 & $y_{.1}$ & & $y_{.k}$ & & $y_{.K}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        证明该表的乘积多项分布简化为
+        \[
+          f(z_1, \ldots, z_K | n_1, \ldots, n_K) = \prod_{k=1}^{K} \binom{n_k}{z_k} \pi_k^{z_k} (1 - \pi_k)^{n_k - z_k},
+        \]
+        其中对 $k = 1, \ldots, K$，有 $n_k = y_{.k}$、$z_k = y_{1k}$、$n_k - z_k = y_{2k}$、$\pi_k = \theta_{1k}$ 且 $1 - \pi_k = \theta_{2k}$。这就是\term{乘积二项分布}{product binomial distribution}，也是表 7.1 的联合分布（作适当记号调整后）。
+
+      \item
+        证明具有
+        \[
+          \eta_{1k} = \log\mathrm{E}(Z_k) = \mathbf{x}_{1k}^{\mathrm{T}}\boldsymbol{\beta}
+        \]
+        和
+        \[
+          \eta_{2k} = \log\mathrm{E}(n_k - Z_k) = \mathbf{x}_{2k}^{\mathrm{T}}\boldsymbol{\beta}
+        \]
+        的对数线性模型等价于 logistic 模型
+        \[
+          \log\left(\frac{\pi_k}{1 - \pi_k}\right) = \mathbf{x}_k^{\mathrm{T}}\boldsymbol{\beta},
+        \]
+        其中 $\mathbf{x}_k = \mathbf{x}_{1k} - \mathbf{x}_{2k}$，$k = 1, \ldots, K$。
+
+      \item
+        基于 (b)，使用 logistic 回归分析关于服用阿司匹林与溃疡的病例对照研究数据，并将所得结果与使用对数线性模型得到的结果进行比较。
+    \end{enumerate}
+
+  \item
+    Mittlbock 和 Heinzl（2001）针对事件发生率较小、从而 Poisson 分布可为二项分布提供合理近似的数据，比较了 Poisson 回归模型与 logistic 回归模型。一个例子是英国医生的冠心病死亡人数（表 9.1）。在 9.2.1 节中，我们拟合了模型 $Y_i \sim \mathrm{Po}(\mathit{deaths}_i)$，采用方程 (9.9)
+    \begin{align*}
+      \log(\mathit{deaths}_i) &= \log(\mathit{personyears}_i) + \beta_1 + \beta_2 \mathit{smoke}_i + \beta_3 \mathit{agecat}_i + \\
+      &\quad \beta_4 \mathit{agesq}_i + \beta_5 \mathit{smkage}_i.
+    \end{align*}
+    一种替代模型是 $Y_i \sim \mathrm{Bin}(\mathit{personyears}_i, \pi_i)$，满足
+    \[
+      \mathrm{logit}(\pi_i) = \beta_1 + \beta_2 \mathit{smoke}_i + \beta_3 \mathit{agecat}_i + \beta_4 \mathit{agesq}_i + \beta_5 \mathit{smkage}_i.
+    \]
+    另一种版本基于 Bernoulli 分布：对第 $i$ 组中的每位医生，有 $Z_j \sim \mathrm{B}(\pi_i)$，其中
+    \[
+      Z_j = \begin{cases}
+        1, & j = 1, \ldots, \mathit{deaths}_i \\
+        0, & j = \mathit{deaths}_i + 1, \ldots, \mathit{personyears}_i
+      \end{cases}
+    \]
+    且
+    \[
+      \mathrm{logit}(\pi_i) = \beta_1 + \beta_2 \mathit{smoke}_i + \beta_3 \mathit{agecat}_i + \beta_4 \mathit{agesq}_i + \beta_5 \mathit{smkage}_i.
+    \]
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        拟合全部三个模型（在 Stata 中，Bernoulli 模型不能用 \texttt{glm} 拟合，应改用 \texttt{blogit}）。验证 $\beta$ 的估计值非常相近。
+
+      \item
+        计算全部三个模型的统计量 $D$、$X^2$ 和伪 $R^2$。注意，Bernoulli 模型的伪 $R^2$ 要小得多。正如 Mittlbock 和 Heinzl（2001）指出的，这是因为 Poisson 模型和二项模型估计的是每个组的死亡概率（这相对容易），而 Bernoulli 模型估计的是个体的死亡概率（这要困难得多）。
+    \end{enumerate}
+\end{enumerate}

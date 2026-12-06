@@ -1,0 +1,191 @@
+\subsection{数值例子}
+
+\subsubsection{恶性黑色素瘤的横断面研究}
+
+对于表 9.4 中的数据，感兴趣的问题是肿瘤类型与部位之间是否存在关联。这可以通过检验这两个变量相互独立的原假设来考察。
+
+对二维表进行常规独立性卡方检验的做法是：根据边际合计计算每个单元格的期望频数 $e_{jk} = y_{j.} y_{.k} / n$，计算卡方统计量 $X^2 = \sum_j \sum_k (y_{jk} - e_{jk})^2 / e_{jk}$，并将其与自由度为 $(J - 1)(K - 1)$ 的中心卡方分布进行比较。观测频数和期望频数见表 9.9。由此得到
+\[
+  X^2 = \frac{(22 - 5.78)^2}{5.78} + \ldots + \frac{(28 - 31.64)^2}{31.64} = 65.8.
+\]
+与 $\chi^2(6)$ 分布相比，$X^2 = 65.8$ 非常显著。检查观测频数 $y_{jk}$ 和期望频数 $e_{jk}$ 表明，Hutchinson 黑色素雀斑在头颈部比部位与类型相互独立时所预期的更为常见。
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 9.4 中黑色素瘤数据的常规独立性卡方检验；括号内为期望频数} % book: Table 9.9
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{3}{c}{部位} & \\
+    \cmidrule(lr){2-4}
+    肿瘤类型 & 头颈部 & 躯干 & 四肢 & 合计 \\
+    \midrule
+    Hutchinson 黑色素雀斑 & 22 (5.78) & 2 (9.01) & 10 (19.21) & 34 \\
+    浅表扩散型黑色素瘤 & 16 (31.45) & 54 (49.03) & 115 (104.52) & 185 \\
+    结节型 & 19 (21.25) & 33 (33.13) & 73 (70.62) & 125 \\
+    未定型 & 11 (9.52) & 17 (14.84) & 28 (31.64) & 56 \\
+    \midrule
+    合计 & 68 & 106 & 226 & 400 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{独立模型错在哪里}
+\supgraphic[0.98]{ch9-melanoma.pdf}
+（a）在对数尺度上，加性（独立）模型 $\log\mu_{jk}=\mu+\alpha_j+\beta_k$ 给出的四条虚线互相平行，即各种类型在三个部位之间的分配比例都一样。观测值（实线）中 Hutchinson 黑色素雀斑一条明显不平行：在头颈部偏高，在躯干和四肢偏低。（b）独立模型的 Pearson 残差 $(y_{jk}-e_{jk})/\sqrt{e_{jk}}$。12 个数的平方和就是 $X^2=65.8$，头颈部的 Hutchinson 黑色素雀斑一格就占了 $6.75^2\approx45.6$。
+\end{supfig}
+
+使用对数线性模型进行的相应分析需要拟合对应于独立性假设的加性模型 (9.10)。为作说明，同时拟合了饱和模型 (9.11) 以及仅含均值效应项的最小模型。在 Stata 中，这三个模型的命令为
+\begin{RCode}[Stata 代码（对数线性模型）]
+.xi:glm frequency i.tumor i.site i.tumor*i.site, family(poisson)
+ link(log)
+.xi:glm frequency i.tumor i.site, family(poisson) link(log)
+
+.glm frequency, family(poisson) link(log)
+\end{RCode}
+
+R 中对应的命令如下（\texttt{site} 和 \texttt{tumor} 应为文本变量）：
+\begin{RCode}[R 代码（对数线性模型）]
+>ressat.melanoma<-glm(frequency~site*tumor,family=poisson(),
+ data=melanoma)
+>resadd.melanoma<-glm(frequency~site + tumor,family=poisson(),
+ data=melanoma)
+>resmin.melanoma<-glm(frequency~1, family=poisson(),
+data=melanoma)
+\end{RCode}
+
+三个模型的结果见表 9.10。对于头颈部（$\mathit{HNK}$）的 Hutchinson 黑色素雀斑（$\mathit{HMF}$）这一参照类别，期望频数如下：
+\begin{itemize}[label={}, leftmargin=2em, itemsep=2pt]
+  \item 最小模型：$e^{3.507} = 33.35$；
+  \item 加性模型：$e^{1.754} = 5.78$，与表 9.9 一致；
+  \item 饱和模型：$e^{3.091} = 22$，等于观测频数。
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 9.4 中黑色素瘤数据的对数线性模型；系数 $b$，括号内为标准误} % book: Table 9.10
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    项$^*$ & 饱和模型 (9.11) & 加性模型 (9.10) & 最小模型 \\
+    \midrule
+    常数项 & 3.091 (0.213) & 1.754 (0.204) & 3.507 (0.05) \\
+    $\mathit{SSM}$ & $-0.318$ (0.329) & 1.694 (0.187) & \\
+    $\mathit{NOD}$ & $-0.147$ (0.313) & 1.302 (0.193) & \\
+    $\mathit{IND}$ & $-0.693$ (0.369) & 0.499 (0.217) & \\
+    $\mathit{TNK}$ & $-2.398$ (0.739) & 0.444 (0.155) & \\
+    $\mathit{EXT}$ & $-0.788$ (0.381) & 1.201 (0.138) & \\
+    $\mathit{SSM} * \mathit{TNK}$ & 3.614 (0.792) & & \\
+    $\mathit{SSM} * \mathit{EXT}$ & 2.761 (0.465) & & \\
+    $\mathit{NOD} * \mathit{TNK}$ & 2.950 (0.793) & & \\
+    $\mathit{NOD} * \mathit{EXT}$ & 2.134 (0.460) & & \\
+    $\mathit{IND} * \mathit{TNK}$ & 2.833 (0.834) & & \\
+    $\mathit{IND} * \mathit{EXT}$ & 1.723 (0.522) & & \\
+    \addlinespace
+    对数似然 & $-29.556$ & $-55.453$ & $-177.16$ \\
+    $X^2$ & 0.0 & 65.813 & \\
+    $D$ & 0.0 & 51.795 & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^*$ 参照类别为 Hutchinson 黑色素雀斑（$\mathit{HMF}$）和头颈部（$\mathit{HNK}$）。其余类别中，肿瘤类型包括浅表扩散型黑色素瘤（$\mathit{SSM}$）、结节型（$\mathit{NOD}$）和未定型（$\mathit{IND}$），部位包括躯干（$\mathit{TNK}$）和四肢（$\mathit{EXT}$）。
+\end{table}
+
+\begin{rcheck}
+R 复算表 9.9 的期望频数和 $X^2=65.813$，以及表 9.10 三个模型的全部系数、标准误、对数似然、$X^2$ 和 $D$，都与书一致（最小模型的对数似然为 $-177.157$）。表 9.9 中 49.03、104.52、33.13 的精确值是 49.025、104.525、33.125，正好落在两位小数的中间，书中舍入方向不统一，不是错误。R 包 \texttt{dobson} 的 \texttt{melanoma} 数据中肿瘤类型的变量名是 \texttt{type}，运行书中代码时要把 \texttt{tumor} 换成它。
+\end{rcheck}
+
+对于四肢（$\mathit{EXT}$）的未定型肿瘤（$\mathit{IND}$），期望频数为
+\begin{itemize}[label={}, leftmargin=2em, itemsep=2pt]
+  \item 最小模型：$e^{3.507} = 33.35$；
+  \item 加性模型：$e^{1.754 + 0.499 + 1.201} = 31.64$，与表 9.9 一致；
+  \item 饱和模型：$e^{3.091 - 0.693 - 0.788 + 1.723} = 28$，等于观测频数。
+\end{itemize}
+
+含 12 个参数的饱和模型恰好拟合这 12 个数据点。加性模型对应于常规分析。加性模型的偏差可以由式 (9.8) 给出的偏差残差平方和算得，也可以由该模型与饱和模型的对数似然函数最大值之差的两倍算得，即 $\Delta D = 2[-29.556 - (-55.453)] = 51.79$。
+
+对于本例，常规独立性卡方检验与对数线性建模给出完全相同的结果。对数线性建模的优势在于，它为分析更复杂的交叉表数据提供了一种方法，下一个例子将对此加以说明。
+
+\subsubsection{胃溃疡和十二指肠溃疡与阿司匹林使用的病例对照研究}
+
+分别对胃溃疡和十二指肠溃疡的 $2 \times 2$ 表进行初步分析表明，阿司匹林使用可能是胃溃疡的危险因素，但不是十二指肠溃疡的危险因素。分析表 9.7 中的完整数据集时，病例对照状态（$\mathit{CC}$）和溃疡部位（$\mathit{GD}$）的主效应以及它们之间的交互作用（$\mathit{CC} \times \mathit{GD}$）必须包含在所有模型中（因为它们对应于固定边际合计）。表 9.11 给出了拟合该模型以及涉及阿司匹林使用（$\mathit{AP}$）的若干更复杂模型的结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 9.7 中数据进行对数线性建模的结果} % book: Table 9.11
+  \small
+  \begin{tabular}{lcr}
+    \toprule
+    模型中的项 & 自由度$^*$ & 偏差 \\
+    \midrule
+    $\mathit{GD} + \mathit{CC} + \mathit{GD} \times \mathit{CC}$ & 4 & 126.708 \\
+    $\mathit{GD} + \mathit{CC} + \mathit{GD} \times \mathit{CC} + \mathit{AP}$ & 3 & 21.789 \\
+    $\mathit{GD} + \mathit{CC} + \mathit{GD} \times \mathit{CC} + \mathit{AP} + \mathit{AP} \times \mathit{CC}$ & 2 & 10.538 \\
+    $\mathit{GD} + \mathit{CC} + \mathit{GD} \times \mathit{CC} + \mathit{AP} + \mathit{AP} \times \mathit{CC} + \mathit{AP} \times \mathit{GD}$ & 1 & 6.283 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^*$ 自由度（d.f.）$=$ 观测数（8）减去参数个数。
+\end{table}
+
+在 Stata 中，命令为
+\begin{RCode}[Stata 代码（对数线性模型）]
+.xi:glm frequency i.GD i.CC i.GD*i.CC, family(poisson) link(log)
+.xi:glm frequency i.GD i.CC i.GD*i.CC i.AP, family(poisson)
+ link(log)
+.xi:glm frequency i.GD i.CC i.GD*i.CC i.AP i.AP*i.CC,
+ family(poisson) link(log)
+.xi:glm frequency i.GD i.CC i.GD*i.CC i.AP i.AP*i.CC i.AP*i.GD,
+ family(poisson) link(log)
+\end{RCode}
+
+在 R 中，相应的命令为
+\begin{RCode}[R 代码（对数线性模型）]
+>data(ulcer)
+>res1.aspirin<-glm(frequency~GD + CC + GD*CC, family=poisson(),
+ data=ulcer)
+>res2.aspirin<-glm(frequency~GD + CC + GD*CC + AP,
+ family=poisson(), data=ulcer)
+>res3.aspirin<-glm(frequency~GD + CC + GD*CC + AP + AP*CC,
+ family=poisson(), data=ulcer)
+>res4.aspirin<-glm(frequency~GD + CC + GD*CC + AP + AP*CC +
+ AP*GD, family=poisson(), data=ulcer)
+\end{RCode}
+
+病例与对照之间阿司匹林使用情况的比较，可以用表 9.11 第二行与第三行的偏差之差 $\Delta D = 11.25$ 来概括。与 $\chi^2(1)$ 分布相比，该值具有统计显著性，提示阿司匹林是溃疡的危险因素。该表第三行与第四行的比较给出 $\Delta D = 4.26$，仅提供了溃疡部位间存在差异的微弱证据，这可能是由于统计效能不足所致（由 $\chi^2(1)$ 分布得 P 值 $= 0.04$）。
+
+包含全部三个两因子交互作用项的模型拟合结果见表 9.12。该表的拟合优度统计量为 $X^2 = 6.49$ 和 $D = 6.28$，这表明（与 $\chi^2(1)$ 分布相比）尽管已经用了 $p = 7$ 个参数来描述 $N = 8$ 个数据点，该模型仍不算特别好。
+
+\begin{supnote}[表 9.12 的模型还缺哪一项]
+对 $2\times2\times2$ 表，含全部三个两因子交互作用的模型与饱和模型只差一项：三因子交互作用 $\mathit{AP}\times\mathit{CC}\times\mathit{GD}$。所以这里 1 个自由度的 $D=6.28$ 检验的就是这一项是否需要。在病例对照研究中，这一项表示“阿司匹林与溃疡的关联在胃溃疡和十二指肠溃疡中是否不同”，也就是本节开头分别分析两张 $2\times2$ 表时看到的现象。
+\end{supnote}
+
+\begin{rcheck}
+R 复算表 9.11 的四个偏差（126.708、21.789、10.538、6.283）和表 9.12 的期望频数，$X^2=6.488$，$D=6.283$，都与书一致。R 包 \texttt{dobson} 的 \texttt{ulcer} 数据中三个变量叫 \texttt{ulcer}、\texttt{case-control}、\texttt{aspirin}，运行书中代码前要先改名为 \texttt{GD}、\texttt{CC}、\texttt{AP}。
+\end{rcheck}
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 9.7 数据拟合含全部两因子交互作用项的对数线性模型所得观测频数与期望频数的比较；括号内为期望频数} % book: Table 9.12
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & \multicolumn{2}{c}{阿司匹林使用} & \\
+    \cmidrule(lr){2-3}
+    & 未使用者 & 使用者 & 合计 \\
+    \midrule
+    \emph{胃溃疡} & & & \\
+    对照 & 62 (58.53) & 6 (9.47) & 68 \\
+    病例 & 39 (42.47) & 25 (21.53) & 64 \\
+    \emph{十二指肠溃疡} & & & \\
+    对照 & 53 (56.47) & 8 (4.53) & 61 \\
+    病例 & 49 (45.53) & 8 (11.47) & 57 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{说明}
+
+本章还有两个与计数数据分析相关的问题尚未讨论。
+
+首先，当 $\mathrm{var}(Y_i)$ 大于 $\mathrm{E}(Y_i)$ 时会出现\term{过度离散}{overdispersion}，尽管对于 Poisson 分布有 $\mathrm{var}(Y_i) = \mathrm{E}(Y_i)$。\term{负二项分布}{negative binomial distribution}提供了一个替代模型，满足 $\mathrm{var}(Y_i) = \phi\,\mathrm{E}(Y_i)$，其中 $\phi > 1$ 是可以估计的参数。过度离散可能源于观测之间缺乏独立性，此时可以使用第 11 章中介绍的针对相关数据的方法。
+
+其次，列联表中可能包含不可能有任何观测的单元格（例如，男性子宫切除术病例）。这种现象称为\term{结构零}{structural zeros}，除非能够设定参数以适应这种情形，否则不易纳入 Poisson 回归中。Agresti（2013）和 Hilbe（2014）讨论了其他替代方法。

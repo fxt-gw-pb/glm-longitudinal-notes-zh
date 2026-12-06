@@ -1,0 +1,41 @@
+boundary (singular) fit: see help('isSingular')
+Computing bootstrap confidence intervals ...
+
+338 message(s): boundary (singular) fit: see help('isSingular')
+
+警告信息:
+'oldNames' is deprecated. Please use 'signames' instead. 
+                                2.5 %   97.5 %
+sd_(Intercept)|plant          0.43831  0.64226
+sd_time13|plant               0.02560  0.04205
+cor_time13.(Intercept)|plant -0.04174  0.64451
+sd_(Intercept)|pot            0.00000  0.39547
+sd_time13|pot                 0.00026  0.02436
+cor_time13.(Intercept)|pot   -1.00000  1.00000
+sigma                         0.25999  0.31614
+(Intercept)                   1.26221  1.76902
+time13                        0.08546  0.11528
+strl                         -0.38596  0.19429
+cult                         -0.23395  0.54716
+rem                          -0.22377  0.47627
+time13:strl                   0.03929  0.07771
+time13:cult                  -0.05532 -0.00617
+time13:rem                   -0.05708 -0.01452
+耗时 49.22687 secs 
+bootMer 分位数（应与上面 confint 一致）
+                             2.5%    97.5%
+plant|(Intercept)|NA      0.44196  0.64058
+plant|(Intercept)|time13 -0.03762  0.64086
+plant|time13|NA           0.02569  0.04184
+pot|(Intercept)|NA        0.00000  0.39424
+pot|(Intercept)|time13   -1.00000  1.00000
+pot|time13|NA             0.00032  0.02427
+Residual|NA|NA            0.26025  0.31496
+(Intercept)               1.26300  1.75993
+time13                    0.08563  0.11519
+strl                     -0.38410  0.19286
+cult                     -0.22179  0.53951
+rem                      -0.22062  0.47529
+time13:strl               0.03974  0.07764
+time13:cult              -0.05357 -0.00658
+time13:rem               -0.05695 -0.01508

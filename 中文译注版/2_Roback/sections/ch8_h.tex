@@ -1,0 +1,143 @@
+\subsection{加入更多协变量}
+
+回想一下，在本研究中我们特别关注第 2 层协变量——那些研究对象特有的变量，它们能帮助我们理解为什么不同的人在引发焦虑的情境中反应不同。在 8.3 节中，我们看到有证据表明，基线消极情绪性水平较高的研究对象，演出前的表演焦虑水平往往也较高。因此，在建模的下一步中，我们将把消极情绪性作为第 2 层预测变量加入模型 C。加入之后，新模型可以表示为由第 1 层和第 2 层模型组成的方程组：
+\begin{itemize}
+  \item 第 1 层：
+  \[
+  Y_{ij} = a_{i}+b_{i}\textrm{LargeEns}_{ij}+\epsilon_{ij}
+  \]
+  \item 第 2 层：
+  \begin{align*}
+  a_{i} & = \alpha_{0}+\alpha_{1}\textrm{Orch}_{i}+\alpha_{2}\textrm{MPQnem}_{i}+u_{i} \\
+  b_{i} & = \beta_{0}+\beta_{1}\textrm{Orch}_{i}+\beta_{2}\textrm{MPQnem}_{i}+v_{i},
+  \end{align*}
+\end{itemize}
+或者表示为复合模型：
+\begin{align*}
+Y_{ij} & = [\alpha_{0}+\alpha_{1}\textrm{Orch}_{i}+\alpha_{2}\textrm{MPQnem}_{i}+\beta_{0}\textrm{LargeEns}_{ij} \\
+ & \quad + \beta_{1}\textrm{Orch}_{i}\textrm{LargeEns}_{ij}+\beta_{2}\textrm{MPQnem}_{i}\textrm{LargeEns}_{ij}] \\
+ & \quad + [u_{i}+v_{i}\textrm{LargeEns}_{ij}+\epsilon_{ij}]
+\end{align*}
+其中误差项的定义与模型 C 相同。
+
+从下面的 R 输出中我们看到，正如探索性分析所提示的那样，基线应激反应、疏离和攻击性水平较高（用 MPQ 消极情绪性量表测量）的研究对象，在独奏和小型合奏前的表演焦虑水平显著较高（$t=3.893$）。在控制了乐器之后，他们在大型合奏与其他表演类型之间的差异也略大一些（$t=-0.575$），不过这一交互作用不具有统计学显著性。
+
+\begin{RCode}[R]
+# 模型 D（加入消极情绪性作为第二个第 2 层协变量）
+model.d <- lmer(na ~ orch + mpqnem + large + orch:large +
+  mpqnem:large + (large | id), data = music)
+\end{RCode}
+\begin{RCode}[R]
+##   Groups   Name       Variance Std.Dev. Corr
+##   id       (Intercept) 3.286   1.813
+##            large       0.557   0.746    -0.38
+##   Residual            21.811   4.670
+##   Number of Level Two groups =           37
+##              Estimate Std. Error t value
+## (Intercept) 11.56801     1.22057 9.4775
+## orch          1.00069    0.81713 1.2246
+## mpqnem        0.14823    0.03808 3.8925
+## large        -0.28019    1.83412 -0.1528
+## orch:large   -0.94927    1.10620 -0.8581
+## mpqnem:large -0.03018    0.05246 -0.5753
+\end{RCode}
+
+\subsubsection{参数估计值的解释}
+
+与模型 C 相比，乐器和表演类型的效应方向是一致的，但由于消极情绪性一项的相对重要性，效应大小和显著性水平都有所降低。解释也会略有变化，以说明我们控制了一个协变量。此外，涉及消极情绪性的固定效应的解释必须说明，这个协变量是连续测量，而不像乐器和表演类型那样是二分类的：
+\begin{itemize}
+  \item $\hat{\alpha}_{0} = 11.57$。对于基线消极情绪性为 0（\texttt{mpqnem=0}）的键盘乐器演奏者和声乐演唱者（\texttt{orch=0}），独奏和小型合奏（\texttt{large=0}）的估计平均表演焦虑为 11.57。由于本研究中消极情绪性得分的最小值为 11，这一解释虽然在技术上正确，但没有实际意义。
+  \item $\hat{\alpha}_{1} = 1.00$。在控制了基线消极情绪性的效应后，管弦乐器演奏者在独奏和小型合奏前的估计平均焦虑水平比键盘乐器演奏者和声乐演唱者高 1.00 分。
+  \item $\hat{\alpha}_{2} = 0.15$。在控制了乐器之后，基线消极情绪性每增加 1 分，独奏和小型合奏前的焦虑水平估计平均增加 0.15。
+  \item $\hat{\beta}_{0} = -0.28$。基线消极情绪性水平为 0（\texttt{mpqnem=0}）的键盘乐器演奏者和声乐演唱者（\texttt{orch=0}），在大型合奏演出前的焦虑水平与其他表演类型相比，估计平均降低 0.28 分。
+  \item $\hat{\beta}_{1} = -0.95$。在考虑了基线消极情绪性之后，管弦乐器演奏者在独奏和小型合奏前的估计平均焦虑水平比键盘乐器演奏者和声乐演唱者高 1.00 分，而在大型合奏前，管弦乐器演奏者的平均焦虑只高 0.05 分（相差 0.95 分）。
+  \item $\hat{\beta}_{2} = -0.03$。在考虑了乐器之后，基线消极情绪性每增加 1 分，独奏和小型合奏前的焦虑水平估计平均增加 0.15，而大型合奏前估计只增加 0.12（相差 0.03 分）。
+\end{itemize}
+
+这些参数解释中的某些细节可能比较微妙——如何描述交互作用项，如何判断一个协变量必须固定在 0 还是只需保持不变，等等。为特殊情形写出模型，以分离出特定固定效应的作用，往往很有帮助。下面我们考虑上面的几个参数估计值，看看为什么解释要这样写。
+\begin{itemize}
+  \item $\hat{\alpha}_{1}$。对于独奏和小型合奏（\texttt{LargeEns=0}），下列方程描述了声乐演唱者和键盘乐器演奏者（\texttt{Orch=0}）与管弦乐器演奏者（\texttt{Orch=1}）负性情绪得分复合模型的固定效应部分：
+  \begin{align*}
+  \textrm{Orch}=0: & \\
+  Y_{ij} & = \alpha_{0}+\alpha_{2}\textrm{MPQnem}_{i} \\
+  \textrm{Orch}=1: & \\
+  Y_{ij} & = (\alpha_{0}+\alpha_{1})+\alpha_{2}\textrm{MPQnem}_{i}
+  \end{align*}
+  无论研究对象的基线消极情绪性（\texttt{MPQnem}）如何，$\hat{\alpha}_{1}$ 都代表演奏管弦乐器者与其他人之间表演焦虑的估计差值。不过，这一解释只对独奏和小型合奏成立。对于大型合奏，在保持 \texttt{MPQnem} 不变时，演奏管弦乐器者与其他人之间的差值实际上由 $\hat{\alpha}_{1}+\hat{\beta}_{1}$ 给出（请证明！）。
+  \item $\hat{\beta}_{0}$。由于在模型 D 中 \texttt{LargeEns} 与 \texttt{Orch} 和 \texttt{MPQnem} 都有交互作用，$\hat{\beta}_{0}$ 只描述 \texttt{Orch=0} 且 \texttt{MPQnem=0} 时大型合奏与其他表演类型之间的估计差值，这样就去掉了交互作用项的影响。例如，如果 \texttt{Orch=1} 且 \texttt{MPQnem=20}，那么大型合奏与其他表演类型之间的差值由 $\hat{\beta}_{0}+\hat{\beta}_{1}+20\hat{\beta}_{2}$ 给出。
+  \item $\hat{\beta}_{1}$。与 $\hat{\alpha}_{1}$ 一样，我们考虑描述声乐演唱者和键盘乐器演奏者（\texttt{Orch=0}）与管弦乐器演奏者（\texttt{Orch=1}）负性情绪得分复合模型固定效应部分的方程，只是这里把 \emph{LargeEns} 留作未知量，而不把模型限制在独奏和小型合奏上：
+  \begin{align*}
+  \textrm{Orch}=0: & \\
+  Y_{ij} & = \alpha_{0}+\alpha_{2}\textrm{MPQnem}_{i}+\beta_{0}\textrm{LargeEns}_{ij} \\
+   & \quad +\beta_{2}\textrm{MPQnem}_{i}\textrm{LargeEns}_{ij} \\
+  \textrm{Orch}=1: & \\
+  Y_{ij} & = (\alpha_{0}+\alpha_{1})+\alpha_{2}\textrm{MPQnem}_{i}+(\beta_{0}+\beta_{1})\textrm{LargeEns}_{ij} \\
+   & \quad +\beta_{2}\textrm{MPQnem}_{i}\textrm{LargeEns}_{ij}
+  \end{align*}
+  只要基线消极情绪性保持不变（可以是任何水平，而不仅仅是 0），$\hat{\beta}_{1}$ 就代表演奏管弦乐器者与其他人之间大型合奏效应的估计差值。
+\end{itemize}
+
+\subsubsection{模型比较}
+
+此时我们可能会问：模型 D 中额外的两个固定效应项，是否比模型 C 有显著的改进？像这样的嵌套模型，可以用\term{似然比检验}{likelihood ratio test}（\term{偏差下降检验}{drop in deviance test}）来检验，就像我们在 4.4.4 节和 6.5.4 节中对某些广义线性模型所做的那样。由于我们比较的是固定效应嵌套的模型，所以如 8.5.4 节所述，用完全极大似然方法估计模型参数。正如预期的那样，较大的模型（模型 D）下的似然更大（对数似然负得更少）；检验统计量（14.734）是模型 C 与模型 D 对数似然之差的 $-2$ 倍。把检验统计量与自由度为 2（表示模型 D 中额外的项数）的卡方分布作比较，得到 P 值为 0.0006。因此，模型 D 显著优于模型 C。
+
+\begin{RCode}[R]
+# anova() 在做 LRT 检验时自动使用 ML
+drop_in_dev <- anova(model.d, model.c, test = "Chisq")
+\end{RCode}
+\begin{RCode}[R]
+          npar AIC BIC logLik dev Chisq Df       pval
+model.c      8 3007 3041 -1496 2991    NA NA       NA
+model.d     10 2996 3039 -1488 2976 14.73 2 0.0006319
+\end{RCode}
+
+两个模型无论是否嵌套，都可以用 AIC 和 BIC 来比较，这两个度量最早出现在第 1 章，后来又用于评价广义线性模型。本例中，AIC 明显偏好模型 D（2996.7）而不是模型 C（3007.3），而 BIC 只是稍稍偏好模型 D（3038.8）而不是模型 C（3041.0），因为 BIC 对额外的项和额外的模型复杂度施加了更重的惩罚。不过，对于比较嵌套模型，似然比检验是更可靠的方法。
+
+最后，我们注意到，去掉消极情绪性与大型合奏的交互作用项，还可以进一步改进模型 D。不仅与这一项相联系的 $t$ 值（$-0.575$）绝对值很小，而且比较模型 D 与不含 \texttt{mpqnem:large} 的模型的似然比检验给出的 P 值为 0.5534，不显著。
+
+\begin{RCode}[R]
+drop_in_dev <- anova(model.d, model.d1, test = "Chisq")
+\end{RCode}
+\begin{RCode}[R]
+           npar AIC BIC logLik dev Chisq Df     pval
+model.d1      9 2995 3033 -1488 2977     NA NA    NA
+model.d      10 2996 3039 -1488 2976 0.3513 1 0.5534
+\end{RCode}
+
+\subsection{协变量的中心化}
+
+如上所述，在模型 D 中加入基线消极情绪性，并不总能给出合理的固定效应解释。对基线 MPQNEM 得分为 0 的研究对象的表演焦虑水平下结论（如 $\hat{\beta}_{0}$ 那样）是没有意义的，因为本研究中研究对象 NEM 复合得分的最小值为 11。为了使参数估计值的解释更有意义，也常常为了使参数估计更稳定，对解释变量进行\term{中心化}{center}往往是明智的。中心化是从每个观测值中减去一个固定值，这个固定值代表一个有意义的锚定值（例如，最后完成的年级为 12；GPA 为 3.0）。当没有预先确定的锚定值时，常用均值代表典型情形。据此，我们可以构造一个新变量
+\begin{align*}
+\textrm{centeredbaselineNEM} & = \textrm{cmpqnem} \\
+ & = \textrm{mpqnem - mean(mpqnem)} \\
+ & = \textrm{mpqnem} - 31.63
+\end{align*}
+并在模型 D 中用中心化后的基线 NEM 替换原来的基线 NEM，得到模型 E：
+
+\begin{RCode}[R]
+# 模型 E（在模型 D 中对基线 NEM 作中心化）
+model.e <- lmer(na ~ orch + cmpqnem + large + orch:large +
+  cmpqnem:large + (large | id), REML = T, data = music)
+\end{RCode}
+\begin{RCode}[R]
+##   Groups   Name       Variance Std.Dev. Corr
+##   id       (Intercept) 3.286   1.813
+##            large       0.557   0.746    -0.38
+##   Residual            21.811   4.670
+
+##   Number of Level Two groups =          37
+
+##               Estimate Std. Error t value
+## (Intercept)   16.25679    0.54756 29.6893
+## orch           1.00069    0.81713 1.2246
+## cmpqnem        0.14823    0.03808 3.8925
+## large         -1.23484    0.84320 -1.4645
+## orch:large    -0.94927    1.10620 -0.8581
+## cmpqnem:large -0.03018    0.05246 -0.5753
+\end{RCode}
+
+比较模型 D 与模型 E，你应当注意到只有两处发生了变化——$\hat{\alpha}_{0}$ 和 $\hat{\beta}_{0}$。其他所有参数估计值（无论固定效应还是方差成分）都保持不变；基本模型实质上没有变化，模型所解释的焦虑水平变异量也没有变化。$\hat{\alpha}_{0}$ 和 $\hat{\beta}_{0}$ 是仅有的两个在模型 D 中其解释涉及基线 NEM 某个特定水平的参数估计值。事实上，原先在 \texttt{NEM=0}（这是不可能的）时成立的解释，现在在 \texttt{cmpqnem=0} 时成立，即 NEM 处于其平均值 31.63 时成立，这是可能的，而且相当有意义。现在，模型 E 中使用中心化基线 NEM 的参数估计值与模型 D 相比数值发生了变化，并给出更有用的解释：
+\begin{itemize}
+  \item $\hat{\alpha}_{0} = 16.26$。对于基线消极情绪性处于平均水平（\texttt{mpqnem=31.63}）的键盘乐器演奏者和声乐演唱者（\texttt{orch=0}），独奏和小型合奏（\texttt{large=0}）的估计平均表演焦虑为 16.26。
+  \item $\hat{\beta}_{0} = -1.23$。基线消极情绪性处于平均水平（\texttt{mpqnem=31.63}）的键盘乐器演奏者和声乐演唱者（\texttt{orch=0}），在大型合奏演出前的焦虑水平与其他表演类型相比，估计平均降低 1.23 分。
+\end{itemize}

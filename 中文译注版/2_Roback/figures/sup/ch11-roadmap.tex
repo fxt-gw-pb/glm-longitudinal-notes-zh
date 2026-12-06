@@ -1,0 +1,23 @@
+% 第 11 章的模型序列、参数个数与比较方法。在 supfig 框内 \input。
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,fill=white,minimum width=3.9cm},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=left,text=black!75}]
+\node[md,dashed] (G) at (0,0) {单层 logistic 模型（2 个参数）\\ 所有犯规视为独立};
+\node[md] (B1) at (0,-3.4) {\textbf{模型 B1}（5）\\ 比赛：截距、斜率均随机，相关};
+\node[md] (A1) at (7.6,0) {\textbf{模型 A1}（3）\\ 只有比赛的随机截距};
+\node[md] (A3) at (7.6,-3.4) {\textbf{模型 A3}（5）\\ 截距：比赛 + 主队 + 客队};
+\node[md] (F) at (7.6,-6.8) {\textbf{模型 F}（14，最终）\\ 截距随机效应同 A3；\\ 加 9 个协变量与交互作用项};
+\node[md,dashed] (B3) at (17,-1.2) {模型 B3（8）\\ 斜率也加三个独立随机效应};
+\node[md,dashed] (B6) at (17,-5.6) {模型 B6（11）\\ 三组截距与斜率各自相关};
+\draw[ar] (G) -- (B1) node[lb,midway,right,xshift=3pt] {犯规差的 $1/e^{\hat\beta}$：\\ 单层 1.14，多层 1.33\\ $\hat\rho_{uv}=-1$，落在边界};
+\draw[ar] (A1) -- (A3) node[lb,midway,left,xshift=-3pt,align=right] {LRT $=16.07$，df $=2$\\ $\chi^2$：$p=0.0003$\\ 自助法：100 次中 0 次超过};
+\draw[ar,dashed] (A3.north east) -- (B3.west);
+\draw[ar,dashed] (A3.south east) -- (B6.west);
+\node[lb,anchor=north,align=center] at ([yshift=-3pt]B3.south) {B3 对 A3：LRT $=0.35$，df $=3$\\ $\chi^2$：$p=0.95$；自助法：$p=0.46$};
+\node[lb,anchor=south,align=center] at ([yshift=3pt]B6.north) {B6 对 A3：LRT $=6.49$，df $=6$\\ $\chi^2$：$p=0.37$；自助法：$p=0.06$};
+\draw[ar] (A3) -- (F) node[lb,midway,left,xshift=-3pt,align=right] {随机部分不变\\ 固定部分扩充};
+\end{tikzpicture}}
+\end{center}

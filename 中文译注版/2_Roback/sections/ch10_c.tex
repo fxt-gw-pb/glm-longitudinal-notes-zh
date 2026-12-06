@@ -1,0 +1,178 @@
+\subsection{初始模型}
+
+三层模型的结构与记号和两层模型非常相似，只是多了一些下标。这正是多层模型威力的一部分——向更高层级扩展相对容易，让你能够控制多种变异来源，从而对重要参数获得更精确的估计。不过，随着较低层级不断加入协变量，待估方差成分参数的数量会迅速膨胀，因此往往有必要施加简化限制（见 10.7 节）。
+
+\subsubsection{无条件均值}
+
+我们再次从\term{无条件均值模型}{unconditional means model}开始；该模型在任何一层都不含预测变量，目的是评估每一层上的变异量。在这里，第 3 层是花盆，第 2 层是花盆内的植株，第 1 层是植株内的时间。用三个层级各自的模型表达式，三层无条件均值模型可以写为：
+\begin{itemize}
+  \item 第 1 层（植株内的时间点）：
+  \[
+  Y_{ijk} = a_{ij} + \epsilon_{ijk} \textrm{ 其中 } \epsilon_{ijk} \sim N(0, \sigma^2)
+  \]
+  \item 第 2 层（花盆内的植株）：
+  \[
+  a_{ij} = a_{i} + u_{ij} \textrm{ 其中 } u_{ij} \sim N(0, \sigma_{u}^{2})
+  \]
+  \item 第 3 层（花盆）：
+  \[
+  a_{i} = \alpha_{0} + \tilde{u}_{i} \textrm{ 其中 } \tilde{u}_{i} \sim N(0, \sigma_{\tilde{u}}^{2})
+  \]
+\end{itemize}
+其中，不同花盆中植株的高度视为相互独立，但同一花盆内各植株之间存在相关，同一植株在不同时间的测量值之间也存在相关。
+
+理清模型中的所有项（尤其是带有三个下标时）并非易事，但花时间把它们想清楚非常值得。下面简要说明这个三层模型中各项的含义：
+\begin{itemize}
+  \item $Y_{ijk}$ 是花盆 $i$ 中植株 $j$ 在时间 $k$ 的高度（单位：mm）。
+  \item $a_{ij}$ 是花盆 $i$ 中植株 $j$ 在所有时间点上的真实平均高度。它不视为模型参数，因为我们在第 2 层还会对 $a_{ij}$ 进一步建模。
+  \item $a_{i}$ 是花盆 $i$ 中所有植株在所有时间点上的真实平均高度。它同样不视为模型参数，因为我们在第 3 层还会对 $a_{i}$ 进一步建模。
+  \item $\alpha_{0}$ 是固定效应模型参数，代表所有花盆、植株和时间点的真实平均高度。
+  \item $\epsilon_{ijk}$ 描述观测高度 $Y_{ijk}$ 与花盆 $i$ 中植株 $j$ 的平均高度相差多远。
+  \item $u_{ij}$ 描述花盆 $i$ 中植株 $j$ 的平均高度与花盆 $i$ 中所有植株的平均高度相差多远。
+  \item $\tilde{u}_{i}$ 描述花盆 $i$ 中所有观测的平均高度与所有花盆、植株和时间点的总平均高度相差多远。这些误差项（$\epsilon, u, \tilde{u}$）都不视为模型参数，它们只是用来解释观测数据与模型期望值之间的差异。
+  \item $\sigma^2$ 是方差成分（随机效应模型参数），描述植株内随时间的变异。
+  \item $\sigma_{u}^{2}$ 是方差成分，描述同一花盆内植株间的变异。
+  \item $\sigma_{\tilde{u}}^{2}$ 是方差成分，描述花盆间的变异。
+\end{itemize}
+
+三层无条件均值模型也可以表示为复合模型：
+\[
+Y_{ijk} = \alpha_{0} + \tilde{u}_{i} + u_{ij} + \epsilon_{ijk}
+\]
+并且可以用统计软件拟合这个复合模型：
+
+\begin{RCode}[R]
+# 模型 A —— 无条件均值
+modelal = lmer(hgt ~ 1 + (1|plant) + (1|pot), 
+               REML=T, data=leaddata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev.
+##  plant    (Intercept) 0.2782   0.527
+##  pot      (Intercept) 0.0487   0.221
+##  Residual             0.7278   0.853
+
+##  Number of Level Two groups =  107
+##  Number of Level Three groups =  32
+
+##             Estimate Std. Error t value
+## (Intercept)    2.388    0.07887   30.28
+\end{RCode}
+
+从这段输出中，我们得到四个模型参数的估计值：
+\begin{itemize}
+  \item $\hat{\alpha}_{0} = 2.39 =$ 所有时间点、植株和花盆的平均高度（单位：mm）。
+  \item $\hat{\sigma}^2 = 0.728 =$ 植株内随时间的方差。
+  \item $\hat{\sigma}_{u}^{2} = 0.278 =$ 同一花盆内植株间的方差。
+  \item $\hat{\sigma}_{\tilde{u}}^{2} = 0.049 =$ 花盆间的方差。
+\end{itemize}
+
+根据方差成分的估计值，高度测量值总变异中的 69.0\% 来自每个植株随时间的差异，26.4\% 来自同一花盆内植株间的差异，仅有 4.6\% 来自花盆间的差异。因此，接下来我们将探讨在第 1 层引入时间作为线性预测变量，能否减少植株内未解释的变异。
+
+\begin{supfig}{模型 A：总方差拆到三层，以及两种组内相关}
+\supgraphic[0.95]{ch10-varpart.pdf}
+（a）就是正文的 69.0\%、26.4\%、4.6\%。（b）把它们换算成相关系数：同一植株不同时间的两次测量共享 $u_{ij}$ 和 $\tilde u_i$，相关为 $(\hat\sigma^2_u+\hat\sigma^2_{\tilde u})/\text{总方差}=0.31$；同一花盆不同植株的两次测量只共享 $\tilde u_i$，相关只有 0.046；不同花盆的观测在模型中相互独立。两层模型只有一个组内相关系数，三层模型有两个。
+\end{supfig}
+
+
+\subsubsection{无条件增长}
+
+\term{无条件增长模型}{unconditional growth model}在第 1 层引入时间作为预测变量，但第 2 层和第 3 层仍然没有预测变量。无条件增长模型使我们能够评估植株内变异（同一植株在不同时间点高度测量值之间的变异）中有多少可归因于随时间的线性变化，同时还能确定截距（第 13 天株高）和斜率（日生长速率）在植株间和花盆间分别存在多大的变异。之后，我们可以用第 2 层和第 3 层协变量来对截距和斜率在植株间与花盆间的差异建模。
+
+三层无条件增长模型（模型 B）既可以用各层的表达式设定：
+\begin{itemize}
+  \item 第 1 层（植株内的时间点）：
+  \[
+  Y_{ijk} = a_{ij} + b_{ij}\textrm{time}_{ijk} + \epsilon_{ijk}
+  \]
+  \item 第 2 层（花盆内的植株）：
+  \begin{align*}
+  a_{ij} & = a_{i} + u_{ij} \\
+  b_{ij} & = b_{i} + v_{ij}
+  \end{align*}
+  \item 第 3 层（花盆）：
+  \begin{align*}
+  a_{i} & = \alpha_{0} + \tilde{u}_{i} \\
+  b_{i} & = \beta_{0} + \tilde{v}_{i}
+  \end{align*}
+\end{itemize}
+也可以设定为复合模型：
+\[
+Y_{ijk} = [\alpha_{0} + \beta_{0}\textrm{time}_{ijk}] + [\tilde{u}_{i} + u_{ij} + \epsilon_{ijk} + (\tilde{v}_{i} + v_{ij})\textrm{time}_{ijk}]
+\]
+其中 $\epsilon_{ijk} \sim N(0, \sigma^2)$，
+\[
+\left[ \begin{array}{c}
+            u_{ij} \\ v_{ij}
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{u}^{2} & \\
+            \sigma_{uv} & \sigma_{v}^{2}
+          \end{array} \right] \right),
+\]
+且
+\[
+\left[ \begin{array}{c}
+            \tilde{u}_{i} \\ \tilde{v}_{i}
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{\tilde{u}}^{2} & \\
+            \sigma_{\tilde{u}\tilde{v}} & \sigma_{\tilde{v}}^{2}
+          \end{array} \right] \right).
+\]
+
+在这个模型中，第 1 层假定花盆 $i$ 中植株 $j$ 的轨迹是线性的，截距为 $a_{ij}$（第 13 天的高度），斜率为 $b_{ij}$（第 13 天至第 28 天的日生长速率）；$\epsilon_{ijk}$ 项刻画花盆 $i$ 中植株 $j$ 的真实增长轨迹与其观测高度之间的偏差。在第 2 层，$a_{i}$ 代表花盆 $i$ 中所有植株的真实平均截距，$b_{i}$ 代表真实平均斜率，而 $u_{ij}$ 和 $v_{ij}$ 刻画植株 $j$ 的真实增长轨迹与花盆 $i$ 平均截距和斜率之间的偏差。第 2 层截距与斜率的偏差允许通过协方差参数 $\sigma_{uv}$ 存在相关。最后，$\alpha_{0}$ 是整个灰毛紫穗槐总体的真实平均截距，$\beta_{0}$ 是真实平均日生长速率，而 $\tilde{u}_{i}$ 和 $\tilde{v}_{i}$ 刻画花盆 $i$ 的真实整体增长轨迹与总体平均截距和斜率之间的偏差。注意，现在植株间变异和花盆间变异都分解为初始状态的变异（$\sigma_{u}^{2}$ 和 $\sigma_{\tilde{u}}^{2}$）和变化率的变异（$\sigma_{v}^{2}$ 和 $\sigma_{\tilde{v}}^{2}$）。
+
+利用复合模型的设定，可以对种子萌发数据拟合无条件增长模型：
+
+\begin{RCode}[R]
+# 模型 B —— 无条件增长
+modelbl = lmer(hgt ~ time13 + (time13|plant) + (time13|pot),
+               REML=T, data=leaddata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev. Corr
+##  plant    (Intercept) 0.29914  0.5469
+##           time13      0.00119  0.0346   0.28
+##  pot      (Intercept) 0.04423  0.2103
+##           time13      0.00126  0.0355   -0.61
+##  Residual             0.08216  0.2866
+
+##  Number of Level Two groups =  107
+##  Number of Level Three groups =  32
+
+##             Estimate Std. Error t value
+## (Intercept)   1.5377   0.070305   21.87
+## time13        0.1121   0.007924   14.15
+\end{RCode}
+
+从这段输出中，我们得到九个模型参数（两个固定效应和七个方差成分）的估计值：
+\begin{itemize}
+  \item $\hat{\alpha}_{0} = 1.538 =$ 播种 13 天后灰毛紫穗槐的平均高度。
+  \item $\hat{\beta}_{0} = 0.112 =$ 播种后第 13 天至第 28 天灰毛紫穗槐高度的平均日变化量。
+  \item $\hat{\sigma} = 0.287 =$ 考虑时间后植株内残差的标准差。
+  \item $\hat{\sigma}_{u} = 0.547 =$ 同一花盆内植株间第 13 天株高的标准差。
+  \item $\hat{\sigma}_{v} = 0.0346 =$ 同一花盆内植株间高度变化率的标准差。
+  \item $\hat{\rho}_{uv} = 0.280 =$ 植株第 13 天株高与其高度变化率之间的相关系数。
+  \item $\hat{\sigma}_{\tilde{u}} = 0.210 =$ 花盆间第 13 天株高的标准差。
+  \item $\hat{\sigma}_{\tilde{v}} = 0.0355 =$ 花盆间高度变化率的标准差。
+  \item $\hat{\rho}_{\tilde{u}\tilde{v}} = -0.610 =$ 花盆第 13 天株高与其高度变化率之间的相关系数。
+\end{itemize}
+
+我们看到，平均而言，播种 13 天后灰毛紫穗槐的高度为 1.54 mm（跨花盆和处理组合并），且其高度倾向于每天增长 0.11 mm，使研究结束时（第 28 天）的平均高度达到 3.22 mm。根据 R 列出的 $t$ 值，第 13 天株高和生长速率都具有统计显著性。与无条件均值模型相比，估计的植株内方差 $\hat{\sigma}^2$ 下降了 88.7\%（从 0.728 降至 0.082），这意味着高度的植株内变异中有 88.7\% 可由随时间的线性增长来解释。
+
+\begin{supfig}{模型 B 的三层直线：总体、花盆、植株}
+\supgraphic[0.98]{ch10-threelines.pdf}
+黑线是总体平均 $\hat\alpha_0+\hat\beta_0\,\mathrm{time}$。（a）每条灰线是一个花盆的直线，即在总体线上加上该盆的 $\tilde u_i+\tilde v_i\,\mathrm{time}$（经验贝叶斯估计）；花盆截距与斜率负相关（$\hat\rho_{\tilde u\tilde v}=-0.61$），所以灰线在第 15 天附近收拢。（b）（c）是长得快的盆 47 和长得慢的盆 29：粗线是花盆直线，细线是盆中各株的直线（再加上 $u_{ij}+v_{ij}\,\mathrm{time}$），点是实测株高，点到细线的距离就是 $\epsilon_{ijk}$。
+\end{supfig}
+
+\begin{rcheck}
+模型 A（$\hat\alpha_0=2.388$，方差成分 0.728、0.278、0.049）、模型 B 的固定效应与七个方差成分，以及 $\hat\sigma^2$ 下降 88.7\%，都与书一致。复合模型第二个方括号里的第一项原书印作 $v_{ij}$，按逐层方程代入应为 $u_{ij}$，已改正。
+\end{rcheck}
+

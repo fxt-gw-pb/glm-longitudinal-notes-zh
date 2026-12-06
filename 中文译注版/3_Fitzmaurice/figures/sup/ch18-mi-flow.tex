@@ -1,0 +1,28 @@
+% 第 18.2 节：多重插补的三步（插补、分别分析、合并）。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgrey}{HTML}{555555}\definecolor{okgreen}{HTML}{009E73}
+\begin{center}
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=okgrey,thick,rounded corners=2pt,fill=white,align=flush center,inner sep=4pt},
+  dat/.style={box,minimum width=17mm,minimum height=9mm},
+  ar/.style={-{Stealth[length=5pt]},thick,okgrey},
+  lb/.style={font=\footnotesize,align=flush center,text=black!70}]
+\node[dat,fill=black!4] (inc) at (0,0) {不完整数据\\{\footnotesize $Y_i^O$、$X_i$}};
+\foreach \k/\y/\t in {1/1.5/1, 2/0.5/2, 3/-1.5/m} {
+  \node[dat,fill=okblue!8] (d\k) at (3.6,\y) {补全数据 \t};
+  \node[box,minimum width=24mm] (a\k) at (7.4,\y) {$\widehat{\beta}^{(\t)}$，$\widehat{\mathrm{Cov}}(\widehat{\beta}^{(\t)})$};
+  \draw[ar,okblue] (inc.east) -- (d\k.west);
+  \draw[ar] (d\k) -- (a\k);
+}
+\node at (3.6,-0.5) {$\vdots$}; \node at (7.4,-0.5) {$\vdots$};
+\node[box,fill=okverm!8,text width=46mm,align=flush left] (comb) at (12.4,0) {%
+  $\overline{\beta}=\frac{1}{m}\sum_k \widehat{\beta}^{(k)}$\\[2pt]
+  插补内：$W=\frac{1}{m}\sum_k \widehat{\mathrm{Cov}}(\widehat{\beta}^{(k)})$\\[2pt]
+  插补间：$B=\frac{1}{m-1}\sum_k (\widehat{\beta}^{(k)}-\overline{\beta})(\widehat{\beta}^{(k)}-\overline{\beta})'$\\[2pt]
+  合并：$\widehat{\mathrm{Cov}}(\overline{\beta})=W+\left(1+\frac{1}{m}\right)B$};
+\foreach \k in {1,2,3} \draw[ar,okverm] (a\k.east) -- (comb.west);
+\node[lb,text=okblue] at (1.6,2.45) {(1) 从 $f(Y_i^M\mid Y_i^O,X_i)$ 抽 $m$ 次};
+\node[lb] at (7.4,2.45) {(2) 每套数据用\\原定的完整数据方法分析};
+\node[lb,text=okverm] at (12.4,2.45) {(3) Rubin 规则合并};
+\end{tikzpicture}}
+\end{center}

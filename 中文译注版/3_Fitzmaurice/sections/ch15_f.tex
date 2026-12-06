@@ -1,0 +1,88 @@
+\subsection{计算：在 SAS 中使用 PROC GLIMMIX 拟合广义线性混合效应模型}
+
+SAS 中的 \texttt{PROC GLIMMIX} 是一个用于拟合 GLMM（以及其他模型）的过程，可采用极大似然（通过自适应求积）、PQL 或 MQL 方法；本节我们仅关注 PQL 和 MQL 方法。该过程功能十分丰富，其语法与 \texttt{PROC MIXED} 中所用的语法极为相似。例如，\texttt{PROC GLIMMIX} 包含 \texttt{RANDOM} 语句，其引入随机效应的用法与 \texttt{PROC MIXED} 类似。尽管 \texttt{PROC GLIMMIX} 没有显式的 \texttt{REPEATED} 语句，但它在 \texttt{RANDOM} 语句中包含一个选项，其作用对应于 \texttt{PROC MIXED} 中 \texttt{REPEATED} 语句的用法。回想一下，PQL 和 MQL 方法的算法都需要反复使用用于拟合线性混合效应模型的软件，因此两者在语法上的这种紧密对应并不令人意外。
+
+需要注意，\texttt{PROC GLIMMIX} 生成的大部分初始输出是对工作响应向量 $Y_i^*$ 或 $Y_i^{**}$ 拟合线性混合效应模型所得到的标准输出。推断应仅基于所报告的估计值、标准误和 Wald 统计量。特别地，提醒读者注意，PQL 或 MQL 输出中报告的（伪）对数似然值，以及各种基于（伪）似然的拟合优度统计量，均不应用于进行推断。
+
+在详细讨论语法之前，有一点很重要：\texttt{PROC GLIMMIX} 允许设定两种不同类型的模型，以及两种不同的模型参数估计方法。具体而言，我们可以按包含随机效应与不含随机效应来区分模型。前者称为“条件”（即以随机效应为条件）模型或“个体特异”模型；后者称为“边际”模型或“总体平均”模型。因此，\texttt{PROC GLIMMIX} 既可用于对纵向数据拟合 GLMM，也可用于拟合边际模型。\texttt{PROC GLIMMIX} 提供了两种估计模型参数的近似方法：PQL 和 MQL。它还提供了一种基于 Laplace 近似的方法；如本章前面所述，对 GLMM 似然中的被积函数作 Laplace 近似，相当于仅使用单个求积点的自适应 Gauss 求积。
+
+如果设定的是边际模型，则 PQL 和 MQL 都可视为 GEE 方法，这两种方法将给出完全相同的边际回归参数估计值和“工作”协方差估计值。因此，在设定边际模型的情形下，PQL 和 MQL 方法之间没有区别。然而，在设定 GLMM 的情形下，PQL 与 MQL 之间存在重要差异。如本章前面各节所述，只有 PQL 方法能给出 GLMM 中固定效应的估计值（尽管有时存在偏倚）。MQL 方法绝不会给出 GLMM 中固定效应的估计值；相反，它给出的是一个边际模型中回归参数的估计值，该边际模型分别对边际均值和边际方差假定了相同的连接函数和方差函数（例如，分析二分类响应时的 logit 连接函数和 Bernoulli 方差）。
+
+在区分 PQL 和 MQL 时，我们还要指出，\texttt{PROC GLIMMIX} 为这两种估计方法分别提供了两种细微变体：“限制极大”和“极大”PQL 与 MQL 估计。如 15.2 节和 15.3 节所述，PQL 和 MQL 算法分别针对“工作”响应向量 $Y_i^*$ 或 $Y_i^{**}$ 求解线性混合效应模型的似然方程；因此，与标准线性混合效应模型一样，随机效应协方差（或边际协方差）的估计既可以基于这些参数的 REML 方程，也可以基于 ML 方程。“限制极大”PQL 和 MQL 指使用 REML 方程来估计协方差参数的算法；“极大”PQL 和 MQL 指使用 ML 方程的算法。在 \texttt{PROC GLIMMIX} 中，前者记作 \texttt{RSPL} 和 \texttt{RMPL}，后者记作 \texttt{MSPL} 和 \texttt{MMPL}。这些缩写并不直观，但可作如下解读。最后两个字母 \texttt{PL} 表示 PQL 和 MQL 估计方法基于对模型线性化（或近似）所得的所谓伪似然。第一个字母区分协方差参数的“限制极大”（\texttt{R}）和“极大”（\texttt{M}）PQL 与 MQL 估计。最后，第二个字母区分 PQL（\texttt{S}）和 MQL（\texttt{M}）方法，考虑到前者基于模型的“个体特异”（\texttt{S}）展开，而后者基于“边际”（\texttt{M}）或“总体平均”展开。
+
+估计方法的各种可选方案及其对推断的含义（例如“个体特异”或“总体平均”）汇总于表 15.8 中。例如，GLMM 中的固定效应（及方差成分）可分别通过使用 \texttt{METHOD=RSPL} 或 \texttt{METHOD=MSPL} 选项，采用限制 PQL 或极大 PQL 方法进行估计。当模型中不包含随机效应时，用 PQL 方法还是 MQL 方法估计边际模型中的参数没有区别。因此，使用 \texttt{PROC GLIMMIX} 拟合边际模型时，选择 \texttt{METHOD=RSPL} 或 \texttt{METHOD=RMPL} 会得到完全相同的估计值和标准误；类似地，拟合边际模型时，选择 \texttt{METHOD=MSPL} 或 \texttt{METHOD=MMPL} 也会产生完全相同的结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{在 SAS 中使用 PROC GLIMMIX 的 METHOD=<option> 时，所估计回归参数的推断目标随模型设定（GLMM 与边际模型）和估计方法（PQL 与 MQL）的变化} % book: Table 15.8
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lcc}
+    \toprule
+    & \multicolumn{2}{c}{模型设定} \\
+    \cmidrule(lr){2-3}
+    估计方法 & GLMM & 边际模型 \\
+    \midrule
+    PQL & 个体特异 & 总体平均 \\
+    \quad 限制极大 PQL & （\texttt{RSPL}） & （\texttt{RSPL} 或 \texttt{RMPL}） \\
+    \quad 极大 PQL & （\texttt{MSPL}） & （\texttt{MSPL} 或 \texttt{MMPL}） \\
+    \addlinespace
+    MQL & 总体平均$^a$ & 总体平均 \\
+    \quad 限制极大 MQL & （\texttt{RMPL}） & （\texttt{RMPL} 或 \texttt{RSPL}） \\
+    \quad 极大 MQL & （\texttt{MMPL}） & （\texttt{MMPL} 或 \texttt{MSPL}） \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^a$ 给出一个边际模型中回归参数的估计值，该边际模型具有与 GLMM 中所设定相同的连接函数和方差函数。
+\end{table}
+
+\texttt{PROC GLIMMIX} 的一个吸引人之处在于，它能够拟合一类广泛而灵活的模型。为此，\texttt{PROC GLIMMIX} 在数据模型中区分了两种变异和协变异来源：(1) 由随机效应 $b_i$ 引起的变异，以及 (2) “残差”（协）变异。为了区分这两种（协）变异来源，\texttt{PROC GLIMMIX} 将 (1) 称为“G 侧”效应，将 (2) 称为“R 侧”效应。这两个非标准术语源自 \texttt{PROC MIXED} 拟合线性混合效应模型时表示随机效应协方差矩阵（记作 $G$）和“残差误差”协方差矩阵（记作 $R$）的记号。\texttt{PROC GLIMMIX} 十分灵活，允许采用“G 侧”效应与“R 侧”效应的多种组合来拟合模型。例如，在标准边际模型中，不存在随机效应 $b_i$；因此完全没有“G 侧”效应，边际协方差通常仅通过“R 侧”效应来设定。在标准 GLMM 中，随机效应的引入通过纳入“G 侧”效应来实现，而“条件独立性”假定则通过对“R 侧”效应假定简单结构来处理（即不相关的残差误差，这是“R 侧”效应的默认选项）。原则上，可以通过允许“R 侧”效应具有更一般的结构（例如自回归残差误差），来拟合放宽“条件独立性”假定的模型；但我们提醒，正如在线性混合效应模型中一样，当为“R 侧”效应假定更一般的结构时，可能出现微妙的模型识别问题，因为根据手头数据可能无法同时估计“G 侧”效应和更一般的“R 侧”效应。
+
+由于“G 侧”和“R 侧”这两个术语借自 \texttt{PROC MIXED}，比较 \texttt{PROC MIXED} 与 \texttt{PROC GLIMMIX} 如何设定这些效应会很有帮助。在 \texttt{PROC MIXED} 中，\texttt{RANDOM} 语句用于设定随机效应 $b_i$（即“G 侧”效应）。在 \texttt{PROC MIXED} 中，允许使用多条 \texttt{RANDOM} 语句。类似地，在 \texttt{PROC GLIMMIX} 中，\texttt{RANDOM} 语句用于设定 GLMM 中的随机效应 $b_i$（“G 侧”效应）；\texttt{PROC GLIMMIX} 也允许使用多条 \texttt{RANDOM} 语句。在 \texttt{PROC MIXED} 中，\texttt{REPEATED} 语句用于在包含或不包含随机效应的模型中设定关于“残差误差”（“R 侧”效应）的假定。这正是 \texttt{PROC GLIMMIX} 的语法与 \texttt{PROC MIXED} 产生分歧之处。\texttt{PROC GLIMMIX} 没有 \texttt{REPEATED} 语句。相反，它对 \texttt{RANDOM} 语句作了改进，通过使用 \texttt{RESIDUAL} 选项或纳入一个 \texttt{\_RESIDUAL\_} 效应，使其与 \texttt{REPEATED} 语句完全等价（这些选项将在下文详细说明）。因此，与 \texttt{PROC MIXED} 中可同时使用 \texttt{RANDOM} 和 \texttt{REPEATED} 语句来设定线性混合效应模型不同，在 \texttt{PROC GLIMMIX} 中，关于随机效应和“残差误差”的假定是通过两条 \texttt{RANDOM} 语句给出的，其中第二条是 \texttt{RANDOM} 语句的一个变体，它包含一个选项或保留关键字，用以标明该语句指的是“R 侧”效应而非“G 侧”效应。
+
+不过，在许多其他方面，\texttt{PROC MIXED} 与 \texttt{PROC GLIMMIX} 在命令语法上有很多相似之处。例如，要采用“限制”PQL 对来自两组的纵向数据拟合具有随机变化截距的 logistic 回归模型，我们可以使用表 15.9 给出的示例 SAS 命令。类似地，要拟合具有随机变化截距和斜率的混合效应对数线性回归（同样通过“限制”PQL），我们可以使用表 15.10 给出的示例 SAS 命令。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过 PQL 拟合具有随机变化截距的混合效应 logistic 回归的示例命令} % book: Table 15.9
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=RSPL;
+    CLASS id group;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT S;
+    RANDOM INTERCEPT / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过 PQL 拟合具有随机变化截距和斜率的混合效应对数线性回归的示例命令} % book: Table 15.10
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=RSPL;
+    CLASS id group;
+    MODEL y=group time group*time / DIST=POISSON LINK=LOG S;
+    RANDOM INTERCEPT time / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+要对来自两组的纵向数据拟合边际 logistic 回归模型（而非混合效应模型），我们可以使用表 15.11 给出的示例 SAS 命令；注意，对于边际模型设定，\texttt{METHOD=RSPL} 和 \texttt{METHOD=RMPL} 选项会产生完全相同的结果。这是拟合边际模型最直接、最透明的方式，因为单条 \texttt{RANDOM} 语句上使用 \texttt{RESIDUAL} 选项就标明了模型中不含任何随机效应。然而，认识到 MQL 方法只不过是另一种估计边际模型参数的 GEE 方法，我们也可以使用表 15.12 给出的示例 SAS 命令来拟合边际 logistic 回归模型。注意，尽管该模型设定为具有随机变化截距的 GLMM，但通过使用 \texttt{METHOD=RMPL} 选项而非 \texttt{METHOD=RSPL}，所请求的是 MQL 估计值。这意味着，由此得到的回归参数 MQL 估计值所对应的并非具有随机变化截距的 logistic 回归模型，而是边际 logistic 回归模型。尽管这种估计边际模型参数的方法因调用了 GLMM 而略显不够透明，但在数据随时间高度不平衡的情形下，它可能具有潜在的应用价值。面对本质上不平衡的数据，通过纳入随机变化截距和斜率来设定“工作”协方差会更具吸引力；也就是说，当测量时刻被纳入随机效应的协变量（$Z_i$）中时，“工作”协方差即可表示为测量时刻的显式函数。下面，我们对表 15.9 至表 15.12 中使用的各条命令语句作简要说明。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过 PQL/MQL 拟合具有可交换工作相关的边际 logistic 回归模型的示例命令} % book: Table 15.11
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=RSPL;
+    CLASS id group occasion;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT S;
+    RANDOM occasion / SUBJECT=id TYPE=CS RESIDUAL;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过 MQL 拟合边际 logistic 回归模型（以引入随机变化截距设定工作相关）的示例命令} % book: Table 15.12
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=RMPL;
+    CLASS id group;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT S;
+    RANDOM INTERCEPT / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}

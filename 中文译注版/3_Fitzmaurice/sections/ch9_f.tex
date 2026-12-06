@@ -1,0 +1,89 @@
+\subsection{计算：在 SAS 中使用 PROC GLM 拟合线性固定效应模型}
+
+要拟合线性固定效应模型，我们可以在 SAS 中使用 \texttt{PROC GLM}。\texttt{GLM} 过程使用普通最小二乘法（OLS）或正态误差假定下的极大似然估计来拟合一般线性模型。要拟合固定效应模型，必须在模型中纳入表示研究对象的哑变量或指示变量，以联合估计 $\beta$ 和 $\alpha_i$。纳入研究对象指示变量的线性回归所给出的 $\beta$ 估计值，与对\emph{均值中心化的}响应和协变量作 OLS 回归所得到的估计值相同。
+
+在包含截距项（记为 $\beta_1$）的回归模型中，必须纳入 $N - 1$ 个指示变量（其中 $N$ 表示研究对象数）。也就是说，我们为除最后一位以外的每位研究对象纳入一个指示变量；最后一位研究对象即成为“参照”。通过在 \texttt{PROC GLM} 的 \texttt{CLASS} 语句中纳入研究对象标识符，可以自动生成这些指示变量。或者，在省略截距项的回归模型中，必须纳入 $N$ 个指示变量。通过在 \texttt{PROC GLM} 的 \texttt{CLASS} 语句中纳入研究对象标识符，也可以自动生成这些指示变量。后一种方法的一个小优点是可以直接估计这 $N$ 个个体特异效应（即 $\alpha_i$）。在前一种方法中，最后一位研究对象（即“参照”）的个体特异效应为 $\beta_1$，而其余研究对象的个体特异效应为 $\beta_1 + \alpha_i$（$i = 1, \ldots, N - 1$）。人们通常对个体特异效应兴趣不大；在固定效应模型的表述中，它们被视为多余参数。
+
+我们注意到，估计 $N$ 个个体特异效应会增加拟合固定效应模型所需的计算量。在 $N$ 非常大的研究中，这可能会成为一个问题。幸运的是，可以通过不显式估计这 $N$ 个个体特异效应来减轻这种计算负担，而只估计协变量效应。不展开技术细节，其实现方式是将研究对象标识符从 \texttt{MODEL} 和 \texttt{CLASS} 语句中移除，改将其纳入 \texttt{ABSORB} 语句。这将给出完全相同的协变量效应估计值（及标准误），但能大幅缩短计算时间。输出中唯一的实际差别是不再给出个体特异效应的估计值。如前所述，这通常并不成问题，因为在固定效应模型中它们被视为多余参数。
+
+例如，要对一项衰老研究的纵向数据拟合固定效应模型，我们可以使用表 9.3 和表 9.4 给出的示例 SAS 命令。接下来，我们简要介绍表 9.3 和表 9.4 示例所用命令语法中最突出的部分。
+
+\begin{table}[htbp]
+  \caption{在 SAS 中使用 PROC GLM 拟合固定效应模型的示例命令} % book: Table 9.3
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+\begin{RCode}[SAS 代码]
+PROC GLM;
+    CLASS  id;
+    MODEL  y=age id / SOLUTION;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \caption{在 SAS 中使用 PROC GLM 的 ABSORB 语句拟合固定效应模型的示例命令} % book: Table 9.4
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+\begin{RCode}[SAS 代码]
+PROC GLM;
+    ABSORB  id;
+    MODEL  y=age / SOLUTION;
+\end{RCode}
+\end{table}
+
+\paragraph{\texttt{PROC GLM <options>;}}
+
+该语句用于调用 SAS 中的 \texttt{GLM} 过程。\texttt{PROC GLM} 是一个功能非常多样的过程，可用于拟合一般线性模型，包括标准线性回归和 ANOVA 模型。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于指明所有应视为分类变量的变量。默认情况下，该语句采用参照组编码为每个列出的变量生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。在表 9.3 中，研究对象标识符 \texttt{id} 列于 \texttt{CLASS} 语句中，当研究对象标识符 \texttt{id} 同时也作为协变量纳入 \texttt{PROC GLM} 的 \texttt{MODEL} 语句时，便会自动生成 $N - 1$ 个指示变量（其中 $N$ 表示研究对象数）。
+
+\paragraph{\texttt{ABSORB variables;}}
+
+当某个变量被纳入 \texttt{ABSORB} 语句时，在构造并求解模型的其余部分之前，该变量的效应会被先行消除。吸收操作可以大幅减少计算时间和内存需求，尤其是当被吸收的效应具有大量水平时。在表 9.4 中，研究对象标识符 \texttt{id} 列于 \texttt{ABSORB} 语句中。这就避免了在固定效应模型中显式估计个体特异效应 $\alpha_i$。因此，就不再需要将研究对象标识符 \texttt{id} 纳入 \texttt{MODEL} 语句。
+
+注：数据集必须按 \texttt{ABSORB} 语句中的一个或多个变量排序。
+
+\paragraph{\texttt{MODEL response = <effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和协变量效应。协变量效应既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（不在 \texttt{CLASS} 语句中列出）。默认情况下，\texttt{PROC GLM} 会在模型中为截距包含一列 1。在表 9.3 中，\texttt{MODEL} 语句将 \texttt{age} 作为时变定量协变量（不在 \texttt{CLASS} 语句中列出）纳入，并将 \texttt{id} 作为离散协变量（在 \texttt{CLASS} 语句中定义）或因子纳入。由于在表 9.3 中 \texttt{id} 已纳入 \texttt{CLASS} 语句，这便会自动为个体特异效应生成 $N - 1$ 个指示变量（其中 $N$ 表示研究对象数）。在表 9.4 中，\texttt{MODEL} 语句仅将 \texttt{age} 作为时变定量协变量（不在 \texttt{CLASS} 语句中列出）纳入。由于在表 9.4 中 \texttt{id} 已纳入 \texttt{ABSORB} 语句，因此避免了显式估计个体特异效应 $\alpha_i$。
+
+\subsection{计算：在 SAS 中使用 PROC MIXED 分解个体间与个体内效应}
+
+要拟合 9.4 节所述的线性混合效应模型，我们可以在 SAS 中使用 \texttt{PROC MIXED}。为了能够同时估计某个时变协变量的横断面效应和纵向效应，我们只需在分析中同时纳入该协变量的均值（跨时间取平均）以及均值中心化的协变量。协变量均值的估计系数给出横断面效应的估计值。均值中心化协变量的估计系数给出纵向效应的估计值。拟合用于分解个体间效应与个体内效应的线性混合效应模型，只比拟合标准线性混合效应模型略微复杂一些。
+
+例如，要对一项衰老研究的纵向数据拟合混合效应模型，我们可以使用表 9.5 给出的示例 SAS 命令。在这个示例中，我们同时估计衰老的横断面效应和纵向效应，以及性别这一时不变协变量的效应。回顾前文，固定效应模型无法估计任何时不变协变量的效应。
+
+\begin{table}[htbp]
+  \caption{在 SAS 中使用 PROC MIXED 分解个体间与个体内效应的示例命令} % book: Table 9.5
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+\begin{RCode}[SAS 代码]
+PROC MEANS DATA=one NWAY;
+    CLASS  id;
+    VAR  age;
+    OUTPUT OUT=two MEAN=mage;
+
+PROC SORT DATA=one;
+    BY  id;
+
+PROC SORT DATA=two;
+    BY  id;
+
+DATA three;
+    MERGE  one two;
+    BY  id;
+    cage=age-mage;
+RUN;
+
+PROC MIXED DATA=three;
+    CLASS  id gender;
+    MODEL  y=gender cage mage / SOLUTION;
+    RANDOM  INTERCEPT / SUBJECT=id;
+\end{RCode}
+\end{table}
+
+表 9.5 示例所用命令语法的第一部分用于计算时变协变量 \texttt{age} 的均值。SAS 中的 \texttt{PROC MEANS} 过程（配合 \texttt{NWAY} 选项）可用于计算每位研究对象的平均年龄，这里的平均是对同一研究对象内的重复观测进行的。借助 \texttt{OUTPUT} 语句，平均年龄（在表 9.5 中记为 \texttt{mage}）被写入第二个 SAS 数据集（\texttt{two}）。随后，原始 SAS 数据集（\texttt{one}）和第二个 SAS 数据集（\texttt{two}）均按研究对象标识符 \texttt{id} 排序。最后，通过合并这两个数据集创建第三个 SAS 数据集（\texttt{three}）。利用第三个 SAS 数据集（\texttt{three}），均值中心化的年龄变量（在表 9.5 中记为 \texttt{cage}）按
+\[
+  \text{\texttt{cage}} = \text{\texttt{age}} - \text{\texttt{mage}},
+\]
+为每次观测计算得到。随后，将平均年龄变量和均值中心化年龄变量作为协变量用于混合效应模型分析。
+
+表 9.5 示例所用命令语法的第二部分用于拟合一个随机效应（仅含随机截距）模型，其中包含性别效应以及年龄的横断面效应和纵向效应。使用 \texttt{CONTRAST} 语句，可以比较衰老效应的横断面估计值与纵向估计值。

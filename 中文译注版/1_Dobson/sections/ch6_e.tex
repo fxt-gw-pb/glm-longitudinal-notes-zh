@@ -1,0 +1,368 @@
+\subsection{方差分析}
+
+方差分析指用于比较各组连续观测均值的统计方法，其中组别由因子的水平定义。在这种情况下，所有解释变量均为分类变量，设计矩阵 $\mathbf{X}$ 的全部元素均为哑变量。如例 2.4.3 所示，哑变量的选取在一定程度上具有任意性。如何为 $\mathbf{X}$ 选择最优设定是一项重要考量。主要问题将通过两个数值示例来说明，其数据来自两项（虚构的）设计试验。
+
+\subsubsection{单因子方差分析}
+
+表 6.9 中的数据与习题 2.1 中的植物重量数据类似。该试验旨在比较一种对照条件和两种不同处理条件下的产量 $Y_i$（以植物干重衡量）。因此，响应变量（干重）取决于一个包含三个水平的因子（生长条件）。我们关心各组之间的响应均值是否存在差异。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三种不同生长条件下植物的干重 $y_i$} % book: Table 6.9
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    & 对照 & 处理 A & 处理 B \\
+    \midrule
+    & 4.17 & 4.81 & 6.31 \\
+    & 5.58 & 4.17 & 5.12 \\
+    & 5.18 & 4.41 & 5.54 \\
+    & 6.11 & 3.59 & 5.50 \\
+    & 4.50 & 5.87 & 5.37 \\
+    & 4.61 & 3.83 & 5.29 \\
+    & 5.17 & 6.03 & 4.92 \\
+    & 4.53 & 4.89 & 6.15 \\
+    & 5.33 & 4.32 & 5.80 \\
+    & 5.14 & 4.69 & 5.26 \\
+    \midrule
+    $\sum y_i$ & 50.32 & 46.61 & 55.26 \\
+    $\sum y_i^2$ & 256.27 & 222.92 & 307.13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+更一般地，若将试验单位随机分配到对应于某因子 $J$ 个水平的各组中，则称为\term{完全随机试验}{completely randomized experiment}。所得数据可如表 6.10 所示排列。
+
+\begin{table}[htbp]
+  \centering
+  \caption{因子 A 含 $J$ 个水平的完全随机试验数据} % book: Table 6.10
+  \small
+  \begin{tabular}{lllcl}
+    \toprule
+    & \multicolumn{4}{c}{因子水平} \\
+    & $\mathrm{A}_1$ & $\mathrm{A}_2$ & $\cdots$ & $\mathrm{A}_J$ \\
+    \midrule
+    & $Y_{11}$ & $Y_{21}$ & & $Y_{J1}$ \\
+    & $Y_{12}$ & $Y_{22}$ & & $Y_{J2}$ \\
+    & $\vdots$ & & & $\vdots$ \\
+    & $Y_{1n_1}$ & $Y_{2n_2}$ & & $Y_{Jn_J}$ \\
+    \midrule
+    合计 & $Y_{1\cdot}$ & $Y_{2\cdot}$ & $\cdots$ & $Y_{J\cdot}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+水平 $j$ 下的响应 $Y_{j1}, \ldots, Y_{jn_j}$ 均具有相同的期望值，因此称为\term{重复观测}{replicates}。一般而言，各水平的观测数 $n_j$ 可以互不相同。
+
+为简化讨论，假设各组具有相同的样本量，即对 $j = 1, \ldots, J$ 均有 $n_j = K$。响应 $\mathbf{y}$ 是全部 $N = JK$ 个测量值构成的列向量
+\[
+  \mathbf{y} = [Y_{11}, Y_{12}, \ldots, Y_{1K}, Y_{21}, \ldots, Y_{2K}, \ldots, Y_{J1}, \ldots, Y_{JK}]^{\mathrm{T}}.
+\]
+
+我们考虑模型的三种不同设定，用以检验不同因子水平下响应均值存在差异的假设。
+\begin{enumerate}[label=\alph*.]
+  \item 最简单的设定为
+  \begin{equation}
+    \mathrm{E}(Y_{jk}) = \mu_j \qquad \text{对 } j = 1, \ldots, J. \tag{6.8}
+  \end{equation}
+  上式可以写作
+  \[
+    \mathrm{E}(Y_i) = \sum_{j=1}^{J} x_{ij} \mu_j, \qquad i = 1, \ldots, N,
+  \]
+  其中若响应 $Y_i$ 对应于水平 $\mathrm{A}_j$ 则 $x_{ij} = 1$，否则 $x_{ij} = 0$。因此，$\mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta}$，其中
+  \[
+    \boldsymbol{\beta} = \begin{bmatrix}
+      \mu_1 \\
+      \mu_2 \\
+      \vdots \\
+      \mu_J
+    \end{bmatrix}
+    \quad \text{和} \quad
+    \mathbf{X} = \begin{bmatrix}
+      \mathbf{1} & \mathbf{0} & \cdots & \mathbf{0} \\
+      \mathbf{0} & \mathbf{1} & \mathbf{O} & \vdots \\
+      \vdots & & \ddots & \mathbf{0} \\
+      \mathbf{0} & \mathbf{O} & & \mathbf{1}
+    \end{bmatrix},
+  \]
+  这里 $\mathbf{0}$ 和 $\mathbf{1}$ 分别是长度为 $K$ 的全零向量和全一向量，$\mathbf{O}$ 表示矩阵中其余元素全为零。于是 $\mathbf{X}^{\mathrm{T}}\mathbf{X}$ 是 $J \times J$ 对角矩阵
+  \[
+    \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+      K & & & & \\
+      & \ddots & & \mathbf{O} & \\
+      & & K & & \\
+      & & & \ddots & \\
+      & \mathbf{O} & & & K
+    \end{bmatrix}
+    \quad \text{和} \quad
+    \mathbf{X}^{\mathrm{T}}\mathbf{y} = \begin{bmatrix}
+      Y_{1\cdot} \\
+      Y_{2\cdot} \\
+      \vdots \\
+      Y_{J\cdot}
+    \end{bmatrix}.
+  \]
+  因此，由方程 (6.3) 得
+  \[
+    \mathbf{b} = \frac{1}{K} \begin{bmatrix}
+      Y_{1\cdot} \\
+      Y_{2\cdot} \\
+      \vdots \\
+      Y_{J\cdot}
+    \end{bmatrix}
+    = \begin{bmatrix}
+      \overline{Y}_1 \\
+      \overline{Y}_2 \\
+      \vdots \\
+      \overline{Y}_J
+    \end{bmatrix}
+  \]
+  且
+  \[
+    \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = \frac{1}{K} \sum_{j=1}^{J} Y_{j\cdot}^2.
+  \]
+  拟合值为 $\widehat{\mathbf{y}} = [\bar{y}_1, \bar{y}_1, \ldots, \bar{y}_1, \bar{y}_2, \ldots, \bar{y}_J]^{\mathrm{T}}$。这种简单模型表述的缺点在于无法推广到多于一个因子的情形。为进一步推广，设定模型时须使因子各水平及其水平组合的参数反映超出某一平均响应或指定响应的差异效应。
+
+  \item 第二种设定就是这样一种表述：
+  \[
+    \mathrm{E}(Y_{jk}) = \mu + \alpha_j, \qquad j = 1, \ldots, J,
+  \]
+  其中 $\mu$ 是所有水平的平均效应，$\alpha_j$ 是水平 $\mathrm{A}_j$ 带来的附加效应。这种参数化共有 $J + 1$ 个参数。
+  \[
+    \boldsymbol{\beta} = \begin{bmatrix}
+      \mu \\
+      \alpha_1 \\
+      \vdots \\
+      \alpha_J
+    \end{bmatrix},
+    \qquad
+    \mathbf{X} = \begin{bmatrix}
+      \mathbf{1} & \mathbf{1} & \mathbf{0} & \cdots & \mathbf{0} \\
+      \mathbf{1} & \mathbf{0} & \mathbf{1} & & \\
+      \vdots & & & \mathbf{O} & \\
+      \vdots & \mathbf{O} & & & \\
+      \mathbf{1} & & & & \mathbf{1}
+    \end{bmatrix},
+  \]
+  其中 $\mathbf{0}$ 和 $\mathbf{1}$ 是长度为 $K$ 的向量，$\mathbf{O}$ 表示零矩阵。因此，
+  \[
+    \mathbf{X}^{\mathrm{T}}\mathbf{y} = \begin{bmatrix}
+      Y_{\cdot\cdot} \\
+      Y_{1\cdot} \\
+      \vdots \\
+      Y_{J\cdot}
+    \end{bmatrix}
+    \quad \text{和} \quad
+    \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+      N & K & \ldots & K \\
+      K & K & & \\
+      \vdots & & \mathbf{O} & \\
+      \vdots & \mathbf{O} & & \\
+      K & & & K
+    \end{bmatrix}.
+  \]
+  $(J + 1) \times (J + 1)$ 矩阵 $\mathbf{X}^{\mathrm{T}}\mathbf{X}$ 的第一行（或第一列）等于其余各行（或各列）之和，因而 $\mathbf{X}^{\mathrm{T}}\mathbf{X}$ 是奇异的，正规方程 $\mathbf{X}^{\mathrm{T}}\mathbf{X}\mathbf{b} = \mathbf{X}^{\mathrm{T}}\mathbf{y}$ 没有唯一解。通解可写作
+  \[
+    \mathbf{b} = \begin{bmatrix}
+      \widehat{\mu} \\
+      \widehat{\alpha}_1 \\
+      \vdots \\
+      \widehat{\alpha}_J
+    \end{bmatrix}
+    = \frac{1}{K} \begin{bmatrix}
+      0 \\
+      Y_{1\cdot} \\
+      \vdots \\
+      Y_{J\cdot}
+    \end{bmatrix}
+    - \lambda \begin{bmatrix}
+      -1 \\
+      1 \\
+      \vdots \\
+      1
+    \end{bmatrix},
+  \]
+  其中 $\lambda$ 为任意常数。过去的惯例是施加附加的\term{和为零约束}{sum-to-zero constraint}
+  \[
+    \sum_{j=1}^{J} \alpha_j = 0
+  \]
+  从而有
+  \[
+    \frac{1}{K} \sum_{j=1}^{J} Y_{j\cdot} - J\lambda = 0,
+  \]
+  进而
+  \[
+    \lambda = \frac{1}{JK} \sum_{j=1}^{J} Y_{j\cdot} = \frac{Y_{\cdot\cdot}}{N}.
+  \]
+  由此得出解
+  \[
+    \widehat{\mu} = \frac{Y_{\cdot\cdot}}{N}
+    \quad \text{和} \quad
+    \widehat{\alpha}_j = \frac{Y_{j\cdot}}{K} - \frac{Y_{\cdot\cdot}}{N}
+    \qquad \text{对 } j = 1, \ldots, J.
+  \]
+  因此，
+  \[
+    \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = \frac{Y_{\cdot\cdot}^2}{N} + \sum_{j=1}^{J} Y_{j\cdot} \left(\frac{Y_{j\cdot}}{K} - \frac{Y_{\cdot\cdot}}{N}\right) = \frac{1}{K} \sum_{j=1}^{J} Y_{j\cdot}^2,
+  \]
+  这与模型的第一种形式相同，拟合值 $\widehat{\mathbf{y}} = [\bar{y}_1, \bar{y}_1, \ldots, \bar{y}_J]^{\mathrm{T}}$ 也同样一致。和为零约束过去十分常用，但如今大多数标准统计软件的默认选项都是下文介绍的形式。
+
+  \item 模型的第三种形式为 $\mathrm{E}(Y_{jk}) = \mu + \alpha_j$，并附加约束 $\alpha_1 = 0$。于是 $\mu$ 表示第一个水平的效应，$\alpha_j$ 度量因子第 $j$ 个水平与第一个水平之间的差异。这称为\term{角点参数化}{corner point parameterization}。在这一形式中，共有 $J$ 个参数
+  \[
+    \boldsymbol{\beta} = \begin{bmatrix}
+      \mu \\
+      \alpha_2 \\
+      \vdots \\
+      \alpha_J
+    \end{bmatrix}.
+    \qquad \text{同时}\quad
+    \mathbf{X} = \begin{bmatrix}
+      \mathbf{1} & \mathbf{0} & \cdots & \mathbf{0} \\
+      \mathbf{1} & \mathbf{1} & & \\
+      \vdots & & \ddots & \mathbf{O} \\
+      \vdots & \mathbf{O} & & \\
+      \mathbf{1} & & & \mathbf{1}
+    \end{bmatrix},
+  \]
+  于是
+  \[
+    \mathbf{X}^{\mathrm{T}}\mathbf{y} = \begin{bmatrix}
+      Y_{\cdot\cdot} \\
+      Y_{2\cdot} \\
+      \vdots \\
+      Y_{J\cdot}
+    \end{bmatrix}
+    \quad \text{和} \quad
+    \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+      N & K & \ldots & & K \\
+      K & K & & & \\
+      \vdots & & \ddots & \mathbf{O} & \\
+      \vdots & & \mathbf{O} & & \\
+      K & & & & K
+    \end{bmatrix}.
+  \]
+  $J \times J$ 矩阵 $\mathbf{X}^{\mathrm{T}}\mathbf{X}$ 是非奇异的，因此存在唯一解
+  \[
+    \mathbf{b} = \frac{1}{K} \begin{bmatrix}
+      Y_{1\cdot} \\
+      Y_{2\cdot} - Y_{1\cdot} \\
+      \vdots \\
+      Y_{J\cdot} - Y_{1\cdot}
+    \end{bmatrix}.
+  \]
+  此外，$\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = \frac{1}{K}\left[Y_{\cdot\cdot}Y_{1\cdot} + \sum_{j=2}^{J} Y_{j\cdot}(Y_{j\cdot} - Y_{1\cdot})\right] = \frac{1}{K}\sum_{j=1}^{J} Y_{j\cdot}^2$，拟合值 $\widehat{\mathbf{y}} = [\bar{y}_1, \bar{y}_1, \ldots, \bar{y}_J]^{\mathrm{T}}$ 与先前相同。
+\end{enumerate}
+
+\begin{supfig}{奇异的正规方程：$\lambda$ 不同，参数估计不同，组均值不变}
+\supgraphic[0.95]{ch6-lambda.pdf}
+用表 6.9 的植物重量数据。第二种设定中，$\widehat{\mu}=\lambda$，$\widehat{\alpha}_j=\bar{y}_j-\lambda$ 对任何 $\lambda$ 都满足正规方程。（a）$\lambda$ 从 0 变到 6，$\widehat{\mu}$ 随之增大，三个 $\widehat{\alpha}_j$ 同步减小，但每组的拟合值 $\widehat{\mu}+\widehat{\alpha}_j=\bar{y}_j$ 始终不变，所以 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$ 和偏差也不变。（b）是（a）中虚线框的放大：附加约束只是从这些解中挑出一个。和为零约束取 $\lambda=Y_{\cdot\cdot}/N=5.073$，使三个 $\widehat{\alpha}_j$ 之和为 0；第三种设定的角点约束取 $\lambda=\bar{y}_1=5.032$，使 $\widehat{\alpha}_1=0$。
+\end{supfig}
+
+因此，尽管模型的三种设定各不相同，$\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$ 的值及相应的
+\[
+  D_1 = \frac{1}{\sigma^2}(\mathbf{y}^{\mathrm{T}}\mathbf{y} - \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}) = \frac{1}{\sigma^2}\left[\sum_{j=1}^{J}\sum_{k=1}^{K} Y_{jk}^2 - \frac{1}{K}\sum_{j=1}^{J} Y_{j\cdot}^2\right]
+\]
+在各种情形下都是相同的。
+
+这三种模型形式均对应于各水平响应均值可以互不相同的假设 $\mathrm{H}_1$。为将其与各均值全部相等的原假设 $\mathrm{H}_0$ 比较，我们考虑模型 $\mathrm{E}(Y_{jk}) = \mu$，此时 $\boldsymbol{\beta} = [\mu]$，$\mathbf{X}$ 是由 $N$ 个 1 组成的向量。于是 $\mathbf{X}^{\mathrm{T}}\mathbf{X} = N$，$\mathbf{X}^{\mathrm{T}}\mathbf{y} = Y_{\cdot\cdot}$，进而 $\mathbf{b} = \widehat{\mu} = Y_{\cdot\cdot}/N$，从而 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = Y_{\cdot\cdot}^2 / N$，且
+\[
+  D_0 = \frac{1}{\sigma^2}\left[\sum_{j=1}^{J}\sum_{k=1}^{K} Y_{jk}^2 - \frac{Y_{\cdot\cdot}^2}{N}\right].
+\]
+
+为针对 $\mathrm{H}_1$ 检验 $\mathrm{H}_0$，我们假定 $\mathrm{H}_1$ 正确，于是 $D_1 \sim \chi^2(N - J)$。如果 $\mathrm{H}_0$ 也正确，则 $D_0 \sim \chi^2(N - 1)$；否则，$D_0$ 服从非中心卡方分布。因此，若 $\mathrm{H}_0$ 正确，则
+\[
+  D_0 - D_1 = \frac{1}{\sigma^2}\left[\frac{1}{K}\sum_{j=1}^{J} Y_{j\cdot}^2 - \frac{1}{N} Y_{\cdot\cdot}^2\right] \sim \chi^2(J - 1),
+\]
+从而
+\[
+  F = \frac{D_0 - D_1}{J - 1} \bigg/ \frac{D_1}{N - J} \sim \mathrm{F}(J - 1, N - J).
+\]
+如果 $\mathrm{H}_0$ 不正确，则 $F$ 很可能大于按 $F(J - 1, N - J)$ 分布预期的值。习惯上，这一假设检验列成 ANOVA 表。
+
+对于植物重量数据，
+\[
+  \frac{Y_{\cdot\cdot}^2}{N} = 772.0599, \qquad \frac{1}{K}\sum_{j=1}^{J} Y_{j\cdot}^2 = 775.8262
+\]
+于是
+\[
+  D_0 - D_1 = (775.8262 - 772.0599)/\sigma^2 = 3.7663/\sigma^2,
+\]
+且
+\[
+  \sum_{j=1}^{J}\sum_{k=1}^{K} Y_{jk}^2 = 786.3183
+\]
+因此 $D_1 = (786.3183 - 775.8262)/\sigma^2 = 10.4921/\sigma^2$。该假设检验汇总于表 6.11。由于与 $F(2, 27)$ 分布相比，$F = 4.85$ 在 5\% 水平上显著，我们得出各组均值存在差异的结论。
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 6.9 中植物重量数据的 ANOVA 表} % book: Table 6.11
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    变异来源 & 自由度 & 平方和 & 均方 & F \\
+    \midrule
+    均值 & 1 & 772.0599 & & \\
+    处理间 & 2 & 3.7663 & 1.883 & 4.85 \\
+    残差 & 27 & 10.4921 & 0.389 & \\
+    \midrule
+    总计 & 30 & 786.3183 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\begin{supfig}{植物重量数据的平方和分解}
+\supgraphic[0.95]{ch6-plant-ss.pdf}
+（a）每个点是一株植物的干重。黑色横线是各组均值 $\bar{y}_j$，灰色虚线是总均值 $\bar{y}=5.073$；蓝色细线是每株植物与本组均值之差（组内离差），橙色粗线是组均值与总均值之差（组间离差）。（b）以总均值为基准，$\sum_{j}\sum_{k}(y_{jk}-\bar{y})^2=14.2584$ 恰好分成两部分：组间 $K\sum_j(\bar{y}_j-\bar{y})^2=3.7663$（自由度 2）与组内（即残差）10.4921（自由度 27），也就是表 6.11 中“处理间”与“残差”两行。表 6.11 另有一行“均值”，平方和 $Y_{\cdot\cdot}^2/N=772.0599$，三行相加得到未扣除均值的 $\sum y_{jk}^2=786.3183$（自由度 30）。R 的 \texttt{anova()} 不列“均值”这一行，总计是扣除均值后的 14.2584（自由度 29）。
+\end{supfig}
+
+
+为进一步探究这一结果，使用该模型的第一种形式，即式 (6.8) $\mathrm{E}(Y_{jk}) = \mu_j$，较为方便。估计的均值为
+\[
+  \mathbf{b} = \begin{bmatrix}
+    \widehat{\mu}_1 \\
+    \widehat{\mu}_2 \\
+    \widehat{\mu}_3
+  \end{bmatrix}
+  = \begin{bmatrix}
+    5.032 \\
+    4.661 \\
+    5.526
+  \end{bmatrix}.
+\]
+如果使用如下估计量
+\[
+  \widehat{\sigma}^2 = \frac{1}{N - J}(\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\mathbf{b}) = \frac{1}{N - J}(\mathbf{y}^{\mathrm{T}}\mathbf{y} - \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y})
+\]
+（方程 (6.4)），我们得到 $\widehat{\sigma}^2 = 10.4921/27 = 0.389$（即表 6.11 中的残差均方）。$\mathbf{b}$ 的方差-协方差矩阵为 $\widehat{\sigma}^2(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}$，其中
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} = \begin{bmatrix}
+    10 & 0 & 0 \\
+    0 & 10 & 0 \\
+    0 & 0 & 10
+  \end{bmatrix},
+\]
+因此 $\mathbf{b}$ 中每个元素的标准误均为 $\sqrt{0.389/10} = 0.197$。现在可以看出，这一显著效应源于处理 B 的均值 $\widehat{\mu}_3 = 5.526$ 显著大于（超过两个标准差）另外两个均值。注意，如果对 $\mathbf{b}$ 的各元素进行多次两两比较，应当调整标准误以考虑多重比较（例如见 Kutner 等，2005）。
+
+如果使用 R 中的 \texttt{glm}（或 \texttt{lm}）函数拟合该模型，命令
+\begin{RCode}[R 代码（ANOVA）]
+>res.glm=glm(weight~group, family=gaussian, data=plantwt)
+\end{RCode}
+将给出角点估计值，其中以对照条件作为参照水平，将处理 A 和处理 B 与之比较。这些估计值（括号内为其标准误）如下：$\widehat{\mu}_1(s.e.) = 5.032(0.1971)$、$\widehat{\mu}_2 - \widehat{\mu}_1(s.e.) = -0.371(0.2788)$ 和 $\widehat{\mu}_3 - \widehat{\mu}_1(s.e.) = 0.494(0.2788)$。为拟合模型的第一种形式，可用 \texttt{-1} 去掉截距，即
+\begin{RCode}[R 代码（ANOVA，无截距）]
+>res.glm1=glm(weight~-1 + group, family=gaussian, data=plantwt)
+\end{RCode}
+对应于无处理效应这一原假设的模型为
+\begin{RCode}[R 代码（ANOVA，零模型）]
+>res.glm0=glm(weight~1, family=gaussian, data=plantwt)
+\end{RCode}
+
+对于 Stata，需要使用 \texttt{xi:} 命令生成设计矩阵 $\mathbf{X}$。默认设置为角点参数化，因此 $\mathbf{X}$ 的第二列和第三列包含记作 \texttt{\_Igroup\_2} 和 \texttt{\_Igroup\_3} 的指示变量，用于表示各处理条件相对于对照条件的差异。以下 Stata \texttt{glm} 命令
+\begin{RCode}[Stata 代码（线性模型）]
+.xi i.group
+.glm weight _Igroup_2 _Igroup_3, family(gaussian) link(identity)
+\end{RCode}
+会得到与上述相同的结果。
+\ifshowsup\needspace{9\baselineskip}\fi
+\begin{rcheck}
+用 R 复算（\texttt{code/ch6\_check.R}，数据为 \texttt{dobson} 程序包的 \texttt{plant.dried}）：三组的和为 50.32、46.61、55.26，$Y_{\cdot\cdot}^2/N=772.0599$、$\frac{1}{K}\sum Y_{j\cdot}^2=775.8262$、$\sum Y_{jk}^2=786.3183$，$F=4.846$，$P=0.016$，与正文一致。角点参数化的估计值为 5.032、$-0.371$、0.494，标准误为 0.197、0.279、0.279。正文说处理 B 的均值比另外两个均值大“超过两个标准差”，用的是单个均值的标准误 0.197；比较两个均值时，差值的标准误是 $\sqrt{2}\times0.197=0.279$。按这个标准误，处理 B 比处理 A 大 0.865，约为 3.1 倍；比对照组大 0.494，约为 1.8 倍。
+\end{rcheck}
+

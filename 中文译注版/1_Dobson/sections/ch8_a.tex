@@ -1,0 +1,129 @@
+\section{名义与有序 logistic 回归}
+
+\subsection{引言}
+
+如果响应变量是分类变量且类别多于两个，广义线性模型有两种选择。第一种是将第 7 章介绍的二分响应 logistic 回归推广到多于两个类别的名义或有序响应，这也是本章的主题。另一种选择是将各协变量模式的频数或计数作为响应变量，并用 Poisson 分布对其建模。这第二种方法称为\term{对数线性建模}{log-linear modelling}，将在第 9 章介绍。
+
+在名义或有序 logistic 回归中，将某个经测量或观测得到的分类变量视为响应变量，其余所有变量均作为解释变量。在对数线性模型中，所有变量同等对待。具体情境下选用哪种方法，取决于是否有一个变量明确作为“响应”（例如，前瞻性研究的结局），还是若干变量具有同等地位（横断面研究中可能就是这种情形）。此外，这一选择还可能取决于结果需要如何呈现和解释。若不存在交互作用（或仅有较简单的交互作用），名义与有序 logistic 回归给出的比值比估计值相对易于解释。对数线性模型适合检验关于复杂交互作用的假设，但其参数估计值不太容易解释。
+
+本章先介绍多项分布，它是对多于两个类别的分类数据建模的基础。随后讨论名义与有序 logistic 回归模型的多种形式，包括参数估计值的解释以及检查模型适当性的方法。本章还用一个数值例子说明这些方法。
+
+\subsection{多项分布}
+
+考虑具有 $J$ 个类别的随机变量 $Y$。设 $\pi_1, \pi_2, \ldots, \pi_J$ 表示各类别对应的概率，且 $\pi_1 + \pi_2 + \ldots + \pi_J = 1$。若对 $Y$ 的 $n$ 次独立观测中，有 $y_1$ 个结局属于类别 1、$y_2$ 个结局属于类别 2，依此类推，则记
+\[
+  \mathbf{y} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_J \end{bmatrix}, \quad \text{且 } \sum_{j=1}^{J} y_j = n.
+\]
+多项分布为
+\begin{equation}
+  f(\mathbf{y} \mid n) = \frac{n!}{y_1! y_2! \ldots y_J!} \pi_1^{y_1} \pi_2^{y_2} \ldots \pi_J^{y_J}, \tag{8.1}
+\end{equation}
+记作 $\mathrm{M}(n, \pi_1, \ldots, \pi_J)$。若 $J = 2$，则 $\pi_2 = 1 - \pi_1$、$y_2 = n - y_1$，式 (8.1) 即为二项分布 $\mathrm{B}(n, \pi)$；见式 (7.2)。一般而言，式 (8.1) 不满足成为指数族（式 (3.3)）成员的条件。然而，它与 Poisson 分布之间的如下关系保证了广义线性建模的适用性。
+
+设 $Y_1, \ldots, Y_J$ 为相互独立的随机变量，其分布为 $Y_j \sim \mathrm{Po}(\lambda_j)$。它们的联合概率分布为
+\begin{equation}
+  f(\mathbf{y}) = \prod_{j=1}^{J} \frac{\lambda_j^{y_j} e^{-\lambda_j}}{y_j!}, \tag{8.2}
+\end{equation}
+其中
+\[
+  \mathbf{y} = \begin{bmatrix} y_1 \\ \vdots \\ y_J \end{bmatrix}.
+\]
+
+令 $n = Y_1 + Y_2 + \ldots + Y_J$，则 $n$ 为随机变量，服从分布 $n \sim \mathrm{Po}(\lambda_1 + \lambda_2 + \ldots + \lambda_J)$（例如，见 Forbes 等，2010）。因此，给定 $n$ 时 $\mathbf{y}$ 的条件分布为
+\[
+  f(\mathbf{y} \mid n) = \left[ \prod_{j=1}^{J} \frac{\lambda_j^{y_j} e^{-\lambda_j}}{y_j!} \right] \Bigg/ \frac{(\lambda_1 + \ldots + \lambda_J)^n e^{-(\lambda_1 + \ldots + \lambda_J)}}{n!},
+\]
+可化简为
+\begin{equation}
+  f(\mathbf{y} \mid n) = \left(\frac{\lambda_1}{\sum \lambda_k}\right)^{y_1} \ldots \left(\frac{\lambda_J}{\sum \lambda_k}\right)^{y_J} \frac{n!}{y_1! \ldots y_J!}. \tag{8.3}
+\end{equation}
+若 $\pi_j = \lambda_j \big/ \bigl(\sum_{k=1}^{J} \lambda_k\bigr)$（$j = 1, \ldots, J$），则式 (8.3) 与式 (8.1) 相同，且 $\sum_{j=1}^{J} \pi_j = 1$，符合要求。因此，多项分布可视为若干 Poisson 随机变量在给定其总和 $n$ 时的联合分布。这一结果为使用广义线性建模提供了依据。
+
+对于多项分布 (8.1)，可以证明 $\mathrm{E}(Y_j) = n\pi_j$、$\mathrm{var}(Y_j) = n\pi_j(1 - \pi_j)$ 以及 $\mathrm{cov}(Y_j, Y_k) = -n\pi_j\pi_k$（例如，见 Forbes 等，2010）。
+
+本章考虑基于二项分布的模型，因为比较的是成对的响应类别，而非同时比较全部 $J$ 个类别。
+
+\subsection{名义 logistic 回归}
+
+当响应类别之间没有自然顺序时，使用名义 logistic 回归模型。任意选取一个类别作为\term{参照类别}{reference category}。设其为第一个类别，则其余类别的 logit 定义为
+\begin{equation}
+  \mathrm{logit}(\pi_j) = \log\left(\frac{\pi_j}{\pi_1}\right) = \mathbf{x}_j^{\mathrm{T}} \boldsymbol{\beta}_j, \quad \text{对 } j = 2, \ldots, J. \tag{8.4}
+\end{equation}
+这 $(J - 1)$ 个 logit 方程同时用于估计参数 $\boldsymbol{\beta}_j$。求得参数估计值 $\mathbf{b}_j$ 后，即可计算线性预测子 $\mathbf{x}_j^{\mathrm{T}} \mathbf{b}_j$。由式 (8.4) 得
+\[
+  \widehat{\pi}_j = \widehat{\pi}_1 \exp\left(\mathbf{x}_j^{\mathrm{T}} \mathbf{b}_j\right) \quad \text{对 } j = 2, \ldots, J.
+\]
+但 $\widehat{\pi}_1 + \widehat{\pi}_2 + \ldots + \widehat{\pi}_J = 1$，因此
+\[
+  \widehat{\pi}_1 = \frac{1}{1 + \sum_{j=2}^{J} \exp\left(\mathbf{x}_j^{\mathrm{T}} \mathbf{b}_j\right)}
+\]
+且
+\[
+  \widehat{\pi}_j = \frac{\exp\left(\mathbf{x}_j^{\mathrm{T}} \mathbf{b}_j\right)}{1 + \sum_{j=2}^{J} \exp\left(\mathbf{x}_j^{\mathrm{T}} \mathbf{b}_j\right)}, \quad \text{对 } j = 2, \ldots, J.
+\]
+
+将估计概率 $\widehat{\pi}_j$ 乘以协变量模式的总频数，即可算出该协变量模式的拟合值或“期望频数”。
+
+\term{Pearson 卡方残差}{Pearson chi-squared residuals}由下式给出：
+\begin{equation}
+  r_i = \frac{o_i - e_i}{\sqrt{e_i}}, \tag{8.5}
+\end{equation}
+其中 $o_i$ 和 $e_i$（$i = 1, \ldots, N$）分别为观测频数与期望频数，$N$ 是不同协变量模式数的 $J$ 倍。残差可用于评估模型的适当性。
+
+拟合优度的汇总统计量与二项 logistic 回归中的相应统计量类似：
+\begin{enumerate}[label=(\roman*)]
+  \item \term{卡方统计量}{chi-squared statistic}
+    \begin{equation}
+      X^2 = \sum_{i=1}^{N} r_i^2; \tag{8.6}
+    \end{equation}
+
+  \item \term{偏差}{deviance}，根据拟合模型的对数似然函数最大值 $l(\mathbf{b})$ 及最大模型的对数似然函数最大值 $l(\mathbf{b}_{\max})$ 定义，
+    \begin{equation}
+      D = 2\,[l(\mathbf{b}_{\max}) - l(\mathbf{b})]; \tag{8.7}
+    \end{equation}
+
+  \item \term{似然比卡方统计量}{likelihood ratio chi-squared statistic}，根据最小模型的对数似然函数最大值 $l(\mathbf{b}_{\min})$ 及 $l(\mathbf{b})$ 定义，
+    \begin{equation}
+      C = 2\,[l(\mathbf{b}) - l(\mathbf{b}_{\min})]; \tag{8.8}
+    \end{equation}
+
+  \item
+    \begin{equation}
+      \text{伪 } R^2 = \frac{l(\mathbf{b}_{\min}) - l(\mathbf{b})}{l(\mathbf{b}_{\min})}; \tag{8.9}
+    \end{equation}
+
+  \item \term{赤池信息准则}{Akaike information criterion}
+    \begin{equation}
+      \mathrm{AIC} = -2l\left(\widehat{\boldsymbol{\pi}}; \mathbf{y}\right) + 2p. \tag{8.10}
+    \end{equation}
+\end{enumerate}
+
+如果模型拟合良好，则 $X^2$ 和 $D$ 均渐近服从 $\chi^2(N - p)$ 分布，其中 $p$ 为估计的参数个数。$C$ 的渐近分布为 $\chi^2[p - (J - 1)]$，因为最小模型对式 (8.4) 定义的每个 logit 各含一个参数。AIC 主要用于非嵌套模型之间的比较。
+
+\begin{supnote}[自由度 $N-p$ 怎么数]
+这里的 $N$ 要按“能自由变化的频数个数”来理解。每个协变量模式的总人数是固定的，$J$ 个类别的频数中只有 $J-1$ 个能自由变化，所以饱和（最大）模型有 $(J-1)\times$（协变量模式数）个参数。8.3.1 节的例子有 6 个协变量模式、$J=3$，最大模型有 12 个参数，模型 (8.11) 有 8 个，所以那里的自由度是 $12-8=4$，而不是 $18-8=10$。
+\end{supnote}
+
+用比值比来解读解释因子的效应，往往比用参数 $\boldsymbol{\beta}$ 更容易。为简便起见，考虑具有 $J$ 个类别的响应变量和一个二分类解释变量 $x$，后者表示某个“暴露”因子是否存在（存在时 $x = 1$，不存在时 $x = 0$）。相对于参照类别 $j = 1$，响应类别 $j$（$j = 2, \ldots, J$）关于暴露的比值比为
+\[
+  \mathrm{OR}_j = \frac{\pi_{jp}}{\pi_{ja}} \bigg/ \frac{\pi_{1p}}{\pi_{1a}},
+\]
+其中 $\pi_{jp}$ 与 $\pi_{ja}$ 分别表示存在暴露和不存在暴露时响应取类别 $j$（$j = 1, \ldots, J$）的概率。对于模型
+\[
+  \log\left(\frac{\pi_j}{\pi_1}\right) = \beta_{0j} + \beta_{1j} x, \quad j = 2, \ldots, J,
+\]
+对数比值为
+\begin{align*}
+  \log\left(\frac{\pi_{ja}}{\pi_{1a}}\right) &= \beta_{0j} \quad \text{当 } x = 0 \text{（表示不存在暴露）时，以及} \\
+  \log\left(\frac{\pi_{jp}}{\pi_{1p}}\right) &= \beta_{0j} + \beta_{1j} \quad \text{当 } x = 1 \text{（表示存在暴露）时。}
+\end{align*}
+因此，比值比的对数可以写作
+\begin{align*}
+  \log \mathrm{OR}_j &= \log\left(\frac{\pi_{jp}}{\pi_{1p}}\right) - \log\left(\frac{\pi_{ja}}{\pi_{1a}}\right) \\
+                     &= \beta_{1j}.
+\end{align*}
+从而 $\mathrm{OR}_j = \exp(\beta_{1j})$，其估计值为 $\exp(b_{1j})$。若 $\beta_{1j} = 0$，则 $\mathrm{OR}_j = 1$，对应于暴露因子无效应。此外，例如 $\mathrm{OR}_j$ 的 95\% 置信限由 $\exp[b_{1j} \pm 1.96 \times \mathrm{s.e.}(b_{1j})]$ 给出，其中 $\mathrm{s.e.}(b_{1j})$ 表示 $b_{1j}$ 的标准误。不包含 1 的置信区间对应于显著异于零的 $\beta$ 值。
+
+在名义 logistic 回归中，解释变量可以是分类变量或连续变量。响应变量参照类别的选择会影响参数估计值 $\mathbf{b}$，但不会影响估计概率 $\widehat{\boldsymbol{\pi}}$ 或拟合值。
+
+下面的例子说明名义 logistic 回归的主要特征。

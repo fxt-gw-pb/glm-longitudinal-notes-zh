@@ -1,0 +1,166 @@
+\subsection{连续随机变量}
+
+连续随机变量可以取不可数无穷多个值。对连续随机变量，我们用\term{概率密度函数}{probability density function, pdf}定义概率。概率通过计算所关注区间上密度曲线下的面积得到。因此，给定 pdf $f(y)$，我们可以计算
+\[
+  P(a \le Y \le b) = \int_a^b f(y)dy.
+\]
+
+这提示了连续随机变量的几条性质：
+\begin{itemize}
+  \item $\int_{-\infty}^{\infty} f(y)dy = 1$。
+  \item 对任意取值 $y$，$P(Y = y) = \int_y^y f(y)dy = 0$。
+  \item 由上述性质可得 $P(y < Y) = P(y \le Y)$。我们通常会使用第一种记号而非第二种，但两者同样有效。
+\end{itemize}
+
+\begin{supfig}{离散与连续：概率是柱高，还是面积}
+\supgraphic[0.95]{ch3-pmf-pdf.pdf}
+（a）离散随机变量（3.3.6 节例子中的 Poisson 分布，$\lambda=5$）：每根柱的高度就是概率，$P(Y\le3)$ 是红柱高度之和。（b）连续随机变量（3.4.3 节例子中的正态分布）：纵轴是密度，不是概率；概率是曲线下的面积，单个点的概率为 0。密度可以大于 1（如图 3.6、图 3.9）。
+\end{supfig}
+
+\subsubsection{指数随机变量}
+
+假设我们有一个速率为 $\lambda$ 的 Poisson 过程，希望对直至首次事件发生的等待时间 $Y$ 建模。我们可以用\term{指数分布}{exponential distribution}对 $Y$ 建模：
+\begin{equation}
+  f(y) = \lambda e^{-\lambda y} \quad \text{对 } y > 0, \tag{3.8}
+\end{equation}
+其中 $\mathrm{E}(Y) = 1/\lambda$ 且 $\mathrm{SD}(Y) = 1/\lambda$。图 3.6 展示了三个不同 $\lambda$ 取值的指数分布。随着 $\lambda$ 增大，$\mathrm{E}(Y)$ 趋向于 0，分布也“衰减”得更快。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-6.pdf} % book: Figure 3.6
+  \caption{$\lambda = 0.5$、$1$ 和 $5$ 时的指数分布}
+\end{figure}
+
+若想使用 R，\texttt{pexp(y, lambda)} 输出给定 $\lambda$ 时的概率 $P(Y < y)$。
+
+\textbf{例 7：}参见例 6。开出两张罚单之间间隔不超过 10 天的概率是多少？
+
+我们知道该镇警方每月开出 5 张罚单。为简便起见，假设每月有 30 天。于是，该镇每天开出 $\frac{1}{6}$ 张罚单。即 $\lambda = \frac{1}{6}$，两张罚单之间的平均等待时间为 $\frac{1}{1/6} = 6$ 天。因此，
+\[
+  P(Y < 10) = \int_{0}^{10} \tfrac{1}{6} e^{-\frac{1}{6}y} dy = 0.81.
+\]
+
+我们也可以使用 R：
+\begin{RCode}[R]
+pexp(10, rate = 1/6)
+## [1] 0.8111
+\end{RCode}
+因此，两张罚单之间等待时间少于 10 天的概率为 81\%。
+
+\begin{supfig}{同一个 Poisson 过程：数个数与量等待时间}
+\supgraphic[0.95]{ch3-poisson-process.pdf}
+上：速率 $\lambda=1.5$ 的 Poisson 过程的一次模拟，竖线是事件发生的时刻。数每个单位时间内的事件个数，得到 Poisson 随机变量（3.3.6 节）；量到第 1 个事件的等待时间，得到指数随机变量；量到第 $r$ 个事件的等待时间，得到下面的 gamma 随机变量。下：模拟 5000 次的结果分别与 Poisson 分布和指数分布吻合。
+\end{supfig}
+
+\subsubsection{gamma 随机变量}
+
+再次考虑 Poisson 过程。在讨论指数随机变量时，我们对单次事件发生前的等待时间建模。如果在速率为 $\lambda$ 的 Poisson 过程中，$Y$ 表示 $r$ 次事件发生前的等待时间，则 $Y$ 服从 \term{gamma 分布}{gamma distribution}，其中
+\begin{equation}
+  f(y) = \frac{\lambda^r}{\Gamma(r)} y^{r-1} e^{-\lambda y} \quad \text{对 } y > 0. \tag{3.9}
+\end{equation}
+
+若 $Y \sim \mathrm{Gamma}(r, \lambda)$，则 $\mathrm{E}(Y) = r/\lambda$ 且 $\mathrm{SD}(Y) = \sqrt{r/\lambda^2}$。图 3.7 展示了几个 gamma 分布。注意到均值随 $r$ 增大而增大，但随 $\lambda$ 增大而减小。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-7.pdf} % book: Figure 3.7
+  \caption{不同 $r$ 和 $\lambda$ 取值下的 gamma 分布}
+\end{figure}
+
+注意到如果令 $r = 1$，我们得到如下 pdf，
+\begin{align*}
+  f(y) &= \frac{\lambda}{\Gamma(1)} y^{1-1} e^{-\lambda y} \\
+       &= \lambda e^{-\lambda y} \quad \text{对 } y > 0,
+\end{align*}
+即指数分布。正如几何分布是负二项分布的特例一样，指数分布实际上也是 gamma 分布的特例！
+
+与负二项分布一样，gamma 分布的 pdf 对所有非负实数 $r$ 均有定义。
+
+在 R 中，\texttt{pgamma(y, r, lambda)} 输出给定 $r$ 和 $\lambda$ 时的概率 $P(Y < y)$。
+
+\textbf{例 8：}两位朋友外出钓鱼。他们平均每小时钓到两条鱼，目标是钓到 5 条鱼。他们用时少于 3 小时就达成目标的概率是多少？
+
+使用 gamma 随机变量，我们设 $r = 5$ 且 $\lambda = 2$。因此，
+\[
+  P(Y < 3) = \int_0^3 \frac{2^5}{\Gamma(5)} y^{4} e^{-2y}dy = 0.715.
+\]
+
+使用 R：
+\begin{RCode}[R]
+pgamma(3, shape = 5, rate = 2)
+## [1] 0.7149
+\end{RCode}
+在前 3 小时内钓到 5 条鱼的概率为 71.5\%。
+
+\subsubsection{正态（Gaussian）随机变量}
+
+在评估\term{线性最小二乘回归}{linear least squares regression, LLSR}的假设时，你至少已经非正式地接触过正态随机变量。回顾一下，我们要求在 $X$ 的每个水平上响应变量都服从正态分布。像任何连续随机变量一样，正态（也称 Gaussian）随机变量有自己的 pdf，取决于所关注变量的总体均值 $\mu$ 和总体标准差 $\sigma$。我们得到
+\begin{equation}
+  f(y) = \frac{e^{-(y-\mu)^2/(2\sigma^2)}}{\sqrt{2\pi\sigma^2}} \quad \text{对 } -\infty < y < \infty. \tag{3.10}
+\end{equation}
+
+正如参数名称所提示的，$\mathrm{E}(Y) = \mu$ 且 $\mathrm{SD}(Y) = \sigma$。正态分布通常记为 $\mathrm{N}(\mu, \sigma)$，表示均值为 $\mu$、标准差为 $\sigma$ 的正态分布。分布 $\mathrm{N}(0, 1)$ 通常称为\term{标准正态分布}{standard normal distribution}。图 3.8 展示了几个正态分布。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-8.pdf} % book: Figure 3.8
+  \caption{不同 $\mu$ 和 $\sigma$ 取值下的正态分布}
+\end{figure}
+
+\begin{supnote}
+图 3.8 中标为 N(10, 5) 的曲线，作者的作图代码实际画的是 N(5, 5)（峰值在 5）。另外注意记号：本书的 $\mathrm{N}(\mu,\sigma)$ 第二个参数是\emph{标准差}，而第一卷 Dobson 一书和许多教材写 $\mathrm{N}(\mu,\sigma^2)$，第二个参数是\emph{方差}。
+\end{supnote}
+
+在 R 中，\texttt{pnorm(y, mean, sd)} 输出给定均值和标准差时的概率 $P(Y < y)$。
+
+\textbf{例 9：}一盒 Fruity Tootie 麦片的重量近似服从正态分布，平均重量为 15 盎司，标准差为 0.5 盎司。随机抽取一盒麦片，其重量超过 15.5 盎司的概率是多少？
+
+使用正态分布，
+\[
+  P(Y > 15.5) = \int_{15.5}^{\infty} \frac{e^{-(y-15)^2/(2\cdot 0.5^2)}}{\sqrt{2\pi\cdot 0.5^2}}dy = 0.159
+\]
+
+我们也可以用 R：
+\begin{RCode}[R]
+pnorm(15.5, mean = 15, sd = 0.5, lower.tail = FALSE)
+## [1] 0.1587
+\end{RCode}
+随机抽取一盒麦片，重量超过 15.5 盎司的概率为 16\%。
+
+\subsubsection{beta 随机变量}
+
+到目前为止，我们涉及的所有连续变量都没有上界。如果想将可能取值限制在更小的区间内，我们可以转向 \term{beta 随机变量}{beta random variable}。事实上，我们经常用 beta 随机变量对概率的分布建模——下界为 0，上界为 1。该 pdf 由两个值 $\alpha$ 和 $\beta$（$\alpha, \beta > 0$）参数化。我们可以用如下 pdf 描述 beta 随机变量：
+\begin{equation}
+  f(y) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)} y^{\alpha-1} (1-y)^{\beta-1} \quad \text{对 } 0 < y < 1. \tag{3.11}
+\end{equation}
+
+若 $Y \sim \mathrm{Beta}(\alpha, \beta)$，则 $\mathrm{E}(Y) = \alpha/(\alpha + \beta)$ 且 $\mathrm{SD}(Y) = \displaystyle \sqrt{\frac{\alpha \beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)}}$。图 3.9 展示了几个 beta 分布。注意到当 $\alpha = \beta$ 时，分布是对称的。当 $\alpha > \beta$ 时分布左偏，当 $\beta > \alpha$ 时分布右偏。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig3-9.pdf} % book: Figure 3.9
+  \caption{不同 $\alpha$ 和 $\beta$ 取值下的 beta 分布}
+\end{figure}
+
+若 $\alpha = \beta = 1$，则
+\begin{align*}
+  f(y) &= \frac{\Gamma(2)}{\Gamma(1)\Gamma(1)} y^0 (1-y)^0 \\
+       &= 1 \quad \text{对 } 0 < y < 1.
+\end{align*}
+这种分布称为\term{均匀分布}{uniform distribution}。
+
+在 R 中，假定 $Y \sim \mathrm{Beta}(\alpha, \beta)$，\texttt{pbeta(y, alpha, beta)} 给出 $P(Y < y)$。
+
+\textbf{例 10：}中西部一所私立学院用 $\alpha = \frac{4}{3}$ 且 $\beta = 2$ 的 beta 分布，对拟入学学生接受录取决定的概率建模。随机抽取一名学生，其接受录取的概率大于 80\% 的概率是多少？
+
+设 $Y \sim \mathrm{Beta}(4/3, 2)$，我们可以计算
+\[
+  P(Y > 0.8) = \int_{0.8}^1 \frac{\Gamma(4/3 + 2)}{\Gamma(4/3)\Gamma(2)} y^{4/3-1} (1-y)^{2-1}dy = 0.06.
+\]
+
+或者，在 R 中：
+\begin{RCode}[R]
+pbeta(0.8, shape1 = 4/3, shape2 = 2, lower.tail = FALSE)
+## [1] 0.0593
+\end{RCode}
+因此，随机抽取一名学生，其接受录取决定的概率高于 80\% 的概率为 6\%。

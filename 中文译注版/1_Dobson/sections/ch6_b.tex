@@ -1,0 +1,275 @@
+\subsection{多重线性回归}
+
+如果解释变量均为连续变量，设计矩阵就有一列全为 1 的元素，对应线性成分中的截距项，其余元素则全部是解释变量的观测值。多重线性回归是这种情形下最简单的正态线性模型。下面的例子对此加以说明。
+
+\subsubsection{例：碳水化合物饮食}
+
+表 6.3 列出了 20 名男性胰岛素依赖型糖尿病患者从复合碳水化合物获取的热量占总热量的百分比，他们均已采用高碳水化合物饮食六个月。人们认为，对该饮食方案的依从性与年龄（岁）、体重（相对于身高对应的“理想”体重）以及饮食中的其他成分（如蛋白质所占热量百分比）有关。这些其他变量均作为解释变量处理。
+
+\begin{table}[htbp]
+  \centering
+  \caption{20 名男性胰岛素依赖型糖尿病患者的碳水化合物、年龄、相对体重与蛋白质数据；单位见正文（数据源自 K. Webb，私人通信，1982）} % book: Table 6.3
+  \small
+  \begin{tabular}{rrrr}
+    \toprule
+    \multicolumn{1}{c}{碳水化合物} & \multicolumn{1}{c}{年龄} & \multicolumn{1}{c}{体重} & \multicolumn{1}{c}{蛋白质} \\
+    \multicolumn{1}{c}{$y$} & \multicolumn{1}{c}{$x_1$} & \multicolumn{1}{c}{$x_2$} & \multicolumn{1}{c}{$x_3$} \\
+    \midrule
+    33 & 33 & 100 & 14 \\
+    40 & 47 &  92 & 15 \\
+    37 & 49 & 135 & 18 \\
+    27 & 35 & 144 & 12 \\
+    30 & 46 & 140 & 15 \\
+    43 & 52 & 101 & 15 \\
+    34 & 62 &  95 & 14 \\
+    48 & 23 & 101 & 17 \\
+    30 & 32 &  98 & 15 \\
+    38 & 42 & 105 & 14 \\
+    50 & 31 & 108 & 17 \\
+    51 & 61 &  85 & 19 \\
+    30 & 63 & 130 & 19 \\
+    36 & 40 & 127 & 20 \\
+    41 & 50 & 109 & 15 \\
+    42 & 64 & 107 & 16 \\
+    46 & 56 & 117 & 18 \\
+    24 & 61 & 100 & 13 \\
+    35 & 48 & 118 & 18 \\
+    37 & 28 & 102 & 14 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+第一个模型为
+\begin{equation}
+  \mathrm{E}(Y_i) = \mu_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \beta_3 x_{i3}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2), \tag{6.6}
+\end{equation}
+其中碳水化合物 $Y$ 与年龄 $x_1$、相对体重 $x_2$ 和蛋白质 $x_3$ 呈线性关系（$i = 1, \ldots, N = 20$）。在这种情形下，
+\[
+  \mathbf{y} =
+  \begin{bmatrix}
+    Y_1 \\
+    \vdots \\
+    Y_N
+  \end{bmatrix}, \quad
+  \mathbf{X} =
+  \begin{bmatrix}
+    1 & x_{11} & x_{12} & x_{13} \\
+    \vdots & \vdots & \vdots & \vdots \\
+    1 & x_{N1} & x_{N2} & x_{N3}
+  \end{bmatrix}
+  \quad \text{和} \quad
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \beta_0 \\
+    \vdots \\
+    \beta_3
+  \end{bmatrix}.
+\]
+对这组数据，
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    752 \\
+    34596 \\
+    82270 \\
+    12105
+  \end{bmatrix}
+\]
+且
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    20 & 923 & 2214 & 318 \\
+    923 & 45697 & 102003 & 14780 \\
+    2214 & 102003 & 250346 & 35306 \\
+    318 & 14780 & 35306 & 5150
+  \end{bmatrix}.
+\]
+因此，方程 $\mathbf{X}^{\mathrm{T}}\mathbf{X}\mathbf{b} = \mathbf{X}^{\mathrm{T}}\mathbf{y}$ 的解为
+\[
+  \mathbf{b} =
+  \begin{bmatrix}
+    36.9601 \\
+    -0.1137 \\
+    -0.2280 \\
+    1.9577
+  \end{bmatrix}
+\]
+而
+\[
+  (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1} =
+  \begin{bmatrix}
+    4.8158 & -0.0113 & -0.0188 & -0.1362 \\
+    -0.0113 & 0.0003 & 0.0000 & -0.0004 \\
+    -0.0188 & 0.0000 & 0.0002 & -0.0002 \\
+    -0.1362 & -0.0004 & -0.0002 & 0.0114
+  \end{bmatrix}
+\]
+以上均精确到四位小数。此外，$\mathbf{y}^{\mathrm{T}}\mathbf{y} = 29368$，$N\bar{y}^2 = 28275.2$，$\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 28800.337$，从而模型 (6.6) 的残差平方和为 $29368 - 28800.337 = 567.663$。利用式 (6.4) 求 $\sigma^2$ 的无偏估计量，得 $\widehat{\sigma}^2 = 35.479$，由此得到 $\mathbf{b}$ 各元素的标准误，列于表 6.4。
+
+\begin{table}[htbp]
+  \centering
+  \caption{模型 (6.6) 的估计值} % book: Table 6.4
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    项 & 估计值 $b_j$ & 标准误$^*$ \\
+    \midrule
+    常数项 & 36.960 & 13.071 \\
+    年龄的系数 & $-0.114$ & 0.109 \\
+    体重的系数 & $-0.228$ & 0.083 \\
+    蛋白质的系数 & 1.958 & 0.635 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^*$ 数值使用比上文所列保留更多有效数字的 $(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}$ 算得。
+\end{table}
+
+通过检验“响应变量不依赖于年龄”（即 $\beta_1 = 0$）的假设 $\mathrm{H}_0$，可以说明偏差的用法。相应的模型为
+\begin{equation}
+  \mathrm{E}(Y_i) = \beta_0 + \beta_2 x_{i2} + \beta_3 x_{i3}. \tag{6.7}
+\end{equation}
+
+该模型的矩阵 $\mathbf{X}$ 由前一个矩阵去掉第二列得到，于是
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    752 \\
+    82270 \\
+    12105
+  \end{bmatrix}, \quad
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    20 & 2214 & 318 \\
+    2214 & 250346 & 35306 \\
+    318 & 35306 & 5150
+  \end{bmatrix},
+\]
+从而
+\[
+  \mathbf{b} =
+  \begin{bmatrix}
+    33.130 \\
+    -0.222 \\
+    1.824
+  \end{bmatrix}.
+\]
+
+对于模型 (6.7)，$\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 28761.978$，故残差平方和为 $29368 - 28761.978 = 606.022$。因此，模型 (6.7) 与模型 (6.6) 的残差平方和之差为 $606.022 - 567.663 = 38.359$。针对 $\mathrm{H}_0$ 的显著性检验汇总于表 6.5。与 $F(1, 16)$ 分布相比，检验值 $F = 38.359/35.479 = 1.08$ 并不显著，因而数据未提供反对 $\mathrm{H}_0$ 的证据，即响应变量似乎与年龄无关。
+
+\begin{table}[htbp]
+  \centering
+  \caption{比较模型 (6.6) 与模型 (6.7) 的方差分析表} % book: Table 6.5
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    变异来源 & 自由度 & 平方和 & 均方 \\
+    \midrule
+    模型 (6.7) & 3 & 28761.978 & \\
+    由模型 (6.6) 带来的改进 & 1 & 38.359 & 38.359 \\
+    残差 & 16 & 567.663 & 35.479 \\
+    \midrule
+    总计 & 20 & 29368.000 & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这些结果可以通过 R 或 Stata 等软件拟合模型来复现。例如，在 R 中，当假定响应变量服从正态分布且连接函数为恒等函数时，可使用命令 \texttt{lm} 进行线性回归。模型 (6.6) 和 (6.7) 的参数估计值、标准误及残差平方和可用以下 R 命令求得。
+\begin{RCode}[R 代码（线性模型）]
+>res.lm=lm(carbohydrate~age+weight+protein,data=carbohydrate)
+>summary(res.lm)
+>res.lm1=lm(carbohydrate~weight+protein,data=carbohydrate)
+>summary(res.lm1)
+>anova(res.lm, res.lm1)
+\end{RCode}
+在 Stata 中，相应的命令为
+\begin{RCode}[Stata 代码（线性模型）]
+.regress carbohydrate age weight protein
+.regress carbohydrate weight protein
+\end{RCode}
+
+这些结果也可通过 R 或 Stata 中的广义线性模型命令求得，这需要显式指定响应变量的分布和连接函数。此时，输出中的残差平方和在 R 中称为 \emph{residual deviance}（残差偏差），在 Stata 中称为 \emph{deviance}（偏差）。在 R 中拟合模型 (6.6) 的命令为
+\begin{RCode}[R 代码（广义线性模型）]
+>data(carbohydrate)
+>res.glm=glm(carbohydrate~age+weight+protein,
+ family=gaussian,data=carbohydrate)
+\end{RCode}
+在 Stata 中则为
+\begin{RCode}[Stata 代码（广义线性模型）]
+.glm carbohydrate age weight protein, family(gaussian)
+ link(identity)
+\end{RCode}
+对于模型 (6.7)，只需去掉年龄这一解释变量，重复上述命令即可。
+
+还要注意到，模型 (6.6) 与模型 (6.7) 的参数估计值有所不同；例如，包含年龄项的模型中蛋白质系数为 1.958，而省略年龄项后则变为 1.824。这是缺乏正交性的一个例子。习题 6.3(c) 对此作了进一步说明：模型同时包含体重与蛋白质时检验年龄系数为零的方差分析表（表 6.5），与不含体重时的方差分析表并不相同。
+
+拟合模型 (6.6) 所得的诊断结果见表 6.6，相应的图示见图 6.1。几乎没有证据反对正态性和同方差性假定，也没有证据表明哪个观测值具有过大的影响。
+
+相对于标准正态分布而言，没有哪个标准化残差显得过大，这一点可由图 6.1 中的正态概率图看出。
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 6.3 数据拟合模型 (6.6) 的诊断结果} % book: Table 6.6
+  \small
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    观测 & 碳水化合物 & 拟合值 & 残差 & 标准化残差 & DFIT & Cook 距离 \\
+    \midrule
+     1 & 33 & 37.8150 &  $-4.8150$ & $-0.8756$ & $-0.3615$ & 0.03318 \\
+     2 & 40 & 40.0054 &  $-0.0054$ & $-0.0010$ & $-0.0003$ & 0.00000 \\
+     3 & 37 & 35.8464 &    1.1536  &   0.2155  &   0.1019  & 0.00276 \\
+     4 & 27 & 23.6394 &    3.3606  &   0.7936  &   0.7754  & 0.15403 \\
+     5 & 30 & 29.1742 &    0.8258  &   0.1590  &   0.0864  & 0.00199 \\
+     6 & 43 & 37.3848 &    5.6152  &   0.9866  &   0.3043  & 0.02320 \\
+     7 & 34 & 35.6584 &  $-1.6584$ & $-0.3161$ & $-0.1650$ & 0.00722 \\
+     8 & 48 & 44.5969 &    3.4031  &   0.6811  &   0.4343  & 0.04884 \\
+     9 & 30 & 40.3424 & $-10.3424$ & $-1.8828$ & $-0.8663$ & 0.15577 \\
+    10 & 38 & 35.6518 &    2.3482  &   0.4139  &   0.1288  & 0.00438 \\
+    11 & 50 & 42.0913 &    7.9087  &   1.4475  &   0.6528  & 0.09875 \\
+    12 & 51 & 47.8409 &    3.1591  &   0.6576  &   0.4731  & 0.05808 \\
+    13 & 30 & 37.3527 &  $-7.3527$ & $-1.4451$ & $-0.9134$ & 0.19342 \\
+    14 & 36 & 42.6090 &  $-6.6090$ & $-1.3170$ & $-0.8636$ & 0.17731 \\
+    15 & 41 & 35.7880 &    5.2120  &   0.9057  &   0.2404  & 0.01462 \\
+    16 & 42 & 36.6103 &    5.3897  &   0.9852  &   0.4238  & 0.04498 \\
+    17 & 46 & 39.1550 &    6.8450  &   1.2252  &   0.4608  & 0.05131 \\
+    18 & 24 & 32.6743 &  $-8.6743$ & $-1.6879$ & $-1.0563$ & 0.24457 \\
+    19 & 35 & 39.8364 &  $-4.8364$ & $-0.8568$ & $-0.2860$ & 0.02081 \\
+    20 & 37 & 37.9273 &  $-0.9273$ & $-0.1727$ & $-0.0805$ & 0.00172 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.40]{fig6-1.pdf} % book: Figure 6.1
+  \caption{对表 6.3 数据拟合模型 (6.6) 的诊断图——结果见表 6.6}
+\end{figure}
+
+\begin{rcheck}
+用 R 复算（\texttt{code/ch6\_check.R}，数据取自 \texttt{dobson} 程序包的 \texttt{carbohydrate}）：表 6.4 的估计值和标准误、残差平方和 567.663 与 606.022、$F=1.08$（$P=0.31$）都与正文一致；$\widehat{\sigma}^2=567.663/16=35.479$（原书表 6.5 印作 35.489，已改正）。表 6.6 的标准化残差与 R 的 \texttt{rstandard()} 相同；DFIT 一列与 R 的 \texttt{dffits()} 相同，但 \texttt{dffits()} 用的是剔除第 $i$ 个观测后再估计 $\sigma$ 的“外部”学生化残差（\texttt{rstudent()}，例如观测 9 为 $-2.066$，而表中 $r_9=-1.883$），不是 6.2.7 节公式中的 $r_i$。按该公式用 $r_i$ 计算，观测 9 的 DFITS 为 $-0.789$，表中为 $-0.866$。
+\end{rcheck}
+
+\subsubsection{决定系数 $R^2$}
+
+衡量多重线性回归模型拟合优度的一种常用指标，是借助最小二乘准则将所建模型与最简单模型或\term{最小模型}{minimal model}作比较（这与定义偏差所用的最大模型和对数似然函数形成对比）。对于式 (6.2) 设定的模型，最小二乘准则为
+\[
+  S = \sum_{i=1}^{N} e_i^2 = \mathbf{e}^{\mathrm{T}}\mathbf{e} = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})
+\]
+而由 6.2.2 节可知，最小二乘估计值为 $\mathbf{b} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y}$，因此 $S$ 的最小值为
+\[
+  \widehat{S} = (\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\mathbf{b}) = \mathbf{y}^{\mathrm{T}}\mathbf{y} - \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}.
+\]
+最简单的模型是对所有 $i$ 均有 $\mathrm{E}(Y_i) = \mu$。此时，$\boldsymbol{\beta}$ 仅含单个元素 $\mu$，$\mathbf{X}$ 是由 $N$ 个 1 组成的向量。因此 $\mathbf{X}^{\mathrm{T}}\mathbf{X} = N$ 且 $\mathbf{X}^{\mathrm{T}}\mathbf{y} = \sum y_i$，从而 $\mathbf{b} = \widehat{\mu} = \bar{y}$。在这种情形下，$S$ 的取值为
+\[
+  \widehat{S}_0 = \mathbf{y}^{\mathrm{T}}\mathbf{y} - N\bar{y}^2 = \sum (y_i - \bar{y})^2.
+\]
+
+因此，$\widehat{S}_0$ 与观测值的方差成正比，是 $S$ 的最大（或“最差可能”）取值。任何其他模型在拟合上的相对改进为
+\[
+  R^2 = \frac{\widehat{S}_0 - \widehat{S}}{\widehat{S}_0} = \frac{\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} - N\bar{y}^2}{\mathbf{y}^{\mathrm{T}}\mathbf{y} - N\bar{y}^2}.
+\]
+$R^2$ 称为\term{决定系数}{coefficient of determination}。它可以理解为数据总变异中由模型所解释的比例。例如，对碳水化合物数据而言，模型 (6.6) 的 $R^2 = 0.481$，即模型“解释”了 48.1\% 的变异。
+若去掉年龄项，模型 (6.7) 的 $R^2 = 0.445$，即“解释”了 44.5\% 的变异。
+
+如果所建模型对数据的拟合并不比最小模型好多少，那么 $\widehat{S}$ 将几乎等于 $\widehat{S}_0$，$R^2$ 也将接近于零。另一方面，如果拟合的是最大模型，即为每个观测 $Y_i$ 设定一个参数 $\mu_i$，那么 $\boldsymbol{\beta}$ 有 $N$ 个元素，$\mathbf{X}$ 为 $N \times N$ 单位矩阵 $\mathbf{I}$，且 $\mathbf{b} = \mathbf{y}$（即 $\widehat{\mu}_i = y_i$）。因此对最大模型有 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = \mathbf{y}^{\mathrm{T}}\mathbf{y}$，从而 $\widehat{S} = 0$ 且 $R^2 = 1$，对应“完美”拟合。一般而言，$0 < R^2 < 1$。$R^2$ 的平方根称为\term{复相关系数}{multiple correlation coefficient}。
+
+尽管 $R^2$ 广受欢迎且易于解释，但它作为拟合优度指标存在局限性。其抽样分布不易确定。此外，随着向模型中加入更多参数，$R^2$ 总是增大，因此必须对 $R^2$ 进行修正，以调整参数个数的影响。

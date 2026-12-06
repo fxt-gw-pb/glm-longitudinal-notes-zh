@@ -1,0 +1,32 @@
+% 第 3 章 3.4–3.6 节：均值与协方差的建模方法、三种历史方法，以及它们在后续各章的位置。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}\definecolor{okorange}{HTML}{E69F00}
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!8,inner sep=3pt,align=flush center,text width=3.7cm},
+  old/.style={draw=black!50,dashed,rounded corners=1.5pt,fill=black!3,inner sep=3pt,align=flush center,text width=3.7cm},
+  hd/.style={font=\small\bfseries,align=flush center},
+  ar/.style={-{Stealth[length=4pt]},black!55},
+  lk/.style={black!45,densely dotted,thick},
+  el/.style={font=\scriptsize,text=black!65,fill=white,inner sep=1pt}]
+\node[hd] at (0,2.0) {均值建模（3.4 节）};
+\node[hd] at (6.0,2.0) {协方差建模（3.5 节）};
+\node[hd] at (12.0,2.0) {历史方法（3.6 节）};
+% 均值
+\node[box=okblue] (rp) at (0,1.0) {响应剖面分析\\ 时间当作离散因子\\ \footnotesize 第 5 章};
+\node[box=okblue] (pc) at (0,-1.0) {参数／半参数曲线\\ 线性、二次、分段线性\\ \footnotesize 第 6 章};
+% 协方差
+\node[box=okverm] (un) at (6.0,1.0) {非结构化\\ $n(n+1)/2$ 个参数\\ \footnotesize 第 5 章};
+\node[box=okverm] (cp) at (6.0,-1.0) {协方差模式模型\\ 相关随间隔衰减等\\ \footnotesize 第 7 章};
+\node[box=okverm] (re) at (6.0,-3.0) {随机效应\\ 随机截距、随机斜率\\ \footnotesize 第 8 章};
+% 历史
+\node[old] (mv) at (12.0,1.0) {重复测量 MANOVA\\ \footnotesize 要求平衡、完整的数据};
+\node[old] (an) at (12.0,-1.0) {重复测量 ANOVA\\ \footnotesize 复合对称，离散协变量};
+\node[old] (sm) at (12.0,-3.0) {汇总指标（AUC、斜率）\\ \footnotesize 两阶段增长曲线模型};
+% 关系
+\draw[ar] (rp.east) -- node[el,above=1pt] {常配合} (un.west);
+\draw[lk] (mv.west) -- node[el,above=1pt] {剖面分析的特例} (un.east);
+\draw[lk] (an.west) -- node[el,pos=0.28] {只有一个随机截距} (re.north east);
+\draw[lk] (sm.west) -- node[el,above=1pt] {推广} (re.east);
+\end{tikzpicture}}
+\end{center}

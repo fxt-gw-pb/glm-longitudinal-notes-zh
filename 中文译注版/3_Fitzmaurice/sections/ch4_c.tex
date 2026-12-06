@@ -1,0 +1,93 @@
+\subsection{统计推断}
+
+接下来，我们考虑如何对 $\beta$ 作推断。具体而言，我们讨论置信区间的构造和假设检验。要构造关于 $\beta$ 的置信区间并进行假设检验，可以直接利用 ML 估计值 $\widehat{\beta}$ 及其估计协方差矩阵
+\[
+  \widehat{\mathrm{Cov}}(\widehat{\beta}) = \left\{ \sum_{i=1}^{N} \left( X_i' \widehat{\Sigma}_i^{-1} X_i \right) \right\}^{-1},
+\]
+其中将式 (4.5) 中的 $\Sigma_i$ 替换为 $\Sigma_i$ 的 ML 估计值 $\widehat{\Sigma}_i$。例如，对 $\beta$ 的任意单个分量（设为 $\beta_k$），构造 95\% 置信限的自然方法是以 $\widehat{\beta}_k$ 加减其标准误的 1.96 倍。注意，基于标准正态分布选取恰当的标准误倍数，就可以得到不同的置信限（例如 90\%）。$\widehat{\beta}_k$ 的标准误就是 $\widehat{\mathrm{Cov}}(\widehat{\beta})$ 中对应于 $\widehat{\beta}_k$ 的对角元素平方根，即
+\[
+  \sqrt{\widehat{\mathrm{Var}}(\widehat{\beta}_k)}.
+\]
+
+类似地，检验原假设 $\mathrm{H}_0\colon \beta_k = 0$ 对备择假设 $\mathrm{H}_A\colon \beta_k \neq 0$ 可以基于如下 Wald 统计量：
+\[
+  Z = \frac{\widehat{\beta}_k}{\sqrt{\widehat{\mathrm{Var}}(\widehat{\beta}_k)}},
+\]
+其中 $\widehat{\mathrm{Var}}(\widehat{\beta}_k)$ 表示 $\widehat{\mathrm{Cov}}(\widehat{\beta})$ 中对应于 $\widehat{\beta}_k$ 的对角元素。可以将这一检验统计量与标准正态分布进行比较。
+
+更一般地，我们可能关心 $\beta$ 各分量的某些线性组合，并希望为其构造置信区间和进行假设检验。设 $L$ 表示由\emph{已知}权重构成的向量或矩阵，并假定需要检验 $\mathrm{H}_0\colon L\beta = 0$。$\beta$ 各分量的线性组合 $L\beta$ 代表科学上关注的对比。例如，设 $\beta = (\beta_1, \beta_2, \beta_3)'$ 且令 $L = (0, 0, 1)$，则 $\mathrm{H}_0\colon L\beta = 0$ 等价于 $\mathrm{H}_0\colon \beta_3 = 0$。或者，若 $L = (0, 1, -1)$，则 $\mathrm{H}_0\colon L\beta = 0$ 等价于 $\mathrm{H}_0\colon \beta_2 - \beta_3 = 0$ 或 $\mathrm{H}_0\colon \beta_2 = \beta_3$。$L\beta$ 的自然估计值由 $L\widehat{\beta}$ 给出。此外，可以证明，$L\widehat{\beta}$ 的抽样分布为多元正态分布，均值为 $L\beta$，协方差矩阵为 $L\,\mathrm{Cov}(\widehat{\beta})L'$。
+
+注意，在前面两个例子中，$L$ 是单个 $1 \times 3$ 行向量，即 $L = (0, 0, 1)$ 或 $L = (0, 1, -1)$。若 $L$ 为单个行向量，则 $L\,\mathrm{Cov}(\widehat{\beta})L'$ 为单个数值（即标量），其平方根提供了 $L\widehat{\beta}$ 标准误的估计值。因此，$L\beta$ 的近似 95\% 置信区间由下式给出：
+\[
+  L\widehat{\beta} \pm 1.96\sqrt{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'}.
+\]
+
+类似地，为检验 $\mathrm{H}_0\colon L\beta = 0$ 对 $\mathrm{H}_A\colon L\beta \neq 0$，我们可以使用 Wald 统计量
+\[
+  Z = \frac{L\widehat{\beta}}{\sqrt{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'}},
+\]
+并将这一检验统计量与标准正态分布进行比较。回忆一下，若 $Z$ 为标准正态随机变量，则 $Z^2$ 服从自由度（df）为 1 的 $\chi^2$ 分布，记为 $\chi^2_1$。因此，检验 $\mathrm{H}_0\colon L\beta = 0$ 对 $\mathrm{H}_A\colon L\beta \neq 0$ 的一种完全相同的方法，是使用统计量
+\[
+  W^2 = (L\widehat{\beta})\{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'\}^{-1}(L\widehat{\beta}),
+\]
+并将 $W^2$ 与自由度为 1 的 $\chi^2$ 分布进行比较。后一观察结果有助于引出当 $L$ 不止一行时 Wald 检验的直接推广，从而可以对单个多元假设作同时检验。例如，设 $\beta = (\beta_1, \beta_2, \beta_3)'$，且希望检验这三个回归参数是否相等。原假设可表述为 $\mathrm{H}_0\colon \beta_1 = \beta_2 = \beta_3$。令
+\[
+  L = \begin{pmatrix} 1 & -1 & 0 \\ 1 & 0 & -1 \end{pmatrix},
+\]
+则该原假设也可表述为 $\mathrm{H}_0\colon L\beta = 0$，因为若
+\begin{align*}
+  L\beta &= \begin{pmatrix} 1 & -1 & 0 \\ 1 & 0 & -1 \end{pmatrix} \begin{pmatrix} \beta_1 \\ \beta_2 \\ \beta_3 \end{pmatrix} \\
+         &= \begin{pmatrix} \beta_1 - \beta_2 \\ \beta_1 - \beta_3 \end{pmatrix} = 0,
+\end{align*}
+则
+\[
+  \begin{pmatrix} \beta_1 \\ \beta_1 \end{pmatrix} = \begin{pmatrix} \beta_2 \\ \beta_3 \end{pmatrix},
+\]
+或者等价地，$\beta_1 = \beta_2 = \beta_3$。一般地，设 $L$ 有 $r$ 行（例如代表 $r$ 个科学上关注的对比），则 $\mathrm{H}_0\colon L\beta = 0$ 对 $\mathrm{H}_A\colon L\beta \neq 0$ 的同时检验由下式给出：
+\[
+  W^2 = (L\widehat{\beta})'\{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'\}^{-1}(L\widehat{\beta}),
+\]
+该统计量服从自由度为 $r$ 的 $\chi^2$ 分布。后一种检验常称为多元 Wald 检验。
+
+Wald 检验的一种替代方法是\term{似然比检验}{likelihood ratio test}。$\mathrm{H}_0\colon L\beta = 0$ 对 $\mathrm{H}_A\colon L\beta \neq 0$ 的似然比检验，通过比较两个模型的极大化对数似然得到：一个模型施加了约束 $L\beta = 0$（例如 $\beta_3 = 0$ 或 $\beta_2 = \beta_3$），另一个模型不受约束（即不施加约束 $L\beta = 0$）。后者称为“全”模型，前者称为“简化”模型。注意，这两个模型是\term{嵌套}{nested}的，意即“简化”模型是“全”模型的特例。也就是说，当简化模型\emph{嵌套}于全模型之中时，它是全模型的一个特定情形，因而当简化模型成立时，全模型必然成立。
+
+两个嵌套模型的似然比检验，可以通过比较它们各自的极大化对数似然（分别记为全模型的 $\widehat{l}_{\mathrm{full}}$ 和简化模型的 $\widehat{l}_{\mathrm{red}}$）来构造。前者至少与后者一样大。$\widehat{l}_{\mathrm{full}}$ 与 $\widehat{l}_{\mathrm{red}}$ 之差越大，说明简化模型不适当的证据就越强。将两者极大化对数似然之差乘以 2，即得正式的统计检验：
+\[
+  G^2 = 2(\widehat{l}_{\mathrm{full}} - \widehat{l}_{\mathrm{red}}),
+\]
+并将该统计量与卡方分布进行比较，其自由度等于全模型与简化模型的参数个数之差。这一检验称为\emph{似然比检验}。我们提醒读者，似然比检验仅当“全”模型与“简化”模型的观测数相同时才能使用。例如，若仅属于“全”模型的某个协变量存在部分缺失数据，则“全”模型与“简化”模型不再嵌套。此时，为确保两模型嵌套，似然比检验必须基于该协变量无缺失值的同一观测子集，对“全”模型与“简化”模型进行比较。
+
+这种利用似然的方法也能为 $\beta$ 或 $L\beta$ 提供置信限。我们可以不以极大似然估计值 $\widehat{\beta}$ 加减恰当倍数的标准误来计算 $\beta$（或 $L\beta$）的置信限，而是构造基于似然的置信区间。基于似然的置信区间，其基本思想是考察所有与手头数据一致的 $\beta$（或 $L\beta$）取值。更正式地说，对 $\beta$ 的单个分量（设为 $\beta_k$），我们可以定义\term{剖面对数似然}{profile log-likelihood}$l_p(\beta_k)$，它是将 $\beta_k$ 固定在某一取值时、关于其余参数极大化对数似然所得的结果。通过考察与数据合理一致的 $\beta_k$ 取值，即可得到 $\beta_k$ 基于似然的置信区间。具体而言，近似 95\% 基于似然的置信区间由满足下式的全部 $\beta_k$ 值组成：
+\[
+  2 \times \left\{ l_p(\widehat{\beta}_k) - l_p(\beta_k) \right\} \leq 3.84,
+\]
+其中上式右侧的临界值取自自由度为 1 的卡方分布。更一般地，$L\beta$ 的置信区间可以通过类似地反演相应的 $\mathrm{H}_0\colon L\beta = 0$ 检验得到。
+
+尽管与相应的基于 Wald 的检验和置信区间相比，似然比检验和基于似然的置信区间构造起来更为繁复（例如需要在原假设下额外拟合一次模型），但基于似然的检验和置信区间往往具有更优良的性质。当响应变量为离散变量时尤其如此。例如，在针对二分类数据的 logistic 回归中，似然比检验的性质优于相应的 Wald 检验。因此，存疑时，我们推荐使用基于似然的检验和置信区间。不过，为便于阐述，后面各章给出的许多结果仍采用基于 Wald 的检验和置信区间；仅当两类方法的差异可能改变分析的实质性结论时，才给出基于似然的检验和置信区间。
+
+最后，我们指出，似然比检验也可用于检验关于协方差参数的假设。然而，按标准方式使用似然比检验来比较嵌套的协方差模型存在一些潜在问题；我们将在第 7 章回到这一主题。一般而言，我们不推荐使用 Wald 检验（即基于参数估计值与其标准误之比的检验）来检验关于协方差参数的假设。具体地说，当样本量相对较小且总体方差接近零时，方差参数的 Wald 检验统计量，其抽样分布并不近似服从正态分布。由于方差的下界为零，当方差接近零时，需要非常大的样本量才能使 Wald 检验统计量抽样分布的正态近似成立。
+
+\begin{supfig}{剖面对数似然与 Wald 区间}
+\supgraphic[0.95]{ch4-profile-wald.pdf}
+纵轴是剖面对数似然减去其最大值。水平虚线位于 $-1.92$，即 3.84 的一半（$3.84 = 1.96^2$）；曲线高于这条线的参数值组成基于似然的 95\% 置信区间。(a) TLC 数据中表 5.5 模型的 S×第 1 周 系数，用 ML 拟合（估计值 $-11.406$，标准误 1.120）。剖面对数似然与 Wald 检验隐含的二次曲线几乎重合，两种区间都是 $(-13.60, -9.21)$。(b) 作为对照，安慰剂组 50 名儿童基线血铅的方差 $\sigma^2$（ML 估计值 24.7）。方差的剖面对数似然向右拖得很长，似然区间 $(17.1, 37.6)$ 右侧更长；Wald 区间 $(15.0, 34.4)$ 左右对称，与似然区间差别明显。协方差参数的 Wald 推断需要更大的样本量，原因就在这里。
+\end{supfig}
+
+\paragraph{关于分母自由度的说明}
+
+到目前为止，我们在讨论关于 $\beta$ 的置信区间和假设检验时，都依赖于 $\beta$ 的 ML 估计值抽样分布的大样本性质。也就是说，我们使用了标准正态分布和卡方分布，而非 $t$ 分布和 $F$ 分布。可以认为，与相应的 $t$ 分布和 $F$ 分布相比，使用标准正态分布和卡方分布更为“宽松”（或“反保守”），因为这隐含假定了分母自由度为无穷大。所谓“宽松”，是指名义 P 值可能偏小，而置信区间可能偏窄。
+
+当分母自由度较大时（例如由于样本量较大），估计 $\theta$ 或 $\Sigma_i$ 不会引入任何额外的不确定性。但在样本量较小时，估计 $\theta$ 会伴随一定的不确定性，对 $\beta$ 作推断时必须予以考虑。通常，这种额外的不确定性来源通过使用 $t$ 分布和 $F$ 分布而非标准正态分布和卡方分布来体现。
+
+在这一情形下使用 $t$ 分布和 $F$ 分布有一个实际困难：除数据平衡且均值模型形式相对简单的某些特例外，与 $\beta$ 各分量的检验和置信区间相对应的分母自由度并不容易确定。为绕开这一困难，人们提出了多种分母自由度近似方法。其中一种广为人知的方法是 Satterthwaite 近似，这是一个略显繁琐且计算量较大的过程。若采用 Satterthwaite（1946）的方法求得近似分母自由度（记为 $\widehat{\nu}$），则 $L\beta$ 的近似 95\% 置信区间由下式给出：
+\[
+  L\widehat{\beta} \pm t_{\widehat{\nu}, 0.025}\sqrt{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'},
+\]
+其中 $t_{\widehat{\nu}, 0.025}$ 是自由度为 $\widehat{\nu}$ 的 $t$ 分布的上侧 2.5\% 临界值（即对于自由度为 $\widehat{\nu}$ 的 $t$ 分布，95\% 的面积落在 $-t_{\widehat{\nu}, 0.025}$ 与 $t_{\widehat{\nu}, 0.025}$ 之间）。类似地，为检验 $\mathrm{H}_0\colon L\beta = 0$ 对 $\mathrm{H}_A\colon L\beta \neq 0$，我们可以使用 Wald 统计量
+\[
+  \frac{L\widehat{\beta}}{\sqrt{L\,\widehat{\mathrm{Cov}}(\widehat{\beta})L'}}
+\]
+并将这一检验统计量与自由度为 $\widehat{\nu}$ 的 $t$ 分布进行比较。Satterthwaite 近似也可应用于多元 Wald 统计量，此时用 $F$ 分布替代卡方分布（前提是将多元 Wald 统计量除以矩阵 $L$ 的行数，即分子自由度）。
+
+近年来，Kenward 和 Roger（1997）提出了另一种近似方法，既调整检验统计量，又提供近似分母自由度。尽管 Satterthwaite 近似以及 Kenward 和 Roger（1997）提出的近似在一些统计软件包（例如 SAS 中的 PROC MIXED）中已作为选项实现，但必须强调，这些近似方法在纵向数据回归模型中的小样本性质尚未得到广泛研究。
+
+总之，当 $\Sigma_i$（或 $\theta$）已知，或者估计 $\Sigma_i$ 时自由度很大，使用标准正态分布和卡方分布都是有效的。回忆一下，一旦 $t$ 分布的自由度超过 100，使用标准正态分布还是 $t$ 分布在实际中并无多大差别。在样本量较小时，估计 $\theta$ 存在一定不确定性，应当予以考虑，此时更宜采用 $t$ 分布和 $F$ 分布，并用 Satterthwaite（1946）或 Kenward 和 Roger（1997）的方法近似自由度。幸运的是，在健康科学的许多应用中，研究对象数量相对测量时点数而言相当大。因此，未知的分母自由度——特别是对于代表时间趋势及其与协变量交互作用（例如组别 $\times$ 时间交互作用）的 $\beta$ 分量而言——会足够大，使得标准正态分布和卡方分布能够合理地近似相应的 $t$ 分布和 $F$ 分布。在本书其余部分，我们均使用标准正态分布和卡方分布来构造关于 $\beta$ 的置信区间并进行假设检验；仅当分母自由度近似可能改变分析的实质性结论时，才使用这类近似方法。

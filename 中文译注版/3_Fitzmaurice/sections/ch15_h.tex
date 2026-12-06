@@ -1,0 +1,99 @@
+\subsection{PQL 与 MQL 近似的基础*}
+
+15.4 节曾指出，PQL 与 MQL 方法基于对 GLMM 的两种不同近似。在这两种情形下，这些近似均针对“工作”响应或变换响应导出一个标准线性混合效应模型；PQL 与 MQL 对应的响应分别记为 $Y_{ij}^*$ 和 $Y_{ij}^{**}$。本节简要说明 PQL 与 MQL 方法所用近似的基础。本节带有一定技术性，跳过不会影响内容的连贯性。
+
+回顾 GLMM 的条件均值模型
+\begin{equation}
+  g\{E(Y_{ij} \mid b_i)\} = \eta_{ij}^b = X_{ij}'\beta + Z_{ij}'b_i, \tag{15.6}
+\end{equation}
+也可以表示为
+\begin{equation}
+  Y_{ij} = g^{-1}(X_{ij}'\beta + Z_{ij}'b_i) + \epsilon_{ij} = \mu_{ij}^b + \epsilon_{ij}, \tag{15.7}
+\end{equation}
+其中 $g^{-1}(\cdot)$ 为逆连接函数，$\mu_{ij}^b$ 表示给定 $b_i$ 时 $Y_{ij}$ 的\emph{条件}均值，$\epsilon_{ij}$ 表示均值为零的随机误差。此外，我们假定 $\mathrm{Var}(Y_{ij} \mid b_i) = \mathrm{Var}(\epsilon_{ij}) = v\{E(Y_{ij} \mid b_i)\}\,\phi$，其中 $v(\cdot)$ 是已知的方差函数。
+
+PQL 方法的基础是对式 (15.7) 给出的模型作近似，使随机效应 $b_i$ 和个体内误差以加性、线性的方式进入近似模型。这种近似可以通过对式 (15.7) 在当前估计值 $\widehat{\beta}$ 与 $\widehat{b}_i$ 处作所谓的一阶 Taylor 级数展开来实现。Taylor 级数展开需要具备微积分基础，因此此处略去许多技术细节，只需指出：一阶 Taylor 级数展开可将 $\beta$ 与 $b_i$ 的非线性函数（如 $g^{-1}(X_{ij}'\beta + Z_{ij}'b_i)$）表示为 $\beta$ 与 $b_i$ 的和或线性组合。具体而言，这给出了如下近似：
+\begin{align*}
+  Y_{ij} &= g^{-1}(X_{ij}'\beta + Z_{ij}'b_i) + \epsilon_{ij} \\
+         &\approx g^{-1}(X_{ij}'\widehat{\beta} + Z_{ij}'\widehat{b}_i) + \delta(\widehat{\mu}_{ij}^b)\{X_{ij}'(\beta - \widehat{\beta}) + Z_{ij}'(b_i - \widehat{b}_i)\} + \epsilon_{ij} \\
+         &= \widehat{\mu}_{ij}^b + \delta(\widehat{\mu}_{ij}^b)\{X_{ij}'(\beta - \widehat{\beta}) + Z_{ij}'(b_i - \widehat{b}_i)\} + \epsilon_{ij},
+\end{align*}
+其中 $\delta(\mu_{ij}^b)$ 表示 $\mu_{ij}^b$ 关于线性预测子 $\eta_{ij}^b = X_{ij}'\beta + Z_{ij}'b_i$ 的导数（在微积分中，函数的“导数”描述该函数关于某个变量的变化率，即该函数变化得有多快）。当选用典则连接函数时（例如 Bernoulli 分布的 logit 连接函数，或 Poisson 分布的对数连接函数），有 $\delta(\mu_{ij}^b) = v(\mu_{ij}^b)$，即方差函数。最后一步是重新整理上式各项，使所有未知量都出现在右侧：
+\[
+  \delta^{-1}(\widehat{\mu}_{ij}^b)(Y_{ij} - \widehat{\mu}_{ij}^b) + X_{ij}'\widehat{\beta} + Z_{ij}'\widehat{b}_i \approx X_{ij}'\beta + Z_{ij}'b_i + \delta^{-1}(\widehat{\mu}_{ij}^b)\epsilon_{ij},
+\]
+其中 $\delta^{-1}(\widehat{\mu}_{ij}^b) = 1/\delta(\widehat{\mu}_{ij}^b)$。仔细审视上式右侧可知，它符合标准线性混合效应模型的形式，具有固定效应 $\beta$、随机效应 $b_i$ 和个体内误差 $\delta^{-1}(\widehat{\mu}_{ij}^b)\epsilon_{ij}$。若将上式左侧记为
+\[
+  Y_{ij}^* = \delta^{-1}(\widehat{\mu}_{ij}^b)(Y_{ij} - \widehat{\mu}_{ij}^b) + X_{ij}'\widehat{\beta} + Z_{ij}'\widehat{b}_i,
+\]
+并令 $\epsilon_{ij}^* = \delta^{-1}(\widehat{\mu}_{ij}^b)\epsilon_{ij}$，则该方程可表示为
+\[
+  Y_{ij}^* \approx X_{ij}'\beta + Z_{ij}'b_i + \epsilon_{ij}^*,
+\]
+其中个体内误差 $\epsilon_{ij}^*$ 的均值为零，方差等于 $\phi[\delta^{-1}(\widehat{\mu}_{ij}^b)]^2 v(\widehat{\mu}_{ij}^b)$。写成这种形式后，它与线性混合效应模型之间的联系便清楚得多。也就是说，我们现在得到了一个关于“工作”响应（或所谓的伪数据）$Y_{ij}^*$ 的标准线性混合效应模型，其固定效应为 $\beta$，且随机效应 $b_i \sim N(0, G)$ 与个体内误差 $\epsilon_{ij}^*$ 均以加性、线性的方式进入模型。因此，可以利用 15.2 节中概述的两步算法，对更新后的“工作”响应 $Y_{ij}^*$ 迭代拟合线性混合效应模型，从而进行估计。
+
+接下来，我们以混合效应 logistic 回归模型为例，说明“工作”响应 $Y_{ij}^*$ 的形式。考虑如下具有随机变化截距（或个体效应）的 logistic 回归模型：
+\[
+  \log\left\{\frac{\Pr(Y_{ij} = 1 \mid b_i)}{\Pr(Y_{ij} = 0 \mid b_i)}\right\} = \eta_{ij}^b = X_{ij}'\beta + b_i,
+\]
+其中单个随机效应 $b_i$ 假定服从均值为零的一元正态分布。该条件均值模型可等价地表示为
+\[
+  \Pr(Y_{ij} = 1 \mid b_i) = E(Y_{ij} \mid b_i) = \mu_{ij}^b = \frac{\exp(X_{ij}'\beta + b_i)}{1 + \exp(X_{ij}'\beta + b_i)}.
+\]
+给定 $b_i$ 时，假定各 $Y_{ij}$ 相互独立且服从 Bernoulli 分布，其方差为
+\[
+  \mathrm{Var}(Y_{ij} \mid b_i) = v\{E(Y_{ij} \mid b_i)\} = E(Y_{ij} \mid b_i)\{1 - E(Y_{ij} \mid b_i)\},
+\]
+即 $v(\mu_{ij}^b) = \mu_{ij}^b(1 - \mu_{ij}^b)$。最后，由于采用了 Bernoulli 分布的典则连接函数，故有
+\[
+  \delta(\mu_{ij}^b) = v(\mu_{ij}^b) = \mu_{ij}^b(1 - \mu_{ij}^b).
+\]
+对于当前的 $\beta$ 和 $b_i$ 估计值，“工作”响应 $Y_{ij}^*$ 便由下式给出：
+\begin{align*}
+  Y_{ij}^* &= \delta^{-1}(\widehat{\mu}_{ij}^b)(Y_{ij} - \widehat{\mu}_{ij}^b) + X_{ij}'\widehat{\beta} + \widehat{b}_i \\
+           &= \frac{Y_{ij} - \widehat{\mu}_{ij}^b}{\widehat{\mu}_{ij}^b(1 - \widehat{\mu}_{ij}^b)} + X_{ij}'\widehat{\beta} + \widehat{b}_i,
+\end{align*}
+其中
+\[
+  \widehat{\mu}_{ij}^b = \frac{\exp(X_{ij}'\widehat{\beta} + \widehat{b}_i)}{1 + \exp(X_{ij}'\widehat{\beta} + \widehat{b}_i)}.
+\]
+
+推导 MQL 方法的步骤非常相似，不同之处在于其近似基于式 (15.7) 在当前估计值 $\widehat{\beta}$ 与 $b_i = 0$（随机效应的均值）处的一阶 Taylor 级数展开。这一展开给出如下近似：
+\begin{align*}
+  Y_{ij} &= g^{-1}(X_{ij}'\beta + Z_{ij}'b_i) + \epsilon_{ij} \\
+         &\approx g^{-1}(X_{ij}'\widehat{\beta}) + \delta(\widehat{\mu}_{ij})\{X_{ij}'(\beta - \widehat{\beta}) + Z_{ij}'b_i\} + \epsilon_{ij} \\
+         &= \widehat{\mu}_{ij} + \delta(\widehat{\mu}_{ij})\{X_{ij}'(\beta - \widehat{\beta}) + Z_{ij}'b_i\} + \epsilon_{ij},
+\end{align*}
+其中 $\delta(\mu_{ij})$ 表示\emph{边际}均值 $\mu_{ij} = g^{-1}(X_{ij}'\beta)$ 关于\emph{边际}模型线性预测子 $\eta_{ij} = X_{ij}'\beta$ 的导数。当选用典则连接函数时（例如 Bernoulli 分布的 logit 连接函数，或 Poisson 分布的对数连接函数），有 $\delta(\mu_{ij}) = v(\mu_{ij})$，即方差函数（作用于边际均值 $\mu_{ij}$）。注意，与 PQL 不同，此处 $\mu_{ij}$ 依赖于\emph{边际}线性预测子 $X_{ij}'\beta$，而非\emph{条件}线性预测子 $X_{ij}'\beta + Z_{ij}'b_i$。正如前几节已讨论过的，这对解释所得 $\beta$ 的 MQL 估计值具有重要影响。
+
+最后一步是重新整理上式各项，使所有未知量都出现在右侧：
+\[
+  \delta^{-1}(\widehat{\mu}_{ij})(Y_{ij} - \widehat{\mu}_{ij}) + X_{ij}'\widehat{\beta} \approx X_{ij}'\beta + Z_{ij}'b_i + \delta^{-1}(\widehat{\mu}_{ij})\epsilon_{ij},
+\]
+其中 $\delta^{-1}(\widehat{\mu}_{ij}) = 1/\delta(\widehat{\mu}_{ij})$。仔细审视上式右侧可知，它符合标准线性混合效应模型的形式，具有固定效应 $\beta$、随机效应 $b_i$ 和个体内误差 $\delta^{-1}(\widehat{\mu}_{ij})\epsilon_{ij}$。若将上式左侧记为
+\[
+  Y_{ij}^{**} = \delta^{-1}(\widehat{\mu}_{ij})(Y_{ij} - \widehat{\mu}_{ij}) + X_{ij}'\widehat{\beta},
+\]
+并令 $\epsilon_{ij}^{**} = \delta^{-1}(\widehat{\mu}_{ij})\epsilon_{ij}$，则该方程可表示为
+\[
+  Y_{ij}^{**} \approx X_{ij}'\beta + Z_{ij}'b_i + \epsilon_{ij}^{**},
+\]
+其中个体内误差 $\epsilon_{ij}^{**}$ 的均值为零，方差等于 $\phi[\delta^{-1}(\widehat{\mu}_{ij})]^2 v(\widehat{\mu}_{ij})$。也就是说，我们现在得到了一个关于“工作”响应 $Y_{ij}^{**}$ 的标准线性混合效应模型，其固定效应为 $\beta$，且随机效应 $b_i \sim N(0, G)$ 与个体内误差 $\epsilon_{ij}^{**}$ 均以加性、线性的方式进入模型。与 PQL 方法一样，可以对更新后的“工作”响应 $Y_{ij}^{**}$ 迭代拟合线性混合效应模型，从而进行估计。
+
+最后，尽管 PQL 与 MQL 方法都采用 GLS 估计量，分别写作
+\[
+  \widehat{\beta}^* = \left\{\sum_{i=1}^N \bigl(X_i'V_i^{*-1}X_i\bigr)\right\}^{-1} \sum_{i=1}^N \bigl(X_i'V_i^{*-1}Y_i^*\bigr)
+\]
+和
+\[
+  \widehat{\beta}^{**} = \left\{\sum_{i=1}^N \bigl(X_i'V_i^{**-1}X_i\bigr)\right\}^{-1} \sum_{i=1}^N \bigl(X_i'V_i^{**-1}Y_i^{**}\bigr),
+\]
+其中 $Y_i^*$ 与 $Y_i^{**}$ 表示 $n_i \times 1$ 的工作响应向量（$V_i^*$ 与 $V_i^{**}$ 分别为 $Y_i^*$ 与 $Y_i^{**}$ 的边际协方差），但可以证明，前者基于\emph{条件}（即以随机效应 $b_i$ 为条件的）“残差”$(Y_{ij} - \mu_{ij}^b)$ 的加权平均，而后者基于\emph{边际}“残差”$(Y_{ij} - \mu_{ij})$ 的加权平均。因此，基于 $Y_i^*$ 所得 $\beta$ 的 GLS 估计量（PQL 估计量）给出如下条件均值模型中固定效应的估计值：
+\[
+  g\{E(Y_{ij} \mid b_i)\} = \eta_{ij}^b = X_{ij}'\beta^* + Z_{ij}'b_i.
+\]
+相比之下，基于 $Y_i^{**}$ 所得 $\beta$ 的 GLS 估计量（MQL 估计量）给出如下边际均值模型中回归参数的估计值：
+\[
+  g\{E(Y_{ij})\} = \eta_{ij} = X_{ij}'\beta^{**}.
+\]
+正如本书前面几节所讨论的，当采用非线性连接函数 $g(\cdot)$（例如 logit 连接函数）时，$\beta^* \neq \beta^{**}$。因此，若分析目标是对 GLMM 中的参数作个体特异推断，则应采用 PQL 方法；若目标是对假定相同连接函数 $g(\cdot)$ 的边际模型中的回归参数作总体平均推断，则应采用 MQL 方法。

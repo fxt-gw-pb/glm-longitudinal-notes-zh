@@ -1,0 +1,210 @@
+\subsubsection{例：甲虫死亡率}
+
+表 7.2 给出了甲虫暴露于不同浓度气态二硫化碳五小时后的死亡数（数据来自 Bliss，1935）。图 7.3 给出了比例 $p_i = y_i / n_i$ 对剂量 $x_i$ 所作的图（实际上 $x_i$ 是二硫化碳用量的对数）。我们首先拟合 logistic 模型
+\[
+  \pi_i = \frac{\exp(\beta_1 + \beta_2 x_i)}{1 + \exp(\beta_1 + \beta_2 x_i)}
+\]
+因此
+\[
+  \log\left(\frac{\pi_i}{1 - \pi_i}\right) = \beta_1 + \beta_2 x_i
+\]
+且
+\[
+  \log(1 - \pi_i) = -\log[1 + \exp(\beta_1 + \beta_2 x_i)].
+\]
+因此，由方程 (7.3)，对数似然函数为
+\[
+  l = \sum_{i=1}^{N} \left[ y_i(\beta_1 + \beta_2 x_i) - n_i \log[1 + \exp(\beta_1 + \beta_2 x_i)] + \log\binom{n_i}{y_i} \right],
+\]
+而关于 $\beta_1$ 和 $\beta_2$ 的得分为
+\begin{align*}
+  U_1 &= \frac{\partial l}{\partial \beta_1} = \sum \left\{ y_i - n_i \left[ \frac{\exp(\beta_1 + \beta_2 x_i)}{1 + \exp(\beta_1 + \beta_2 x_i)} \right] \right\} = \sum (y_i - n_i \pi_i) \\
+  U_2 &= \frac{\partial l}{\partial \beta_2} = \sum \left\{ y_i x_i - n_i x_i \left[ \frac{\exp(\beta_1 + \beta_2 x_i)}{1 + \exp(\beta_1 + \beta_2 x_i)} \right] \right\} \\
+      &= \sum x_i (y_i - n_i \pi_i).
+\end{align*}
+
+\begin{table}[htbp]
+  \centering
+  \caption{甲虫死亡率数据} % book: Table 7.2
+  \small
+  \begin{tabular}{ccc}
+    \toprule
+    剂量，$x_i$ & 甲虫数，$n_i$ & 死亡数，$y_i$ \\
+    （$\log_{10}\mathrm{CS}_2\,\mathrm{mg\,l}^{-1}$） & & \\
+    \midrule
+    1.6907 & 59 &  6 \\
+    1.7242 & 60 & 13 \\
+    1.7552 & 62 & 18 \\
+    1.7842 & 56 & 28 \\
+    1.8113 & 63 & 52 \\
+    1.8369 & 59 & 53 \\
+    1.8610 & 62 & 61 \\
+    1.8839 & 60 & 60 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig7-3.pdf}   % book: Figure 7.3
+  \caption{表 7.2 中的甲虫死亡率数据：死亡比例 $p_i = y_i / n_i$ 对剂量 $x_i$（$\log_{10}\mathrm{CS}_2\,\mathrm{mg\,l}^{-1}$）作图}
+\end{figure}
+
+类似地，信息矩阵为
+\[
+  \mathfrak{I} = \begin{bmatrix}
+    \sum n_i \pi_i (1 - \pi_i) & \sum n_i x_i \pi_i (1 - \pi_i) \\[6pt]
+    \sum n_i x_i \pi_i (1 - \pi_i) & \sum n_i x_i^2 \pi_i (1 - \pi_i)
+  \end{bmatrix}.
+\]
+
+极大似然估计值通过求解迭代方程
+\[
+  \mathfrak{I}^{(m-1)} \mathbf{b}^{(m)} = \mathfrak{I}^{(m-1)} \mathbf{b}^{(m-1)} + \mathbf{U}^{(m-1)}
+\]
+（见式 (4.22)）求得，其中上标 $(m)$ 表示第 $m$ 次近似，$\mathbf{b}$ 是估计值向量。从 $b_1^{(0)} = 0$ 和 $b_2^{(0)} = 0$ 出发，逐次近似结果见表 7.3。估计值在第六次迭代时收敛。该表还给出了省略常数项 $\log\binom{n_i}{y_i}$ 后对数似然函数 (7.3) 取值的增长情况。拟合值为在各阶段计算得到的 $\widehat{y}_i = n_i \widehat{\pi}_i$（初始时对所有 $i$ 均有 $\widehat{\pi}_i = 0.5$）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{对甲虫死亡率数据拟合线性 logistic 模型} % book: Table 7.3
+  \small
+  \begin{tabular}{lrcccc}
+    \toprule
+    & & 初始 & \multicolumn{3}{c}{近似} \\
+    \cmidrule(lr){4-6}
+    & & 估计值 & 第一次 & 第二次 & 第六次 \\
+    \midrule
+    \multicolumn{2}{l}{$\beta_1$} & $0$        & $-37.856$  & $-53.853$  & $-60.717$ \\
+    \multicolumn{2}{l}{$\beta_2$} & $0$        & $21.337$   & $30.384$   & $34.270$ \\
+    \multicolumn{2}{l}{对数似然}   & $-333.404$ & $-200.010$ & $-187.274$ & $-186.235$ \\
+    \midrule
+    \addlinespace[4pt]
+    \multicolumn{2}{c}{观测值} & \multicolumn{4}{c}{拟合值} \\
+    \cmidrule(r){1-2} \cmidrule(l){3-6}
+    $y_1$ &  6 & 29.5 &  8.505 &  4.543 &  3.458 \\
+    $y_2$ & 13 & 30.0 & 15.366 & 11.254 &  9.842 \\
+    $y_3$ & 18 & 31.0 & 24.808 & 23.058 & 22.451 \\
+    $y_4$ & 28 & 28.0 & 30.983 & 32.947 & 33.898 \\
+    $y_5$ & 52 & 31.5 & 43.362 & 48.197 & 50.096 \\
+    $y_6$ & 53 & 29.5 & 46.741 & 51.705 & 53.291 \\
+    $y_7$ & 61 & 31.0 & 53.595 & 58.061 & 59.222 \\
+    $y_8$ & 60 & 30.0 & 54.734 & 58.036 & 58.743 \\
+    \midrule
+    \addlinespace[6pt]
+    \multicolumn{6}{l}{%
+      $\displaystyle [\mathfrak{I}(\mathbf{b})]^{-1} =
+      \begin{bmatrix}
+        26.840 & -15.082 \\
+        -15.082 & 8.481
+      \end{bmatrix}, \quad D = 11.23$%
+    } \\
+    \addlinespace[6pt]
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{表 7.3 的迭代在参数平面上怎样走}
+\supgraphic[0.62]{ch7-beetle-ridge.pdf}
+灰线是对数似然（不含常数项）的等高线，蓝点是表 7.3 中从 $(0,0)$ 出发的各次近似。等高线几乎是平行的斜线：剂量都在 1.69--1.88 之间，离 0 很远，$\beta_1$ 减小一点、$\beta_2$ 相应增大约 $1/1.79$ 倍，平均剂量处的 logit 几乎不变，对数似然也几乎不变。所以 $b_1$、$b_2$ 的标准误（5.18、2.91）看上去很大，两者的相关系数却接近 $-1$，由表 7.3 底部的矩阵算得 $-15.082/\sqrt{26.840\times 8.481}=-0.9997$。
+\end{supfig}
+
+对于最终近似，表 7.3 底部给出了 $\mathbf{b}$ 的估计方差-协方差矩阵 $[\mathfrak{I}(\mathbf{b})]^{-1}$ 以及偏差
+\[
+  D = 2 \sum_{i=1}^{N} \left[ y_i \log\left(\frac{y_i}{\widehat{y}_i}\right) + (n_i - y_i) \log\left(\frac{n_i - y_i}{n_i - \widehat{y}_i}\right) \right]
+\]
+（见 5.6.1 节）。
+
+估计值及其标准误为
+\begin{align*}
+  & b_1 = -60.72, & \text{标准误} &= \sqrt{26.840} = 5.18 \\
+  \text{和}\quad & b_2 = 34.27, & \text{标准误} &= \sqrt{8.481} = 2.91.
+\end{align*}
+
+如果该模型对数据拟合良好，偏差应近似服从 $\chi^2(6)$ 分布，因为共有 $N = 8$ 种协变量模式（即 $x_i$ 的不同取值）和 $p = 2$ 个参数。但计算得到的 $D$ 值几乎是“期望”值 6 的两倍，并且几乎与 $\chi^2(6)$ 分布的上 5\% 点 12.59 一样大。这表明该模型拟合得并不特别好。
+
+用于对二分响应拟合广义线性模型的统计软件，通常会区分数据以相同协变量模式下 $n$ 次试验中的成功次数 $y$ 与失败次数 $n - y$ 分组计数的情形，以及数据为二分类（0 或 1）响应的情形（见后文使用表 7.8 数据的例子）。在 Stata 中，表 7.2 中甲虫死亡率分组数据的 logistic 回归模型可用以下命令拟合
+\begin{RCode}[Stata 代码（logistic 回归）]
+.glm y x, family(binomial n) link(logit)
+\end{RCode}
+通过选择显示负 Hessian 矩阵的选项，可以得到估计的方差-协方差矩阵，命令为
+\begin{RCode}[Stata 代码（logistic 回归）]
+.glm y x, family(binomial n) link(logit) hessian
+\end{RCode}
+在最终估计值处求值，该矩阵为 $\begin{bmatrix} 58.484 & 104.011 \\ 104.011 & 185.094 \end{bmatrix}$，对其求逆可得 $\begin{bmatrix} 26.8315 & -15.0775 \\ -15.0775 & 8.4779 \end{bmatrix}$，除舍入影响外，这与表 7.3 中的结果相同。Stata 显示的对数似然值包含式 (7.3) 中的 $\sum_{i=1}^{N} \log\binom{n_i}{y_i}$ 项。对甲虫死亡率数据，该项的值为 $167.5203$，因此与表 7.3 中的 $-186.235$ 相比，Stata 显示的对数似然值为 $-186.235 + 167.5203 = -18.715$。拟合模型后，可用以下命令得到拟合值
+\begin{RCode}[Stata 代码（拟合值）]
+.predict fit, mu
+\end{RCode}
+
+要用 R 对分组二分数据拟合广义线性模型，需要构造一个由 $y$ 和 $(n - y)$ 两列组成的响应矩阵；下面以甲虫死亡率数据为例，利用以 c 表示的 S-PLUS 列表进行构造。
+\begin{RCode}[R 代码（数据录入与处理）]
+>y=c(6,13,18,28,52,53,61,60)
+>n=c(59,60,62,56,63,59,62,60)
+>x=c(1.6907,1.7242,1.7552,1.7842,1.8113,1.8369,1.8610,1.8839)
+>n_y=n-y
+>beetle.mat=cbind(y,n_y)
+\end{RCode}
+然后可以用以下命令拟合 logistic 回归模型
+\begin{RCode}[R 代码（logistic 回归）]
+>res.glm1=glm(beetle.mat~x, family=binomial(link="logit"))
+\end{RCode}
+由
+\begin{RCode}[R 代码（拟合值）]
+>fitted.values(res.glm1)
+\end{RCode}
+得到的拟合值是各组死亡比例的估计值，因此 $\mathbf{y}$ 的拟合值需要按如下方式计算：
+\begin{RCode}[R 代码（拟合值）]
+>fit_p=c(fitted.values(res.glm1))
+>fit_y=n*fit_p
+\end{RCode}
+
+可以对甲虫死亡率数据拟合若干备选模型。结果见表 7.4。在这些模型中，极值模型似乎对数据拟合得最好。在 Stata 中，相应的命令为
+\begin{RCode}[Stata 代码（probit 模型）]
+.glm y x, family(binomial n) link(probit)
+\end{RCode}
+和
+\begin{RCode}[Stata 代码（极值模型）]
+.glm y x, family(binomial n) link(cloglog)
+\end{RCode}
+在 R 中则为
+\begin{RCode}[R 代码（probit 模型）]
+>res.glm2=glm(beetle.mat~x, family=binomial(link="probit"))
+\end{RCode}
+和
+\begin{RCode}[R 代码（极值模型）]
+>res.glm3=glm(beetle.mat~x, family=binomial(link="cloglog"))
+\end{RCode}
+
+\begin{table}[htbp]
+  \centering
+  \caption{甲虫死亡率数据的观测死亡数与不同剂量-反应模型所得拟合值的比较。同时给出了偏差统计量。} % book: Table 7.4
+  \small
+  \begin{tabular}{cccc}
+    \toprule
+    $Y$ 的观测值 & logistic 模型 & probit 模型 & 极值模型 \\
+    \midrule
+     6 &  3.46 &  3.36 &  5.59 \\
+    13 &  9.84 & 10.72 & 11.28 \\
+    18 & 22.45 & 23.48 & 20.95 \\
+    28 & 33.90 & 33.82 & 30.37 \\
+    52 & 50.10 & 49.62 & 47.78 \\
+    53 & 53.29 & 53.32 & 54.14 \\
+    61 & 59.22 & 59.66 & 61.11 \\
+    60 & 58.74 & 59.23 & 59.95 \\
+    \midrule
+    $D$ & 11.23 & 10.12 & 3.45 \\
+    \midrule
+    $b_1$（标准误） & $-60.72(5.18)$ & $-34.94(2.64)$ & $-39.57(3.23)$ \\
+    $b_2$（标准误） & $34.27(2.91)$  & $19.73(1.48)$  & $22.04(1.79)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{表 7.4 的三个模型画出来}
+\supgraphic[0.98]{ch7-beetle-fits.pdf}
+（a）三条拟合曲线在中间几乎重合，差别在两端：极值模型的曲线左侧抬得早、右侧升得陡，正是图 7.3 里数据的样子。（b）观测数减拟合数：logistic 和 probit 模型在低剂量处偏低、在 1.75--1.78 处偏高很多（6 只左右），误差有规律；极值模型的误差小而散，所以 $D$ 只有 3.45。
+\end{supfig}
+
+\begin{rcheck}
+用 R 包 \texttt{dobson} 的 \texttt{beetle} 数据，按式 (4.22) 从 $(0,0)$ 迭代，表 7.3 各列的估计值、对数似然和拟合值全部一致（第六次的 $\widehat{y}_1$ 为 3.4575，书中舍入为 3.458）；\texttt{vcov()} 给出 $26.8397$、$-15.0821$、$8.4805$，$D=11.2322$；负 Hessian 矩阵为 58.484、104.011、185.094。$\sum\log\binom{n_i}{y_i}=+167.5203$，R 的 \texttt{logLik()} 与 Stata 一样给出包含这一项的 $-18.7151$；原书说 Stata 的值“不包含”这一项、该项为 $-167.5203$，说法和正负号都反了，正文已改（算出的 $-18.715$ 不变）。
+表 7.4 的拟合值、$D$ 和估计值也都一致。probit 与极值模型的标准误 R 给出 2.65/1.49 和 3.24/1.80，比书中末位大 0.01：这两个连接不是典则连接，R 用期望信息求标准误，Stata 的 \texttt{glm} 默认用观测信息（负 Hessian），两者略有差别；logit 是典则连接，两种信息相等，所以 logistic 模型的标准误完全一致。
+\end{rcheck}

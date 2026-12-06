@@ -1,0 +1,170 @@
+\section{估计}
+
+\subsection{引言}
+
+本章讨论如何用基于极大似然的方法求广义线性模型参数的点估计值和区间估计值。尽管在某些特殊情形下可以求得估计量的显式数学表达式，但通常需要采用数值方法。这类方法一般是迭代的，基于 Newton-Raphson 算法。为说明这一原理，本章先给出一个数值例子，随后建立广义线性模型的估计理论，最后再通过另一个数值例子详细演示这些方法。
+
+\subsection{例：压力容器的失效时间}
+
+表 4.1 中的数据是 70\% 应力水平下 Kevlar 环氧树脂纤维束压力容器的寿命（失效时间，单位为小时）。这些数据见于 Andrews 和 Herzberg（1985）数据集专著的表 29.1。
+
+\begin{table}[htbp]
+  \centering
+  \caption{$N = 49$ 个压力容器的寿命} % book: Table 4.1
+  \small
+  \begin{tabular}{rrrrr}
+    \toprule
+    1051 & 4921 &  7886 & 10861 & 13520 \\
+    1337 & 5445 &  8108 & 11026 & 13670 \\
+    1389 & 5620 &  8546 & 11214 & 14110 \\
+    1921 & 5817 &  8666 & 11362 & 14496 \\
+    1942 & 5905 &  8831 & 11604 & 15395 \\
+    2322 & 5956 &  9106 & 11608 & 16179 \\
+    3629 & 6068 &  9711 & 11745 & 17092 \\
+    4006 & 6121 &  9806 & 11762 & 17568 \\
+    4012 & 6473 & 10205 & 11895 & 17568 \\
+    4063 & 7501 & 10396 & 12044 &       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图 4.1 展示了其分布的形状。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig4-1.pdf} % book: Figure 4.1
+  \caption{压力容器寿命的分布}
+\end{figure}
+
+失效时间（或生存时间）的一个常用模型是 \term{Weibull 分布}{Weibull distribution}，其概率密度函数为
+\begin{equation}
+  f(y; \lambda, \theta) = \frac{\lambda y^{\lambda - 1}}{\theta^{\lambda}} \exp\left[-\left(\frac{y}{\theta}\right)^{\lambda}\right], \tag{4.1}
+\end{equation}
+其中 $y > 0$ 为失效时间，$\lambda$ 是决定分布形状的参数，$\theta$ 是决定尺度的参数。图 4.2 是表 4.1 数据与 $\lambda = 2$ 的 Weibull 分布相比较的概率图。尽管在部分较短时间处，该分布与数据之间存在差异，但对大多数观测值而言，这一分布似乎是数据的良好模型。因此，我们将使用 $\lambda = 2$ 的 Weibull 分布并估计 $\theta$。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig4-2.pdf} % book: Figure 4.2
+  \caption{压力容器寿命数据与形状参数 $= 2$ 的 Weibull 分布相比较的概率图}
+\end{figure}
+
+式 (4.1) 中的分布可以写作
+\[
+  f(y; \theta) = \exp\left[\log \lambda + (\lambda - 1)\log y - \lambda \log \theta - (y / \theta)^{\lambda}\right].
+\]
+
+该分布属于指数族 (3.2)，取
+\begin{equation}
+  a(y) = y^{\lambda},\; b(\theta) = -\theta^{-\lambda},\; c(\theta) = \log \lambda - \lambda \log \theta \;\text{和}\; d(y) = (\lambda - 1)\log y, \tag{4.2}
+\end{equation}
+其中 $\lambda$ 是多余参数。它并非典则形式（除非 $\lambda = 1$，对应指数分布），因此不能直接用于广义线性模型的设定。不过，它适合用于说明指数族分布的参数估计。
+
+设 $Y_1, \ldots, Y_N$ 表示数据，其中 $N = 49$。如果数据来自压力容器的随机样本，我们假定各 $Y_i$ 为相互独立的随机变量。如果它们均服从参数相同的 Weibull 分布，则其联合概率分布为
+\[
+  f(y_1, \ldots, y_N; \theta, \lambda) = \prod_{i=1}^{N} \frac{\lambda y_i^{\lambda - 1}}{\theta^{\lambda}} \exp\left[-\left(\frac{y_i}{\theta}\right)^{\lambda}\right].
+\]
+
+对数似然函数为
+\begin{equation}
+  l(\theta; y_1, \ldots, y_N, \lambda) = \sum_{i=1}^{N} \left[[(\lambda - 1)\log y_i + \log \lambda - \lambda \log \theta] - \left(\frac{y_i}{\theta}\right)^{\lambda}\right]. \tag{4.3}
+\end{equation}
+要最大化该函数，需要求它对 $\theta$ 的导数，即得分函数
+\begin{equation}
+  \frac{dl}{d\theta} = U = \sum_{i=1}^{N} \left[\frac{-\lambda}{\theta} + \frac{\lambda y_i^{\lambda}}{\theta^{\lambda + 1}}\right]. \tag{4.4}
+\end{equation}
+极大似然估计量 $\widehat{\theta}$ 是方程 $U(\theta) = 0$ 的解。在本例中，如果 $\lambda$ 是已知常数，很容易求出 $\widehat{\theta}$ 的显式表达式；但为作说明，我们将使用 Newton-Raphson 近似求取数值解。
+
+图 4.3 展示了 Newton-Raphson 算法的原理。其目标是找出函数 $t$ 穿过 $x$ 轴处的 $x$ 值，即满足 $t(x) = 0$ 的点。函数 $t$ 在 $x^{(m-1)}$ 处的斜率为
+\begin{equation}
+  \left[\frac{dt}{dx}\right]_{x=x^{(m-1)}} = t'(x^{(m-1)}) = \frac{t(x^{(m)}) - t(x^{(m-1)})}{x^{(m)} - x^{(m-1)}}, \tag{4.5}
+\end{equation}
+其中间距 $x^{(m)} - x^{(m-1)}$ 很小。如果 $x^{(m)}$ 是所求的解，使得 $t(x^{(m)}) = 0$，则整理式 (4.5) 可得
+\begin{equation}
+  x^{(m)} = x^{(m-1)} - \frac{t(x^{(m-1)})}{t'(x^{(m-1)})}. \tag{4.6}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.4]{fig4-3.pdf} % book: Figure 4.3
+  \caption{用 Newton-Raphson 法求方程 $t(x) = 0$ 的解（$\bullet$）的一步迭代}
+\end{figure}
+
+这就是求解 $t(x) = 0$ 的 Newton-Raphson 公式。从初始猜测值 $x^{(1)}$ 出发，利用式 (4.6) 逐次求得近似值，直至迭代过程收敛。
+
+在使用得分函数的极大似然估计中，与式 (4.6) 对应的估计方程为
+\begin{equation}
+  \theta^{(m)} = \theta^{(m-1)} - \frac{U^{(m-1)}}{U'^{(m-1)}}. \tag{4.7}
+\end{equation}
+
+由式 (4.4)，对于 $\lambda = 2$ 的 Weibull 分布，有
+\begin{equation}
+  U = -\frac{2 \times N}{\theta} + \frac{2 \times \sum y_i^2}{\theta^3}, \tag{4.8}
+\end{equation}
+并在逐次估计值 $\theta^{(m)}$ 处求值。对式 (4.4) 求导，可得 $U$ 的导数为
+\begin{align}
+  \frac{dU}{d\theta} = U' &= \sum_{i=1}^{N} \left[\frac{\lambda}{\theta^2} - \frac{\lambda(\lambda + 1) y_i^{\lambda}}{\theta^{\lambda + 2}}\right] \notag \\
+  &= \frac{2 \times N}{\theta^2} - \frac{2 \times 3 \times \sum y_i^2}{\theta^4}. \tag{4.9}
+\end{align}
+
+在极大似然估计中，通常用 $U'$ 的期望值 $\mathrm{E}(U')$ 来近似 $U'$。对于指数族分布，利用式 (3.17) 便可直接得到该期望值。信息 $\mathfrak{I}$ 为
+\begin{align}
+  \mathfrak{I} &= \mathrm{E}(-U') = \mathrm{E}\left[-\sum_{i=1}^{N} U_i'\right] = \sum_{i=1}^{N} [\mathrm{E}(-U_i')] \notag \\
+  &= \sum_{i=1}^{N} \left[\frac{b''(\theta) c'(\theta)}{b'(\theta)} - c''(\theta)\right] \notag \\
+  &= \frac{\lambda^2 N}{\theta^2}, \tag{4.10}
+\end{align}
+其中 $U_i$ 是 $Y_i$ 的得分，$b$ 和 $c$ 的表达式由式 (4.2) 给出。因此，另一种估计方程为
+\begin{equation}
+  \theta^{(m)} = \theta^{(m-1)} + \frac{U^{(m-1)}}{\mathfrak{I}^{(m-1)}}. \tag{4.11}
+\end{equation}
+这称为\term{得分法}{method of scoring}。
+
+表 4.2 给出了以表 4.1 数据的均值 $\bar{y} = 8805.7$ 作为初值 $\theta^{(1)}$，反复迭代使用方程 (4.7) 所得的结果；初值及随后的近似值列在表 4.2 的第一行。第二行的数值是将 $\theta^{(m)}$ 与数据值代入式 (4.8) 求得的，它们迅速趋近于零。第三行和第四行（即 $U'$ 和 $\mathrm{E}(U') = -\mathfrak{I}$）的数值相近，说明两者任选其一均可；第五行和第六行数值的相近进一步印证了这一点。最终估计值为 $\theta^{(5)} = 9892.1 - (-0.105) = 9892.2$——这就是这组数据的极大似然估计值 $\widehat{\theta}$。在这一取值处，由式 (4.3) 算得的对数似然函数值为 $l = -480.850$。
+
+\begin{table}[htbp]
+  \centering
+  \caption{用 Weibull 分布对表 4.1 数据建模时求尺度参数极大似然估计值的 Newton-Raphson 迭代细节} % book: Table 4.2
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    迭代次数 & 1 & 2 & 3 & 4 \\
+    \midrule
+    $\theta$ & 8805.7 & 9633.9 & 9876.4 & 9892.1 \\
+    $U \times 10^6$ & 2915.10 & 552.80 & 31.78 & 0.21 \\
+    $U' \times 10^6$ & $-3.52$ & $-2.28$ & $-2.02$ & $-2.00$ \\
+    $\mathrm{E}(U') \times 10^6$ & $-2.53$ & $-2.11$ & $-2.01$ & $-2.00$ \\
+    $U / U'$ & $-827.98$ & $-242.46$ & $-15.73$ & $-0.105$ \\
+    $U / \mathrm{E}(U')$ & $-1152.21$ & $-261.99$ & $-15.81$ & $-0.105$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{Newton--Raphson 法与得分法在表 4.1 数据上走的几步}
+\supgraphic[0.95]{ch4-newton.pdf}
+黑线是式 (4.8) 的 $U(\theta)$，它与横轴的交点就是 $\hat\theta=9892.2$。（a）Newton--Raphson 法：从 $\theta^{(1)}=8805.7$ 出发，沿 $U$ 在当前点的切线（斜率 $U'$）走到横轴，得到下一个值，即式 (4.7)；三步后到 9892.1，已与 $\hat\theta$ 几乎重合。（b）得分法：把斜率换成 $\mathrm{E}(U')=-\mathfrak{I}$，即式 (4.11)；第一步走到 9959.2，越过了 $\hat\theta$，下一步就回到 9892.4。两种方法都很快收敛到同一个值。
+\end{supfig}
+
+\begin{rcheck}
+用 R 复算（\texttt{code/ch4\_check.R}，数据取自 \texttt{dobson} 程序包的 \texttt{failure}）：均值 8805.7，迭代收敛到 $\hat\theta=9892.2$，此处 $l=-480.850$，与正文一致。$\lambda$ 已知时令 $U=0$ 可直接解出 $\hat\theta=\bigl(\sum y_i^2/N\bigr)^{1/2}=9892.2$，与迭代结果相同。表 4.2 中间各行与 R 在第三、四位有效数字上略有出入（例如在 $\theta=8805.7$ 处 R 算得 $U\times10^6=2915.73$，书中为 2915.10；第 4 列 R 为 0.15，书中为 0.21），书中似乎是用逐步取整后的数算的；第 2 列的 9633.9 也是用表中取整后的数 $8805.7+2915.10/3.52$ 算出的（不取整为 9633.8）。这些差别不影响最后的估计值。
+\end{rcheck}
+
+图 4.4 展示了这组数据与 $\lambda = 2$ 的 Weibull 分布对应的对数似然函数。最大值位于 $\widehat{\theta} = 9892.2$。函数在最大值附近的曲率决定了 $\widehat{\theta}$ 的可靠性。$l$ 的曲率由 $U$ 的变化率（即 $U'$）定义。如果 $U'$ 或 $\mathrm{E}(U')$ 很小，则 $l$ 较为平坦，从而在很宽的 $\theta$ 取值区间内 $U$ 都近似为零。在这种情况下，$\widehat{\theta}$ 难以精确确定，其标准误也很大。事实上，第 5 章将证明 $\widehat{\theta}$ 的方差与 $\mathfrak{I} = \mathrm{E}(-U')$ 成反比，且 $\widehat{\theta}$ 的标准误近似为
+\begin{equation}
+  s.e.\left(\widehat{\theta}\right) = \sqrt{1/\mathfrak{I}}. \tag{4.12}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig4-4.pdf} % book: Figure 4.4
+  \caption{表 4.1 压力容器数据的对数似然函数}
+\end{figure}
+
+在本例中，当 $\widehat{\theta} = 9892.2$ 时，$\mathfrak{I} = -\mathrm{E}(U') = 2.00 \times 10^{-6}$，因此 $s.e.\left(\widehat{\theta}\right) = 1/\sqrt{0.000002} = 707$。如果 $\widehat{\theta}$ 的抽样分布近似服从正态分布，则 $\theta$ 的 95\% 置信区间近似为
+\[
+  9892 \pm 1.96 \times 707,\quad \text{或}\quad (8506, 11278).
+\]
+
+\begin{supfig}{对数似然在峰顶的弯曲程度与标准误}
+\supgraphic[0.75]{ch4-curvature.pdf}
+蓝线是图 4.4 的对数似然（减去最大值）。橙色虚线是在 $\hat\theta$ 处弯曲程度相同的抛物线 $-\frac{1}{2}\mathfrak{I}(\theta-\hat\theta)^2$，$\mathfrak{I}=2.00\times10^{-6}$。由式 (4.12)，它可以写成 $-\frac{1}{2}\bigl[(\theta-\hat\theta)/\mathrm{s.e.}\bigr]^2$：离开 $\hat\theta$ 一个标准误时下降 0.5，1.96 个标准误时下降 $1.96^2/2=1.92$。两条水平线截出的就是 $9892\pm707$ 和上面的 95\% 区间 $(8506,11278)$。峰顶越弯，$\mathfrak{I}$ 越大，截出的区间越窄。两条线在峰顶附近几乎重合，离远了才分开，所以这个区间是近似的。
+\end{supfig}
+下面将本例说明的方法推广到广义线性模型。

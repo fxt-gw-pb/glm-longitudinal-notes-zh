@@ -1,0 +1,185 @@
+\subsection{记号}
+
+我们一般遵循如下约定：用大写斜体字母表示随机变量，用对应的小写字母表示观测值。例如，观测值 $y_1, y_2, \ldots, y_n$ 视为随机变量 $Y_1, Y_2, \ldots, Y_n$ 的实现值。参数用希腊字母表示，估计量和估计值则用对应的小写拉丁字母表示；有时也用符号 $\widehat{\phantom{x}}$ 表示估计量或估计值。例如，参数 $\beta$ 用 $\widehat{\beta}$ 或 $b$ 来估计。有时并不严格遵守这些约定，或是为了在上下文含义显而易见时避免记号过多，或是因为已有很强的其他记号传统（例如用 $e$ 或 $\varepsilon$ 表示随机误差项）。
+
+无论是否为随机量，向量和矩阵分别用粗体小写和大写字母表示。因此，$\mathbf{y}$ 表示观测值向量
+\[
+\begin{bmatrix}
+y_1 \\
+\vdots \\
+y_n
+\end{bmatrix}
+\]
+或随机变量向量
+\[
+\begin{bmatrix}
+Y_1 \\
+\vdots \\
+Y_n
+\end{bmatrix},
+\]
+$\boldsymbol{\beta}$ 表示参数向量，$\mathbf{X}$ 表示矩阵。上标 ${}^{\mathrm{T}}$ 表示矩阵转置，或用于将列向量写成行形式，例如 $y = [Y_1, \ldots, Y_n]^{\mathrm{T}}$。
+
+连续随机变量 $Y$ 的概率密度函数（若 $Y$ 为离散随机变量，则为概率质量函数）简称为\term{概率分布}{probability distribution}，记为
+\[
+f(y; \boldsymbol{\theta})
+\]
+其中 $\boldsymbol{\theta}$ 表示该分布的参数。
+
+我们用圆点下标（$\cdot$）表示求和，用上横线（$\bar{\phantom{x}}$）表示均值；因此，
+\[
+\bar{y} = \frac{1}{N} \sum_{i=1}^{N} y_i = \frac{1}{N} y_{\cdot}.
+\]
+
+随机变量 $Y$ 的期望值和方差分别记为 $\mathrm{E}(Y)$ 和 $\mathrm{var}(Y)$。设随机变量 $Y_1, \ldots, Y_n$ 相互独立，且对 $i = 1, \ldots, n$ 有 $\mathrm{E}(Y_i) = \mu_i$、$\mathrm{var}(Y_i) = \sigma_i^2$。设随机变量 $W$ 为 $Y_i$ 的\term{线性组合}{linear combination}
+\begin{equation}
+W = a_1 Y_1 + a_2 Y_2 + \ldots + a_n Y_n, \tag{1.1}
+\end{equation}
+其中 $a_i$ 为常数。则 $W$ 的期望值为
+\begin{equation}
+\mathrm{E}(W) = a_1 \mu_1 + a_2 \mu_2 + \ldots + a_n \mu_n \tag{1.2}
+\end{equation}
+其方差为
+\begin{equation}
+\mathrm{var}(W) = a_1^2 \sigma_1^2 + a_2^2 \sigma_2^2 + \ldots + a_n^2 \sigma_n^2. \tag{1.3}
+\end{equation}
+
+\subsection{与正态分布相关的分布}
+
+本书使用的许多估计量和检验统计量，其抽样分布都依赖于正态分布：或是直接由服从正态分布的随机变量导出，或是在大样本下由中心极限定理渐近得到。在本节中，我们给出这些分布的定义和记号，并总结它们之间的关系。本章末尾的习题可供练习运用这些结论，它们在后续各章中将广泛使用。
+
+\subsubsection{正态分布}
+
+\begin{enumerate}
+  \item 若随机变量 $Y$ 服从均值为 $\mu$、方差为 $\sigma^2$ 的正态分布，则其概率密度函数为
+  \[
+  f(y; \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp \left[ -\frac{1}{2} \left( \frac{y - \mu}{\sigma} \right)^2 \right].
+  \]
+  我们记之为 $Y \sim \mathrm{N}(\mu, \sigma^2)$。
+
+  \item $\mu = 0$ 且 $\sigma^2 = 1$ 的正态分布 $Y \sim \mathrm{N}(0, 1)$ 称为\term{标准正态分布}{standard Normal distribution}。
+
+  \item 设 $Y_1, \ldots, Y_n$ 为服从正态分布的随机变量，满足 $Y_i \sim \mathrm{N}(\mu_i, \sigma_i^2)$（$i = 1, \ldots, n$），并记 $Y_i$ 与 $Y_j$ 的协方差为
+  \[
+  \mathrm{cov}(Y_i, Y_j) = \rho_{ij} \sigma_i \sigma_j,
+  \]
+  其中 $\rho_{ij}$ 为 $Y_i$ 与 $Y_j$ 的相关系数。则 $Y_i$ 的联合分布为\term{多元正态分布}{multivariate Normal distribution}，其均值向量为 $\boldsymbol{\mu} = [\mu_1, \ldots, \mu_n]^{\mathrm{T}}$，方差-协方差矩阵为 $\mathbf{V}$，其中对角元素为 $\sigma_i^2$，非对角元素（$i \neq j$）为 $\rho_{ij} \sigma_i \sigma_j$。我们将其写作 $\mathbf{y} \sim \mathrm{MVN}(\boldsymbol{\mu}, \mathbf{V})$，其中 $\mathbf{y} = [Y_1, \ldots, Y_n]^{\mathrm{T}}$。
+
+  \item 设随机变量 $Y_1, \ldots, Y_n$ 相互独立且服从正态分布，满足 $Y_i \sim \mathrm{N}(\mu_i, \sigma_i^2)$（$i = 1, \ldots, n$）。若
+  \[
+  W = a_1 Y_1 + a_2 Y_2 + \ldots + a_n Y_n,
+  \]
+  其中 $a_i$ 为常数，则 $W$ 也服从正态分布；由式 (1.2) 和 (1.3)，有
+  \[
+  W = \sum_{i=1}^{n} a_i Y_i \sim \mathrm{N} \left( \sum_{i=1}^{n} a_i \mu_i, \, \sum_{i=1}^{n} a_i^2 \sigma_i^2 \right).
+  \]
+\end{enumerate}
+
+\subsubsection{卡方分布}
+
+\begin{enumerate}
+  \item 自由度为 $n$ 的\term{中心卡方分布}{central chi-squared distribution}定义为 $n$ 个相互独立、均服从标准正态分布的随机变量 $Z_1, \ldots, Z_n$ 的平方和，记为
+  \[
+  X^2 = \sum_{i=1}^{n} Z_i^2 \sim \chi^2(n).
+  \]
+  用矩阵记号表示，若 $\mathbf{z} = [Z_1, \ldots, Z_n]^{\mathrm{T}}$，则 $\mathbf{z}^{\mathrm{T}}\mathbf{z} = \sum_{i=1}^{n} Z_i^2$，故 $X^2 = \mathbf{z}^{\mathrm{T}}\mathbf{z} \sim \chi^2(n)$。
+
+  \item 若 $X^2$ 服从分布 $\chi^2(n)$，则其期望值为 $\mathrm{E}(X^2) = n$，方差为 $\mathrm{var}(X^2) = 2n$。
+
+  \item 若 $Y_1, \ldots, Y_n$ 为相互独立且服从正态分布的随机变量，各自服从分布 $Y_i \sim \mathrm{N}(\mu_i, \sigma_i^2)$，则
+  \begin{equation}
+  X^2 = \sum_{i=1}^{n} \left( \frac{Y_i - \mu_i}{\sigma_i} \right)^2 \sim \chi^2(n) \tag{1.4}
+  \end{equation}
+  因为每个变量 $Z_i = (Y_i - \mu_i)/\sigma_i$ 都服从标准正态分布 $\mathrm{N}(0, 1)$。
+
+  \item 设 $Z_1, \ldots, Z_n$ 为相互独立的随机变量，均服从分布 $\mathrm{N}(0, 1)$，并令 $Y_i = Z_i + \mu_i$，其中至少有一个 $\mu_i$ 非零。则
+  \[
+  \sum Y_i^2 = \sum (Z_i + \mu_i)^2 = \sum Z_i^2 + 2 \sum Z_i \mu_i + \sum \mu_i^2
+  \]
+  的分布比 $\chi^2(n)$ 具有更大的均值 $n + \lambda$ 和更大的方差 $2n + 4\lambda$，其中 $\lambda = \sum \mu_i^2$。这称为\term{非中心卡方分布}{non-central chi-squared distribution}，其自由度为 $n$，\term{非中心参数}{non-centrality parameter}为 $\lambda$，记为 $\chi^2(n, \lambda)$。
+  \begin{supderiv}
+  均值与方差的来历。$\sum Y_i^2=\sum Z_i^2+2\sum Z_i\mu_i+\sum\mu_i^2$，而 $\mathrm{E}(Z_i)=0$、$\mathrm{E}(Z_i^2)=1$，所以 $\mathrm{E}(\sum Y_i^2)=n+\lambda$。
+  各 $Y_i^2$ 相互独立，对每一个 $i$，
+  \[
+  \mathrm{var}(Y_i^2)=\mathrm{var}(Z_i^2+2\mu_iZ_i)=\mathrm{var}(Z_i^2)+4\mu_i^2\,\mathrm{var}(Z_i)+4\mu_i\,\mathrm{cov}(Z_i^2,Z_i)=2+4\mu_i^2,
+  \]
+  其中 $\mathrm{var}(Z_i^2)=\mathrm{E}(Z_i^4)-1=3-1=2$，$\mathrm{cov}(Z_i^2,Z_i)=\mathrm{E}(Z_i^3)=0$。对 $i$ 求和即得 $2n+4\lambda$。
+  \end{supderiv}
+  \begin{supfig}{中心与非中心卡方分布}
+  \supgraphic[0.78]{ch1-noncentral-chisq.pdf}
+  自由度都是 $n=5$。非中心参数 $\lambda$ 越大，分布越往右移、越分散（均值 $n+\lambda$，方差 $2n+4\lambda$）。
+  \end{supfig}
+
+  \item 设 $Y_i$ 不一定相互独立，且向量 $\mathbf{y} = [Y_1, \ldots, Y_n]^{\mathrm{T}}$ 服从多元正态分布 $\mathbf{y} \sim \mathrm{MVN}(\boldsymbol{\mu}, \mathbf{V})$，其中方差-协方差矩阵 $\mathbf{V}$ 非奇异，其逆为 $\mathbf{V}^{-1}$。则
+  \begin{equation}
+  X^2 = (\mathbf{y} - \boldsymbol{\mu})^{\mathrm{T}} \mathbf{V}^{-1} (\mathbf{y} - \boldsymbol{\mu}) \sim \chi^2(n). \tag{1.5}
+  \end{equation}
+  \begin{supderiv}
+  式 (1.5) 可以化成第 1 项的情形。取 $\mathbf{z}=\mathbf{V}^{-1/2}(\mathbf{y}-\boldsymbol{\mu})$，其中 $\mathbf{V}^{-1/2}$ 是 $\mathbf{V}^{-1}$ 的对称平方根矩阵（见 1.5 节）。
+  则 $\mathrm{E}(\mathbf{z})=\mathbf{0}$，$\mathrm{var}(\mathbf{z})=\mathbf{V}^{-1/2}\mathbf{V}\mathbf{V}^{-1/2}=\mathbf{I}$，即 $Z_1,\ldots,Z_n$ 相互独立且都服从 $\mathrm{N}(0,1)$，于是
+  \[
+  (\mathbf{y}-\boldsymbol{\mu})^{\mathrm{T}}\mathbf{V}^{-1}(\mathbf{y}-\boldsymbol{\mu})=\mathbf{z}^{\mathrm{T}}\mathbf{z}=\sum_{i=1}^{n}Z_i^2\sim\chi^2(n).
+  \]
+  \end{supderiv}
+  \begin{supfig}{式 (1.5) 的几何意义（$n=2$）}
+  \supgraphic[0.95]{ch1-whitening.pdf}
+  （a）$\mathbf{y}$ 的两个分量相关，$(\mathbf{y}-\boldsymbol{\mu})^{\mathrm{T}}\mathbf{V}^{-1}(\mathbf{y}-\boldsymbol{\mu})$ 取同一值的点构成椭圆。（b）变换 $\mathbf{z}=\mathbf{V}^{-1/2}(\mathbf{y}-\boldsymbol{\mu})$ 把椭圆变成圆，$Z_1,Z_2$ 独立且都服从 $\mathrm{N}(0,1)$，于是 $X^2=Z_1^2+Z_2^2\sim\chi^2(2)$。图中两条曲线分别取 $\chi^2(2)$ 的 50\% 与 95\% 分位数，分别约有一半和 95\% 的点落在其内。
+  \end{supfig}
+
+  \item 更一般地，若 $\mathbf{y} \sim \mathrm{MVN}(\boldsymbol{\mu}, \mathbf{V})$，则随机变量 $\mathbf{y}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{y}$ 服从非中心卡方分布 $\chi^2(n, \lambda)$，其中 $\lambda = \boldsymbol{\mu}^{\mathrm{T}} \mathbf{V}^{-1} \boldsymbol{\mu}$。
+
+  \item 若 $X_1^2, \ldots, X_m^2$ 为 $m$ 个相互独立的随机变量，服从卡方分布 $X_i^2 \sim \chi^2(n_i, \lambda_i)$（无论是否为中心卡方分布），则其和也服从卡方分布，自由度为 $\sum n_i$，非中心参数为 $\sum \lambda_i$，即
+  \[
+  \sum_{i=1}^{m} X_i^2 \sim \chi^2 \left( \sum_{i=1}^{m} n_i, \, \sum_{i=1}^{m} \lambda_i \right).
+  \]
+  这称为卡方分布的\term{再生性}{reproductive property}。
+
+  \item 设 $\mathbf{y} \sim \mathrm{MVN}(\boldsymbol{\mu}, \mathbf{V})$，其中 $\mathbf{y}$ 包含 $n$ 个元素，但各 $Y_i$ 并不独立，致使 $\mathbf{V}$ 中线性无关的行（或列）数 $k$（即 $\mathbf{V}$ 的秩）小于 $n$，从而 $\mathbf{V}$ 奇异且其逆不唯一。设 $\mathbf{V}^-$ 为 $\mathbf{V}$ 的广义逆（即满足性质 $\mathbf{V}\mathbf{V}^-\mathbf{V} = \mathbf{V}$ 的矩阵）。则随机变量 $\mathbf{y}^{\mathrm{T}} \mathbf{V}^- \mathbf{y}$ 服从自由度为 $k$、非中心参数为 $\lambda = \boldsymbol{\mu}^{\mathrm{T}} \mathbf{V}^- \boldsymbol{\mu}$ 的非中心卡方分布。
+
+  关于卡方分布性质的更多细节，见 Forbes 等（2010）。
+
+  \item 设 $\mathbf{y}_1, \ldots, \mathbf{y}_n$ 为 $n$ 个相互独立的随机向量，每个长度均为 $p$，且 $\mathbf{y}_i \sim \mathrm{MVN}(\mathbf{0}, \mathbf{V})$。则 $\mathbf{S} = \sum_{i=1}^{n} \mathbf{y}_i \mathbf{y}_i^{\mathrm{T}}$ 为 $p \times p$ 随机矩阵，服从 Wishart 分布 $\mathrm{W}(\mathbf{V}, n)$。由于 $\mathbf{S}$ 与 $\mathbf{V}$ 成比例，该分布可用于推断协方差矩阵 $\mathbf{V}$。当 $p = 1$ 时，$Y_i$ 为相互独立的随机变量，满足 $Y_i \sim \mathrm{N}(0, \sigma^2)$，故 $Z_i = Y_i / \sigma \sim \mathrm{N}(0, 1)$。于是，$\mathbf{S} = \sum_{i=1}^{n} Y_i^2 = \sigma^2 \sum_{i=1}^{n} Z_i^2$，从而 $\mathbf{S} / \sigma^2 \sim \chi^2(n)$。因此，Wishart 分布可视为卡方分布的推广。
+  \begin{supnote}
+  “$\mathbf{S}$ 与 $\mathbf{V}$ 成比例”是就期望而言的：$\mathrm{E}(\mathbf{y}_i\mathbf{y}_i^{\mathrm{T}})=\mathbf{V}$，所以 $\mathrm{E}(\mathbf{S})=n\mathbf{V}$，$\mathbf{S}/n$ 可以作为 $\mathbf{V}$ 的估计。
+  \end{supnote}
+\end{enumerate}
+
+\subsubsection{t 分布}
+
+自由度为 $n$ 的\term{t 分布}{t-distribution}定义为两个独立随机变量的比值。分子服从标准正态分布，分母为中心卡方随机变量除以其自由度后的平方根，即
+\begin{equation}
+T = \frac{Z}{(X^2 / n)^{1/2}} \tag{1.6}
+\end{equation}
+其中 $Z \sim \mathrm{N}(0, 1)$，$X^2 \sim \chi^2(n)$，且 $Z$ 与 $X^2$ 相互独立。记为 $T \sim \mathrm{t}(n)$。
+
+\subsubsection{F 分布}
+
+\begin{enumerate}
+  \item 自由度为 $n$ 和 $m$ 的\term{中心 F 分布}{central F-distribution}定义为两个独立中心卡方随机变量各自除以其自由度后的比值，
+  \begin{equation}
+  F = \frac{X_1^2}{n} \bigg/ \frac{X_2^2}{m}, \tag{1.7}
+  \end{equation}
+  其中 $X_1^2 \sim \chi^2(n)$，$X_2^2 \sim \chi^2(m)$，且 $X_1^2$ 与 $X_2^2$ 相互独立。记为 $F \sim \mathrm{F}(n, m)$。
+
+  \item 将式 (1.6) 各项平方并利用定义 (1.7)，即可导出 t 分布与 F 分布之间的关系：
+  \begin{equation}
+  T^2 = \frac{Z^2}{1} \bigg/ \frac{X^2}{n} \sim \mathrm{F}(1, n), \tag{1.8}
+  \end{equation}
+  也就是说，服从 t 分布 $t(n)$ 的随机变量，其平方服从 F 分布 $F(1, n)$。
+
+  \item \term{非中心 F 分布}{non-central F-distribution}定义为两个独立随机变量各自除以其自由度后的比值，其中分子服从非中心卡方分布，分母服从中心卡方分布，即
+  \[
+  F = \frac{X_1^2}{n} \bigg/ \frac{X_2^2}{m},
+  \]
+  其中 $X_1^2 \sim \chi^2(n, \lambda)$，$\lambda = \boldsymbol{\mu}^{\mathrm{T}} \mathbf{V}^{-1} \boldsymbol{\mu}$，$X_2^2 \sim \chi^2(m)$，且 $X_1^2$ 与 $X_2^2$ 相互独立。非中心 F 分布的均值大于同自由度中心 F 分布的均值。
+\end{enumerate}
+
+\subsubsection{分布之间的若干关系}
+
+我们在图 1.1 中总结了上述关系。后续各章中，我们还将对该图加以补充，附录中则给出涵盖本书所用大多数分布的更详尽关系图。渐近关系用点线表示，变换用实线表示。更多细节见 Leemis（1986），该图即在此基础上发展而来。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.7]{fig1-1.pdf} % book: Figure 1.1
+  \caption{与正态分布相关的常见分布之间的若干关系，改编自 Leemis（1986）。点线表示渐近关系，实线表示变换。}
+\end{figure}

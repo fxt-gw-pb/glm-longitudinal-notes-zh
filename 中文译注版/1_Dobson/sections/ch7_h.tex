@@ -1,0 +1,73 @@
+\subsection{比值比与患病率比}
+
+logistic 回归模型通常使用 logit 连接，这也是大多数统计软件包的默认连接函数。使用 logit 连接得到的参数估计值是比值比（见习题 7.2），但人们常从概率的角度对其产生误解。例如，若一组的患病概率为 0.8，另一组为 0.2，则比值比（OR）为：
+\[
+  \mathrm{OR} = \frac{0.8/(1 - 0.8)}{0.2/(1 - 0.2)} = \frac{4}{0.25} = 16
+\]
+而患病率比或相对危险度（PR）则小得多，为
+\[
+  \mathrm{PR} = \frac{0.8}{0.2} = 4.
+\]
+这两个统计量都正确，但人们常把比值比当作患病率比来报告，使用“可能性高 16 倍”之类的错误表述。
+
+原则上，在二项回归模型中用对数连接替代 logit 连接，即可估计患病率比（Deddens 和 Petersen，2008）。然而，实际应用中存在两个主要问题。首先，采用对数连接的模型经常无法收敛。这是因为经 logit 连接变换后的概率可正可负，而经对数变换后的概率不能为正。其次，尽管与比值比相比，患病率比更容易正确解释，但这仅在所有解释变量均为分类变量时才成立。对于连续解释变量，患病率比与解释变量的变化并非线性关系，因此必须指明该患病率比所适用的变量取值（例如某一“剂量”水平）。这两个问题将在 14.2.1 节中更详细地说明。
+
+\begin{supfig}{比值比与患病率比}
+\supgraphic[0.98]{ch7-or-pr.pdf}
+（a）横轴是对照组的概率，纵轴是处理组的概率。等 PR 的点在过原点的直线上，等 OR 的点在从 $(0,0)$ 弯到 $(1,1)$ 的曲线上。左下角两组概率都小，直线和曲线几乎重合，此时 OR $\approx$ PR；概率越大，两者分得越开。7.9 节开头的例子 $(0.2,0.8)$ 落在 OR $=16$ 与 PR $=4$ 的交点上。等 PR 直线在 $\pi_0=1/\mathrm{PR}$ 处碰到上边界：对数连接下 $\pi_1$ 不能超过 1，这是它常不收敛的几何原因。（b）OR 固定时，PR 随 $\pi_0$ 增大而变小；花药数据 $\pi_0=0.531$，OR $=1.490$ 对应的 PR 只有 1.182。
+\end{supfig}
+
+下面的例子利用表 7.5 中的花药数据，展示比值比与患病率比之间的关系。本例忽略离心力，因为表 7.6 中汇总的模型并未提供太多证据表明离心力存在效应。表 7.12 给出了由此得到的 $2 \times 2$ 表。
+
+\begin{table}[htbp]
+  \centering
+  \caption{忽略离心力后的花药数据汇总表；表 7.5 中的 $y$ 值表示“成功”} % book: Table 7.12
+  \begin{tabular}{lrrr}
+    \toprule
+    贮藏条件 & 成功 & 失败 & 合计 \\
+    \midrule
+    对照 & 164 & 145 & 309 \\
+    处理 & 155 & 92 & 247 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由表 7.12 可得，处理条件相对于对照条件，成功的患病率比为 $(155/247)/(164/309) = 1.182$，比值比为 $(155/92)/(164/145) = 1.490$。
+
+表 7.13 给出了 logistic 回归以及采用对数连接函数拟合二项模型的结果。相关的 Stata 命令如下：
+\begin{RCode}[Stata 代码（logistic 与对数二项回归模型）]
+. glm y i.storage, family(binomial n) link(logit) eform
+. glm y i.storage, family(binomial n) link(log) eform
+\end{RCode}
+
+R 命令如下；第一行用于生成表 7.12 中的汇总数据：
+\begin{RCode}[R 代码（logistic 与对数二项回归模型）]
+>anthers.sum <- aggregate(anthers[c("n","y")],
+ by = anthers[c("storage")], FUN=sum)
+>summary(glm(cbind(y, n-y) ~ storage, data=anthers.sum,
+ family=binomial(link='logit')))
+>summary(glm(cbind(y, n-y) ~ storage, data=anthers.sum,
+ family=binomial(link='log')))
+\end{RCode}
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 7.12 中花药数据拟合两个模型所得的点估计值与 95\% 置信区间（CI）} % book: Table 7.13
+  \begin{tabular}{lcc}
+    \toprule
+    & logit 模型 & 对数模型 \\
+    & 比值比 & 患病率比 \\
+    \midrule
+    常数项 & 1.131 (0.905, 1.414) & 0.531 (0.478, 0.589) \\
+    处理 vs.\ 对照 & 1.490 (1.059, 2.095) & 1.182 (1.026, 1.363) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{rcheck}
+表 7.13 的区间是 Wald 区间 $\exp(b\pm 1.96\,\mathrm{s.e.})$，R 复算四个区间都与书一致。R 包 \texttt{dobson} 的 \texttt{anthers} 数据中贮藏条件的列名是 \texttt{newstor}，运行书中代码时要把 \texttt{storage} 换成它。把离心力作为三水平因子时，处理效应为 0.40696，表 7.6 模型 2（离心力取对数、作为连续变量）为 0.40684，取三位小数都是 0.407。
+\end{rcheck}
+
+处理贮藏条件下“成功”的患病率比对照条件高约 20\%，$\mathrm{PR} = 1.182$ $(1.026, 1.363)$。然而，若报告为比值高出近 50\%，效应量便可能显得更大，$\mathrm{OR} = 1.490$ $(1.059, 2.095)$。
+
+如果将解释变量离心力作为含三个水平的分类变量加入模型，则 logistic 模型给出的处理条件相对于对照条件的比值比估计值为 1.502（95\% CI 1.067, 2.115），这与表 7.6 中给出的差值估计值 $a_2 - a_1 = 0.407$ 相对应，因为 $\exp(0.407) = 1.502$。

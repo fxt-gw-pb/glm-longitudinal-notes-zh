@@ -1,0 +1,67 @@
+\subsection{预测与收缩*}
+
+在本节\footnote{本节对随机效应的预测与收缩概念作更偏技术性的阐述；初读时可略过，不影响行文连贯。}中，我们对线性混合效应模型中随机效应的预测作更详细、更偏技术性的讨论。借此，我们为 8.6 节概述的主要结果提供一些动机，并给出支持这些结果的表达式。
+
+由于线性混合效应模型明确区分了固定效应与随机效应，我们可以估计这两类效应。如上一节所述，预测随机效应的问题可转化为：在给定响应向量 $Y_i$ 时，预测 $b_i$ 的条件均值 $E(b_i | Y_i)$。在线性混合效应模型的假定下，$Y_i$ 与 $b_i$ 服从联合多元正态分布。利用多元正态分布熟知的性质，可以证明给定 $Y_i$（及 $\widehat{\beta}$）时 $b_i$ 的条件均值为
+\[
+  E(b_i | Y_i) = G Z_i' \Sigma_i^{-1} (Y_i - X_i \widehat{\beta}),
+\]
+其中 $\Sigma_i = \mathrm{Cov}(Y_i) = Z_i G Z_i' + R_i$。这称为“最佳线性无偏预测子”（或 BLUP）。从实用角度看，$b_i$ 的这一预测子无法使用，因为它依赖于未知的协方差参数。将未知协方差参数替换为其 REML 估计值后，所得预测子
+\[
+  \widehat{b}_i = \widehat{G} Z_i' \widehat{\Sigma}_i^{-1} (Y_i - X_i \widehat{\beta})
+\]
+称为“经验 BLUP”或“经验贝叶斯”（EB）估计量（因为 $\widehat{b}_i$ 也可以从完全贝叶斯表述中导出）。除了得到 $b_i$ 的预测外，我们还可以根据下式求得该预测的标准误：
+\[
+  \mathrm{Cov}(\widehat{b}_i - b_i) = G - G Z_i' \Sigma_i^{-1} Z_i G + G Z_i' \Sigma_i^{-1} X_i \left( \sum_{i=1}^{N} X_i' \Sigma_i^{-1} X_i \right)^{-1} X_i' \Sigma_i^{-1} Z_i G.
+\]
+注意，评估 $b_i$ 预测的精确度使用的是 $\mathrm{Cov}(\widehat{b}_i - b_i)$ 而非 $\mathrm{Cov}(\widehat{b}_i)$，因为后者未能计入 $b_i$ 的随机变异。将协方差参数的 REML 估计值 $\widehat{\Sigma}_i$ 和 $\widehat{G}$ 直接代入上述 $\mathrm{Cov}(\widehat{b}_i - b_i)$ 的表达式，即可得到预测的标准误。
+
+\begin{supderiv}[补充推导：$E(b_i\mid Y_i)$ 从哪里来]
+在式 (8.2) 下，$b_i\sim N(0,G)$，$\epsilon_i\sim N(0,R_i)$ 且与 $b_i$ 独立，所以 $b_i$ 与 $Y_i = X_i\beta + Z_ib_i+\epsilon_i$ 联合正态：
+\[
+\begin{pmatrix} b_i\\ Y_i\end{pmatrix}\sim N\left(\begin{pmatrix}0\\ X_i\beta\end{pmatrix},\ \begin{pmatrix} G & GZ_i'\\ Z_iG & \Sigma_i\end{pmatrix}\right),
+\]
+其中 $\mathrm{Cov}(b_i,Y_i)=\mathrm{Cov}(b_i, Z_ib_i)=GZ_i'$。由多元正态的条件分布公式 $E(U\mid V)=\mu_U+\Sigma_{UV}\Sigma_{VV}^{-1}(V-\mu_V)$、$\mathrm{Cov}(U\mid V)=\Sigma_{UU}-\Sigma_{UV}\Sigma_{VV}^{-1}\Sigma_{VU}$，直接得到
+\[
+E(b_i\mid Y_i)=GZ_i'\Sigma_i^{-1}(Y_i-X_i\beta),\qquad \mathrm{Cov}(b_i\mid Y_i)=G-GZ_i'\Sigma_i^{-1}Z_iG .
+\]
+后一式就是正文 $\mathrm{Cov}(\widehat{b}_i-b_i)$ 的前两项；第三项来自用 $\widehat{\beta}$ 代替 $\beta$ 带来的不确定性。再代入 $\widehat{G}$、$\widehat{\Sigma}_i$ 时还有一层不确定性，正文的公式没有计入，所以这样算出的标准误略偏小。
+
+只有随机截距时，$Z_i$ 是全 1 列向量 $1_{n_i}$，$G=g_{11}$，$R_i=\sigma^2 I_{n_i}$。这时 $\Sigma_i^{-1}=\sigma^{-2}\{I_{n_i}-g_{11}(\sigma^2+n_ig_{11})^{-1}1_{n_i}1_{n_i}'\}$，$1_{n_i}'\Sigma_i^{-1}=(\sigma^2+n_ig_{11})^{-1}1_{n_i}'$，代入得
+\[
+\widehat{b}_i=\frac{n_ig_{11}}{n_ig_{11}+\sigma^2}\,\bigl(\bar{Y}_i-\bar{X}_i'\widehat{\beta}\bigr),
+\]
+其中 $\bar{Y}_i$ 是第 $i$ 人的平均响应，$\bar{X}_i'$ 是 $X_i$ 各行的平均。也就是说，经验 BLUP 是个体平均残差乘上一个小于 1 的系数，这就是收缩。
+\end{supderiv}
+
+给定 $b_i$ 的预测后，第 $i$ 个研究对象的预测响应剖面由下式给出：
+\[
+  \widehat{Y}_i = X_i \widehat{\beta} + Z_i \widehat{b}_i.
+\]
+预测响应剖面的这一表达式可改写如下：
+\begin{align*}
+  \widehat{Y}_i &= X_i \widehat{\beta} + Z_i \widehat{b}_i \\
+                &= X_i \widehat{\beta} + Z_i \widehat{G} Z_i' \widehat{\Sigma}_i^{-1} (Y_i - X_i \widehat{\beta}) \\
+                &= (I_{n_i} - Z_i \widehat{G} Z_i' \widehat{\Sigma}_i^{-1}) X_i \widehat{\beta} + Z_i \widehat{G} Z_i' \widehat{\Sigma}_i^{-1} Y_i \\
+                &= (\widehat{R}_i \widehat{\Sigma}_i^{-1}) X_i \widehat{\beta} + (I_{n_i} - \widehat{R}_i \widehat{\Sigma}_i^{-1}) Y_i,
+\end{align*}
+因为
+\[
+  \widehat{\Sigma}_i \widehat{\Sigma}_i^{-1} = I_{n_i} = (Z_i \widehat{G} Z_i' + \widehat{R}_i) \widehat{\Sigma}_i^{-1} = Z_i \widehat{G} Z_i' \widehat{\Sigma}_i^{-1} + \widehat{R}_i \widehat{\Sigma}_i^{-1}.
+\]
+$\widehat{Y}_i$ 的后一个表达式展示了经验贝叶斯估计量如何将第 $i$ 个研究对象的预测响应剖面向总体平均响应剖面“收缩”。如 8.6 节所述，“收缩”的程度取决于 $R_i$ 与 $\Sigma_i$ 的相对大小。当个体内变异 $R_i$ 相对于个体间变异较大时，赋给 $X_i \widehat{\beta}$ 的权重大于赋给第 $i$ 个个体观测响应的权重。反之，当个体间变异相对于个体内变异较大时，赋给第 $i$ 个研究对象观测响应 $Y_i$ 的权重更大。
+
+% 原书第 212 页印作 W_i ≈ I_d，应为 I_q（前一句刚定义 I_q），正文已改，列入差异说明
+类似地，可以证明个体特异回归系数的预测，是固定效应的 REML 估计值与仅基于该个体观测所得对应 OLS 估计值的加权平均。具体地说，当线性混合效应模型具有两阶段表示，且满足 $X_i = Z_i A_i$ 与 $R_i = \sigma^2 I_{n_i}$ 时，$\beta_i = A_i \beta + b_i$ 的“经验 BLUP”是 $A_i \widehat{\beta}$ 与 $\widehat{\beta}_i^{\mathrm{OLS}}$ 的加权平均；其中 $\widehat{\beta}$ 是由所有研究对象可用数据求得的 $\beta$ 的常规 REML 估计值，而 $\widehat{\beta}_i^{\mathrm{OLS}}$ 是仅基于第 $i$ 个研究对象 $n_i$ 次观测求得的 $\beta_i$ 的普通最小二乘估计值。更正式地，$\beta_i$ 的“经验 BLUP”可表示为
+\[
+  \widehat{\beta}_i = A_i \widehat{\beta} + \widehat{b}_i = W_i \widehat{\beta}_i^{\mathrm{OLS}} + (I_q - W_i) A_i \widehat{\beta},
+\]
+其中，“权重”$W_i$ 是个体间变异与个体间、个体内变异之和的比值，
+\[
+  W_i = G \{ G + \sigma^2 (Z_i' Z_i)^{-1} \}^{-1},
+\]
+而 $I_q$ 表示 $q \times q$ 单位矩阵。尽管“权重”$W_i$ 的这一表达式初看有些令人生畏，但注意，当个体内变异极小（且 $\sigma^2 \approx 0$）时，$W_i \approx I_q$，从而 $\widehat{\beta}_i \approx \widehat{\beta}_i^{\mathrm{OLS}}$。也就是说，当个体内变异极小时，我们仅凭 $Y_i$ 就几乎拥有关于 $b_i$ 的完全信息。另一方面，当个体间变异极小（且 $G \approx 0$）时，$W_i \approx 0$，从而 $\widehat{\beta}_i \approx A_i \widehat{\beta}$。因此，当个体特异轨迹的个体间变异极小时，将我们对 $b_i$ 的“估计”或预测建立在研究中所有个体的数据之上，是相当合理的。权重 $W_i$ 的表达式也凸显了重复测量次数如何影响 $\widehat{\beta}_i^{\mathrm{OLS}}$ 与 $A_i \widehat{\beta}$ 之间的折中。例如，考虑随机变化截距模型这一特例，其中 $Z_i$ 是元素全为 1 的 $n_i \times 1$ 向量。可以证明，
+\[
+  W_i = G \{ G + \sigma^2 (Z_i' Z_i)^{-1} \}^{-1} = \frac{n_i g_{11}}{n_i g_{11} + \sigma^2},
+\]
+其中 $g_{11} = \mathrm{Var}(b_{1i})$ 为随机截距的方差。因此，当个体内与个体间变异取值固定时，第 $i$ 个个体的可用观测越多，$\beta_i$ 的“经验 BLUP”就越依赖该个体的数据来“估计”随机效应。

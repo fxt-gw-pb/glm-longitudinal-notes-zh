@@ -1,0 +1,172 @@
+维数 4972 19 ；比赛 340 ；主队 39 ；客队 39 
+time       均值 9.37  SD 5.58
+score.diff 均值 2.04  SD 7.24
+foul.diff  均值 -0.36  SD 2.05
+判给主队 47.9% ；主队领先 57.1% 
+
+Offensive  Personal  Shooting 
+    0.097     0.516     0.387 
+         0          1 
+-0.1020093 -0.6392617 
+   0    1 
+42.9 51.8 
+   0    1 
+51.3 43.8 
+Offensive  Personal  Shooting 
+     45.7      49.2      46.9 
+表 11.2 主队前/后 3：
+  DUKE VATECH   NOVA     MN     IL     MI 
+  20.0   19.4   19.1   12.1   11.6   10.6 
+客队前/后 3：
+NOVA   WV   WF  PSU   MI   WI 
+19.0 19.0 18.6 11.2 11.1 10.4 
+差值前/后 3：
+DUKE   WI PITT CLEM  MIA   WV 
+ 4.0  2.6  2.3 -2.6 -2.7 -4.6 
+               Estimate Std. Error z value Pr(>|z|)
+(Intercept)     -0.1034     0.1011 -1.0234   0.3061
+foul.diff       -0.0766     0.0249 -3.0777   0.0021
+score.diff       0.0201     0.0067  3.0123   0.0026
+lead.home       -0.0932     0.1601 -0.5824   0.5603
+time            -0.0131     0.0079 -1.6533   0.0983
+foul.diff:time  -0.0075     0.0030 -2.4855   0.0129
+lead.home:time   0.0218     0.0112  1.9565   0.0504
+残差偏差 6747.618 df 4965 
+第 110 场：犯规数 14 
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)  -5.6678     3.1314 -1.8100   0.0703
+foul.diff    -2.1097     1.1397 -1.8511   0.0642
+e^a = 0.0035, 1/e^a = 289, 1/e^b = 8.25
+逐场截距：
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+-60.7321  -1.4537  -0.4084  -0.3010   0.6978 119.8767 
+逐场斜率：
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+-49.1321  -1.8068  -0.8914  -3.3277  -0.5114   0.3394 
+斜率为 NA 的比赛 0 
+boundary (singular) fit: see help('isSingular')
+ Groups Name        Variance  Std.Dev. Corr   
+ game   (Intercept) 0.2941451 0.542351        
+        foul.diff   0.0012351 0.035144 -1.000 
+            Estimate Std. Error  z value Pr(>|z|)
+(Intercept)  -0.1568     0.0421  -3.7256    2e-04
+foul.diff    -0.2853     0.0177 -16.1624    0e+00
+AIC 6791.072 BIC 6823.63 ；isSingular TRUE 
+B1 的 Hessian 是否可用 FALSE 
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)  -0.1300     0.0291 -4.4656        0
+foul.diff    -0.1305     0.0143 -9.1479        0
+残差偏差 6798.134 
+1/e^b：多层 1.330，单层 1.139
+boundary (singular) fit: see help('isSingular')
+场内/场间分解（多层）：
+            Estimate Std. Error  z value Pr(>|z|)
+(Intercept)  -0.0251     0.0315  -0.7963   0.4258
+fd.within    -0.6564     0.0271 -24.2052   0.0000
+fd.mean       0.2224     0.0207  10.7222   0.0000
+场内/场间分解（单层）：
+            Estimate Std. Error  z value Pr(>|z|)
+(Intercept)  -0.0251     0.0315  -0.7963   0.4258
+fd.within    -0.6564     0.0271 -24.2058   0.0000
+fd.mean       0.2224     0.0207  10.7223   0.0000
+按主队：截距均值 -0.15 sd 0.33；斜率均值 -0.22 sd 0.12
+每队犯规数 / 每场犯规数： 127.5 / 14.6 
+模型 A1：
+            Estimate Std. Error z value Pr(>|z|)
+(Intercept)  -0.1889     0.0443 -4.2590        0
+foul.diff    -0.2682     0.0389 -6.8868        0
+ Groups   Name        Variance Std.Dev.
+ game     (Intercept) 0.171642 0.41430 
+ hometeam (Intercept) 0.068088 0.26094 
+ visitor  (Intercept) 0.023233 0.15242 
+              Estimate Std. Error   z value     Pr(>|z|)
+(Intercept) -0.1878028 0.06330646 -2.966566 3.011455e-03
+foul.diff   -0.2638468 0.03883271 -6.794447 1.087291e-11
+AIC 6780.466 BIC 6813.024 
+1/e^a0 = 1.207, p 主 = 0.453；1/e^b0 = 1.302
+模型 A3 方差占比（未取整）：    game hometeam  visitor 
+    65.3     25.9      8.8 
+按取整值 0.1716/0.0681/0.0232：[1] 65.3 25.9  8.8
+Data: refdata
+Models:
+model.a1: foul.home ~ foul.diff + (1 | game)
+model.a3: foul.home ~ foul.diff + (1 | game) + (1 | hometeam) + (1 | visitor)
+         npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    
+model.a1    3 6792.5 6812.1 -3393.3    6786.5                         
+model.a3    5 6780.5 6813.0 -3385.2    6770.5 16.074  2  0.0003233 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+boundary (singular) fit: see help('isSingular')
+ Groups     Name        Variance  
+ game       foul.diff   7.1698e-05
+ game.1     (Intercept) 1.6979e-01
+ visitor    foul.diff   0.0000e+00
+ hometeam   foul.diff   1.3990e-03
+ visitor.1  (Intercept) 2.3309e-02
+ hometeam.1 (Intercept) 6.7342e-02
+Data: refdata
+Models:
+model.a3: foul.home ~ foul.diff + (1 | game) + (1 | hometeam) + (1 | visitor)
+model.b3: foul.home ~ foul.diff + (1 | game) + (1 | hometeam) + (1 | visitor) + (0 + foul.diff | game) + (0 + foul.diff | hometeam) + (0 + foul.diff | visitor)
+         npar    AIC    BIC  logLik -2*log(L) Chisq Df Pr(>Chisq)
+model.a3    5 6780.5 6813.0 -3385.2    6770.5                    
+model.b3    8 6786.1 6838.2 -3385.1    6770.1 0.349  3     0.9506
+警告信息:
+In checkConv(attr(opt, "derivs"), opt$par, ctrl = control$checkConv,  :
+  Model failed to converge with max|grad| = 0.0506884 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+ Groups   Name        Variance   Corr   
+ game     (Intercept) 1.7980e-01        
+          foul.diff   4.4951e-04 -1.000 
+ hometeam (Intercept) 6.8323e-02        
+          foul.diff   1.2619e-03 -0.999 
+ visitor  (Intercept) 2.6874e-02        
+          foul.diff   8.1876e-07 -0.270 
+Data: refdata
+Models:
+model.a3: foul.home ~ foul.diff + (1 | game) + (1 | hometeam) + (1 | visitor)
+model.b6: foul.home ~ foul.diff + (1 + foul.diff | game) + (1 + foul.diff | hometeam) + (1 + foul.diff | visitor)
+         npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+model.a3    5 6780.5 6813.0 -3385.2    6770.5                     
+model.b6   11 6786.0 6857.6 -3382.0    6764.0 6.4901  6     0.3706
+isSingular：B3 TRUE B6 FALSE 
+P(chi2_6 > 6.49) = 0.371；P(chi2_3 > 0.349) = 0.951；P(chi2_2 > 16.074) = 0.00032
+modelaVS0a11：B = 100，观测 16.074，自助 p = 0.00（>= 观测者 0 个），零值 33 个，最大 7.20
+modela3VSa11：B = 100，观测 0.349，自助 p = 0.46（>= 观测者 46 个），零值 5 个，最大 15.52
+modela6VSa11：B = 100，观测 6.491，自助 p = 0.06（>= 观测者 6 个），零值 4 个，最大 9.71
+警告信息:
+In checkConv(attr(opt, "derivs"), opt$par, ctrl = control$checkConv,  :
+  Model failed to converge with max|grad| = 0.0873906 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting.
+ Groups   Name        Variance Std.Dev.
+ game     (Intercept) 0.184617 0.42967 
+ hometeam (Intercept) 0.078319 0.27985 
+ visitor  (Intercept) 0.043123 0.20766 
+                        Estimate  Std. Error    z value     Pr(>|z|)
+(Intercept)         -0.246483111 0.133958982 -1.8399894 6.576979e-02
+foul.diff           -0.171461609 0.045362829 -3.7797821 1.569657e-04
+score.diff           0.033520392 0.008235897  4.0700354 4.700599e-05
+lead.home           -0.150616491 0.177208654 -0.8499387 3.953592e-01
+time                -0.008746898 0.008560386 -1.0217877 3.068814e-01
+offensive           -0.080759755 0.111231628 -0.7260503 4.678079e-01
+personal             0.067209968 0.065396884  1.0277243 3.040795e-01
+foul.diff:offensive -0.103577806 0.053868681 -1.9227834 5.450726e-02
+foul.diff:personal  -0.055639716 0.031947694 -1.7415879 8.158058e-02
+foul.diff:time      -0.008689730 0.003273889 -2.6542530 7.948421e-03
+lead.home:time       0.026006491 0.012171590  2.1366551 3.262605e-02
+AIC 6731.044 BIC 6822.206 
+e^a0 = 0.782（p = 0.439）；1/e^b0 = 1.187；e^g0 = 1.034；1/e^mu = 1.109；1/e^nu = 1.057；1/e^om = 1.0087
+time=10：投篮 1.295，进攻 1.436，侵人 1.369；time=0：投篮 1.187
+模型 F 方差占比：    game hometeam  visitor 
+    60.3     25.6     14.1 
+主队随机效应：SD 0.212（sigma_v = 0.280）；客队：SD 0.135（sigma_w = 0.208）
+     team       est        se
+5  DEPAUL 0.4438369 0.1842726
+31  SETON 0.4351193 0.1799161
+33 STJNNY 0.3401483 0.1771230
+   team        est        se
+19   MN -0.3063655 0.1825971
+34  SYR -0.3893292 0.1843557
+29  PUR -0.4518939 0.1828221
+主队效应与客队效应的相关 -0.574 
+主队效应 95% 区间不含 0 的球队数 4 

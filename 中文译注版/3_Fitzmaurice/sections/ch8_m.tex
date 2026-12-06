@@ -1,0 +1,55 @@
+\subsection{计算：在 SAS 中使用 PROC MIXED 拟合线性混合效应模型}
+
+要拟合线性混合效应模型，我们需要在 \texttt{PROC MIXED} 中使用 \texttt{RANDOM} 语句。\texttt{RANDOM} 语句用于定义所有视为随机的效应。具体而言，\texttt{RANDOM} 语句用于指定随机效应 $b_i$ 对应设计矩阵 $Z_i$ 中的协变量。通常，这些协变量是 \texttt{MODEL} 语句所含协变量的子集。（回顾前文，固定效应对应设计矩阵 $X_i$ 中的协变量出现在 \texttt{MODEL} 语句中。）虽然 \texttt{MODEL} 语句用于定义固定效应的设计矩阵，\texttt{RANDOM} 语句用于定义随机效应的设计矩阵，但要注意，前者默认包含截距，而后者不包含。也就是说，与 \texttt{MODEL} 语句不同，\texttt{PROC MIXED} 默认不在 \texttt{RANDOM} 语句中包含截距。不过，可以在 \texttt{RANDOM} 语句中将 \texttt{INTERCEPT}（或 \texttt{INT}）指定为随机效应。\texttt{RANDOM} 语句也用于指定随机效应协方差矩阵 $G$ 的结构。$G$ 的结构通过 \texttt{TYPE=} 选项指定。随机效应可以假定为相关（\texttt{TYPE=UN}）或不相关（\texttt{TYPE=VC}）；通常不采用协方差模式模型来刻画随机效应之间的协方差。基于 8.2 节讨论的原因，我们建议对 $G$ 使用非结构化协方差矩阵（\texttt{TYPE=UN}）。为确保随机效应的非结构化协方差矩阵受约束为正定矩阵，可以使用 \texttt{TYPE=FA0(q)} 选项（其中 $q$ 为随机效应的个数）。当 \texttt{TYPE=UN} 选项给出的估计 $G$ 矩阵非正定时，后一选项会很有用。
+% 原书第 234 页印作 TYPE=FAO(q)（字母 O），SAS 的选项是 FA0(q)（数字 0），正文已改，列入差异说明
+
+例如，要对随时间重复测量的两个或更多组数据拟合具有随机变化截距和斜率的模型，我们可以使用表 8.15 给出的示例 SAS 命令。注意，\texttt{RANDOM} 语句中的 \texttt{SUBJECT} 选项与 \texttt{REPEATED} 语句中的用法相同，用于指定区分各群相关响应的变量。在 \texttt{SUBJECT} 选项中指定一个变量（例如研究对象标识符）后，该变量取值不同的观测对视为独立。该变量取值相同的观测对则共享相同的随机效应取值。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 拟合具有随机变化截距和斜率的线性混合效应模型的示例命令} % book: Table 8.15
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group;
+    MODEL  y=group  time  group*time / S  CHISQ;
+    RANDOM  INTERCEPT  time / TYPE=UN  SUBJECT=id  G  V;
+\end{RCode}
+\end{table}
+
+\texttt{RANDOM} 语句中可以加入多种选项。选项 \texttt{G} 要求显示随机效应的方差和协方差估计值。选项 \texttt{GCORR} 要求显示随机效应之间的相关估计值。选项 \texttt{V} 要求显示第一个研究对象的边际协方差矩阵估计值（对随机效应的分布取平均得到）。也就是说，选项 \texttt{V} 给出 $\Sigma_i = \mathrm{Cov}(Y_i) = Z_i G Z_i' + \sigma^2 I_{n_i}$ 的估计值。最后，如果关注预测随机效应，可以使用 \texttt{SOLUTION}（或 \texttt{S}）选项要求显示随机效应的估计 BLUP $\widehat{b}_i$（同时还显示基于 8.7 节所给 $\mathrm{Var}(\widehat{b}_i - b_i)$ 表达式算得的预测标准误）。或者，可以在 \texttt{MODEL} 语句中使用 \texttt{OUTPRED}（或 \texttt{OUTP}）选项，要求输出响应的预测值 $\widehat{Y}_i = X_i \widehat{\beta} + Z_i \widehat{b}_i$。该选项指定一个 SAS 数据集，其中包含 $Y_i$ 的预测值（变量名为 \texttt{Pred}）以及若干相关量。例如，要获取随机效应的估计 BLUP 以及响应的预测值 $\widehat{Y}_i$，我们可以使用表 8.16 给出的示例 SAS 命令。\texttt{OUTPRED} 选项指定一个包含预测值 $\widehat{Y}_i$ 的输出 SAS 数据集，而 \texttt{RANDOM} 语句中的 \texttt{SOLUTION} 选项则要求将估计的 BLUP 作为 \texttt{PROC MIXED} 标准输出的一部分一并输出。加入输出交付系统（Output Delivery System，ODS）语句，即可创建一个包含估计 BLUP 的 SAS 数据集。若需获取实际观测时点之外其他时点上的结局预测值，也可以在数据集中加入“伪观测”——其结局变量取缺失值，而协变量取所需的值。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 从具有随机变化截距和斜率的线性混合效应模型获取估计 BLUP 与预测响应的示例命令} % book: Table 8.16
+\begin{RCode}[SAS 代码]
+ODS OUTPUT SOLUTIONR=bluptable;
+
+PROC MIXED;
+    CLASS  id  group;
+    MODEL  y=group  time  group*time / S  CHISQ  OUTPRED=yhat;
+    RANDOM  INTERCEPT  time / TYPE=UN  SUBJECT=id  SOLUTION  G  V;
+
+PROC PRINT DATA=yhat;
+    VAR  id  group  time  y  Pred;
+
+PROC PRINT DATA=bluptable;
+\end{RCode}
+\end{table}
+
+细心的读者可能已经注意到，残差误差方差 $\sigma^2$ 并未包含在 \texttt{RANDOM} 语句中。相反，它包含在一条隐含的 \texttt{REPEATED} 语句中。回顾前文，\texttt{REPEATED} 语句用于指定关于误差间协方差性质的假定。当 \texttt{PROC MIXED} 中不包含 \texttt{REPEATED} 语句时，默认假定误差间的协方差为 $R_i = \sigma^2 I_{n_i}$。要拟合同时包含随机效应和相关误差的组合模型，就必须同时包含 \texttt{RANDOM} 语句和 \texttt{REPEATED} 语句。例如，要拟合包含 (1) 随机变化的截距和斜率，(2) 具有指数协方差结构的个体内误差，以及 (3) 独立的测量误差或抽样误差的组合模型，我们可以使用表 8.17 给出的示例 SAS 命令。在 \texttt{REPEATED} 语句中，我们使用选项 \texttt{TYPE=SP(EXP)(time)} 为个体内误差指定依赖于时间的指数协方差结构。该命令利用了 \texttt{PROC MIXED} 内置的空间协方差结构选项。最后，选项 \texttt{LOCAL} 要求在 $R_i$ 的指数协方差结构上加上一个对角矩阵 $\sigma^2 I_{n_i}$。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC MIXED 拟合具有随机变化截距和斜率、指数协方差个体内误差与独立测量误差的线性混合效应模型的示例命令} % book: Table 8.17
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group;
+    MODEL  y=group  time  group*time / S  CHISQ;
+    REPEATED / TYPE=SP(EXP)(time)  LOCAL  SUBJECT=id;
+    RANDOM  INTERCEPT  time / TYPE=UN  SUBJECT=id  G  V;
+\end{RCode}
+\end{table}
+
+\begin{supnote}[补充说明：R 中的对应写法]
+\texttt{nlme} 包的 \texttt{lme()} 与 \texttt{PROC MIXED} 最接近：固定效应写在模型公式里；\texttt{random = \textasciitilde{} time | id} 对应 \texttt{RANDOM INTERCEPT time / TYPE=UN SUBJECT=id}（R 默认含随机截距，与 SAS 相反；随机效应的协方差默认就是非结构化的）；默认用 REML。\texttt{getVarCov()} 给出 $\widehat{G}$，\texttt{ranef()} 给出经验 BLUP $\widehat{b}_i$，\texttt{fitted(fit, level = 1)} 给出预测的个体响应剖面 $X_i\widehat{\beta}+Z_i\widehat{b}_i$。8.8 节的组合模型（随机截距、指数序列相关加测量误差）写作 \texttt{lme(..., random = \textasciitilde{} 1 | id, correlation = corExp(form = \textasciitilde{} time | id, nugget = TRUE))}。\texttt{lme4} 包写作 \texttt{lmer(y \textasciitilde{} time + (time | id))}，但不能加序列相关。本章三个例子的 R 代码见 \texttt{code/ch8\_check.R}。
+\end{supnote}

@@ -1,0 +1,118 @@
+\section{推断}
+
+\subsection{引言}
+
+统计推断的两大主要工具是置信区间和假设检验。本章从经典或频率学派的视角，介绍它们在广义线性模型中的推导与应用。第 12 章则从贝叶斯视角加以讨论。
+
+\term{置信区间}{confidence intervals}又称\term{区间估计}{interval estimates}，正日益被视为比假设检验更有用，因为置信区间的宽度度量了推断的精度。它度量精度的方式在概念上比统计检验的效能更简单（Altman 等，2000）。
+
+在统计建模框架下，\term{假设检验}{hypothesis tests}通过比较两个相关模型对数据的拟合程度来进行（见第 2 章的例子）。对于广义线性模型，这两个模型应具有相同的概率分布和相同的连接函数，但其中一个模型的线性成分包含的参数多于另一个。对应于原假设 $\mathrm{H}_0$ 的较简单模型必须是另一个更一般模型的特例。如果较简单模型对数据的拟合程度与更一般模型一样好，则基于简约性优先选择较简单模型，并保留 $\mathrm{H}_0$。如果更一般模型的拟合显著更好，则拒绝 $\mathrm{H}_0$，转而支持对应于更一般模型的备择假设 $\mathrm{H}_1$。比较模型对数据的拟合程度需要使用汇总统计量。这类\term{拟合优度统计量}{goodness of fit statistics}可以基于似然函数的最大值、对数似然函数的最大值、平方和准则的最小值，或基于残差的综合统计量。这一过程和逻辑可概括如下：
+\begin{enumerate}
+  \item 设定对应于 $\mathrm{H}_0$ 的模型 $M_0$。设定一个更一般的模型 $M_1$（$M_0$ 是 $M_1$ 的特例）。
+  \item 拟合 $M_0$ 并计算拟合优度统计量 $G_0$。拟合 $M_1$ 并计算拟合优度统计量 $G_1$。
+  \item 计算拟合的改进量，通常为 $G_1 - G_0$，不过 $G_1 / G_0$ 也是另一种可能。
+  \item 利用 $G_1 - G_0$（或某个相关统计量）的抽样分布，针对备择假设 $G_1 \neq G_0$ 检验原假设 $G_1 = G_0$。
+  \item 如果未拒绝假设 $G_1 = G_0$，则不拒绝 $\mathrm{H}_0$，优先选择模型 $M_0$。如果拒绝假设 $G_1 = G_0$，则拒绝 $\mathrm{H}_0$，并认为 $M_1$ 是更好的模型。
+\end{enumerate}
+
+这两种形式的推断都需要抽样分布。计算置信区间需要估计量的抽样分布。检验假设需要拟合优度统计量的抽样分布。本章讨论广义线性模型中相关的抽样分布。
+
+如果响应变量服从正态分布，用于推断的抽样分布往往可以精确确定。对于其他分布，我们需要依赖基于中心极限定理的大样本渐近结果。严格推导这些结果需要仔细考察各种正则条件。对于来自指数族分布的独立观测，特别是对于广义线性模型，这些必要条件确实得到满足。在本书中，我们只考虑推导抽样分布的主要步骤，而不涉及其中更细微的问题。广义线性模型分布理论的详细内容由 Fahrmeir 和 Kaufmann（1985）建立。
+
+基本思路是：在适当条件下，如果 $S$ 是所关注的统计量，则近似有
+\[
+  \frac{S - \mathrm{E}(S)}{\sqrt{\mathrm{var}(S)}} \sim \mathrm{N}(0, 1)
+\]
+或等价地
+\[
+  \frac{[S - \mathrm{E}(S)]^2}{\mathrm{var}(S)} \sim \chi^2(1),
+\]
+其中 $\mathrm{E}(S)$ 和 $\mathrm{var}(S)$ 分别是 $S$ 的期望和方差。
+
+如果所关注的是一个统计量向量 $\mathbf{s} = \begin{bmatrix} S_1 \\ \vdots \\ S_p \end{bmatrix}$，其渐近期望为 $\mathrm{E}(\mathbf{s})$，渐近方差-协方差矩阵为 $\mathbf{V}$，则近似有
+\begin{equation}
+  [\mathbf{s} - \mathrm{E}(\mathbf{s})]^{\mathrm{T}} \mathbf{V}^{-1} [\mathbf{s} - \mathrm{E}(\mathbf{s})] \sim \chi^2(p), \tag{5.1}
+\end{equation}
+前提是 $\mathbf{V}$ 非奇异，从而存在唯一的逆矩阵 $\mathbf{V}^{-1}$。
+
+\subsection{得分统计量的抽样分布}
+
+设 $Y_1, \ldots, Y_N$ 为广义线性模型中参数为 $\boldsymbol{\beta}$ 的相互独立随机变量，其中 $\mathrm{E}(Y_i) = \mu_i$ 且 $g(\mu_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta} = \eta_i$。由式 (4.18)，得分统计量为
+\[
+  U_j = \frac{\partial l}{\partial \beta_j} = \sum_{i=1}^{N} \left[\frac{(Y_i - \mu_i)}{\mathrm{var}(Y_i)} x_{ij} \left(\frac{\partial \mu_i}{\partial \eta_i}\right)\right] \qquad \text{对 } j = 1, \ldots, p.
+\]
+由于对所有 $i$ 均有 $\mathrm{E}(Y_i) = \mu_i$，有
+\begin{equation}
+  \mathrm{E}(U_j) = 0 \qquad \text{对 } j = 1, \ldots, p \tag{5.2}
+\end{equation}
+这与一般结论 (3.14) 一致。得分统计量的方差-协方差矩阵是信息矩阵 $\mathfrak{I}$，其元素
+\[
+  \mathfrak{I}_{jk} = \mathrm{E}[U_j U_k]
+\]
+由式 (4.20) 给出。
+
+如果只有一个参数 $\beta$，则得分统计量的渐近抽样分布为
+\[
+  \frac{U}{\sqrt{\mathfrak{I}}} \sim \mathrm{N}(0, 1), \quad \text{或等价地} \quad \frac{U^2}{\mathfrak{I}} \sim \chi^2(1)
+\]
+因为 $\mathrm{E}(U) = 0$ 且 $\mathrm{var}(U) = \mathfrak{I}$。
+
+如果参数为向量
+\[
+  \boldsymbol{\beta} = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_p \end{bmatrix}, \quad \text{则得分向量 } \mathbf{U} = \begin{bmatrix} U_1 \\ \vdots \\ U_p \end{bmatrix}
+\]
+至少在渐近意义下服从多元正态分布 $\mathbf{U} \sim \mathrm{MVN}(\mathbf{0}, \mathfrak{I})$，因此
+\begin{equation}
+  \mathbf{U}^{\mathrm{T}} \mathfrak{I}^{-1} \mathbf{U} \sim \chi^2(p) \tag{5.3}
+\end{equation}
+在大样本下成立。
+
+\subsubsection{例：正态分布的得分统计量}
+
+设 $Y_1, \ldots, Y_N$ 为独立同分布的随机变量，满足 $Y_i \sim \mathrm{N}(\mu, \sigma^2)$，其中 $\mu$ 是所关注的参数，$\sigma^2$ 为已知常数。对数似然函数为
+\[
+  l = -\frac{1}{2\sigma^2} \sum_{i=1}^{N} (y_i - \mu)^2 - N \log(\sigma \sqrt{2\pi}).
+\]
+得分统计量为
+\[
+  U = \frac{dl}{d\mu} = \frac{1}{\sigma^2} \sum (Y_i - \mu) = \frac{N}{\sigma^2} (\overline{Y} - \mu),
+\]
+因此，求解方程 $U = 0$ 所得的极大似然估计量为 $\widehat{\mu} = \overline{Y}$。由式 (1.2)，统计量 $U$ 的期望值为
+\[
+  \mathrm{E}(U) = \frac{1}{\sigma^2} \sum [\mathrm{E}(Y_i) - \mu].
+\]
+由于 $\mathrm{E}(Y_i) = \mu$，正如预期，可得 $\mathrm{E}(U) = 0$。由式 (1.3) 和 $\mathrm{var}(Y_i) = \sigma^2$，$U$ 的方差为
+\[
+  \mathfrak{I} = \mathrm{var}(U) = \frac{1}{\sigma^4} \sum \mathrm{var}(Y_i) = \frac{N}{\sigma^2}.
+\]
+因此，
+\[
+  \frac{U}{\sqrt{\mathfrak{I}}} = \frac{(\overline{Y} - \mu)}{\sigma / \sqrt{N}}.
+\]
+根据结论 (5.1)，该统计量的渐近分布为 $\mathrm{N}(0, 1)$。事实上，这一结论是精确的，因为 $\overline{Y} \sim \mathrm{N}(\mu, \sigma^2 / N)$（见习题 1.4(a)）。类似地，
+\[
+  U^{\mathrm{T}} \mathfrak{I}^{-1} U = \frac{U^2}{\mathfrak{I}} = \frac{(\overline{Y} - \mu)^2}{\sigma^2 / N} \sim \chi^2(1)
+\]
+也是精确结论。
+
+$U$ 的抽样分布可用于对 $\mu$ 作推断。例如，$\mu$ 的 95\% 置信区间为 $\bar{y} \pm 1.96\sigma / \sqrt{N}$，其中假定 $\sigma$ 已知。
+
+\subsubsection{例：二项分布的得分统计量}
+
+若 $Y \sim \mathrm{Bin}(n, \pi)$，则对数似然函数为
+\[
+  l(\pi; y) = y \log \pi + (n - y) \log(1 - \pi) + \log \binom{n}{y},
+\]
+于是得分统计量为
+\[
+  U = \frac{dl}{d\pi} = \frac{Y}{\pi} - \frac{n - Y}{1 - \pi} = \frac{Y - n\pi}{\pi(1 - \pi)}.
+\]
+而 $\mathrm{E}(Y) = n\pi$，故正如预期有 $\mathrm{E}(U) = 0$。此外，$\mathrm{var}(Y) = n\pi(1 - \pi)$，因此
+\[
+  \mathfrak{I} = \mathrm{var}(U) = \frac{1}{\pi^2 (1 - \pi)^2} \mathrm{var}(Y) = \frac{n}{\pi(1 - \pi)},
+\]
+从而
+\[
+  \frac{U}{\sqrt{\mathfrak{I}}} = \frac{Y - n\pi}{\sqrt{n\pi(1 - \pi)}} \sim \mathrm{N}(0, 1)
+\]
+近似成立。这就是二项分布的正态近似（不带任何连续性校正）。它用于求 $\pi$ 的置信区间以及检验关于 $\pi$ 的假设。

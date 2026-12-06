@@ -1,0 +1,101 @@
+\section{多层广义线性模型}
+
+\subsection{学习目标}
+
+学完本章后，你应当能够：
+\begin{itemize}
+  \item 识别何时适合使用多层广义线性模型（多层 GLM）。
+  \item 理解多层 GLM 本质上是如何把前面各章的思想结合起来的。
+  \item 对响应非正态的多层数据应用探索性数据分析技术。
+  \item 识别何时适合使用交叉随机效应，以及它们与嵌套随机效应有何不同。
+  \item 写出多层广义线性统计模型，包括关于方差成分的假定。
+  \item 解释多层 GLM 的模型参数（包括固定效应和方差成分）。
+  \item 生成并解释随机效应的估计值。
+\end{itemize}
+
+\begin{RCode}[R]
+# 第 11 章所需的 R 包
+library(gridExtra)
+library(lme4)
+library(pander)
+library(ggmosaic)
+library(knitr)
+library(kableExtra)
+library(tidyverse)
+\end{RCode}
+
+\subsection{案例研究：大学篮球裁判}\label{cs:refs}
+
+Anderson 和 Pierce（2009）的一篇文章，根据 2004–2005 年收集的数据，给出了经验证据，表明 NCAA 男子大学篮球的裁判在一场比赛的进程中倾向于把犯规判罚“扯平”。他们用 logistic 回归对犯规差关于下一次犯规判给主队的概率的效应建模（控制了比分差、所属联盟以及主队是否领先），发现“下一次犯规判给客队的概率可以高达 0.70”。更近一些，Moskowitz 和 Wertheim 在他们的书 \emph{Scorecasting} 中认为，体育运动中主场优势的头号原因是裁判偏向。具体到篮球，他们证明，裁判掌握较大裁量权的判罚——进攻犯规、争抢球犯规、翻腕和走步之类含糊的失误——比判罚标准较明确的判罚更可能有利于主队，在关键时刻尤其如此（Moskowitz 和 Wertheim，2011）。
+
+我们收集了三个主要联盟 2009–2010 年大学篮球赛季的数据，以考察下列问题（Noecker 和 Roback，2012）：
+\begin{itemize}
+  \item 大学篮球裁判倾向于把判罚“扯平”的证据，在 2010 年是否像在 2005 年一样仍然存在？
+  \item 如果分析考虑了同一场比赛、同一些球队的判罚之间的相关，结果会有什么变化？
+  \item 对于裁判通常掌握较大裁量权的犯规，扯平判罚的倾向是否更强？犯规分为进攻犯规、侵人犯规和投篮犯规三类。可以认为，裁判对进攻犯规的裁量权最大（例如，持球队员撞倒原地站好的防守队员），对投篮犯规的裁量权最小（进攻队员在投篮动作中被犯规）。
+  \item 裁判的行为与比赛的比分有关吗？
+\end{itemize}
+
+\subsection{初步的探索性分析}
+
+\subsubsection{数据的组织}
+
+考察案例研究 \ref{cs:refs} 的数据，可以发现 \texttt{basketball0910.csv} 中有下列关键变量：
+
+\begin{table}[htbp]
+  \centering
+  \caption{大学篮球裁判案例研究数据前 10 行中的关键变量。每一行代表一次不同的犯规判罚；可以看到第 1 场比赛上半场的全部 8 次犯规，接着是第 2 场比赛的前 2 次犯规。} % book: Table 11.1
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rllrrrrrlr}
+    \toprule
+    game & visitor & hometeam & foul.num & foul.home & foul.diff & score.diff & lead.home & foul.type & time \\
+    \midrule
+    1 & IA & MN   & 1 & 0 & 0    & 7  & 1 & Personal  & 14.167 \\
+    1 & IA & MN   & 2 & 1 & $-1$ & 10 & 1 & Personal  & 11.433 \\
+    1 & IA & MN   & 3 & 1 & 0    & 11 & 1 & Personal  & 10.233 \\
+    1 & IA & MN   & 4 & 0 & 1    & 11 & 1 & Personal  & 9.733 \\
+    1 & IA & MN   & 5 & 0 & 0    & 14 & 1 & Shooting  & 7.767 \\
+    1 & IA & MN   & 6 & 0 & $-1$ & 22 & 1 & Shooting  & 5.567 \\
+    1 & IA & MN   & 7 & 1 & $-2$ & 25 & 1 & Shooting  & 2.433 \\
+    1 & IA & MN   & 8 & 1 & $-1$ & 23 & 1 & Offensive & 1.000 \\
+    2 & MI & MIST & 1 & 0 & 0    & 2  & 1 & Shooting  & 18.983 \\
+    2 & MI & MIST & 2 & 1 & $-1$ & 2  & 1 & Personal  & 17.200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \texttt{game}：比赛的唯一识别号
+  \item \texttt{date}：比赛日期（YYYYMMDD）
+  \item \texttt{visitor}：客队的缩写
+  \item \texttt{hometeam}：主队的缩写
+  \item \texttt{foul.num}：本场比赛内的累计犯规序号
+  \item \texttt{foul.home}：犯规是否判给主队的指示变量
+  \item \texttt{foul.vis}：犯规是否判给客队的指示变量
+  \item \texttt{foul.diff}：本次犯规判罚之前的犯规次数之差（主队 $-$ 客队）
+  \item \texttt{score.diff}：本次犯规判罚之前的比分差（主队 $-$ 客队）
+  \item \texttt{lead.vis}：客队是否领先的指示变量
+  \item \texttt{lead.home}：主队是否领先的指示变量
+  \item \texttt{previous.foul.home}：上一次犯规是否判给主队的指示变量
+  \item \texttt{previous.foul.vis}：上一次犯规是否判给客队的指示变量
+  \item \texttt{foul.type}：本次犯规是进攻犯规、侵人犯规还是投篮犯规的分类变量
+  \item \texttt{shooting}：是否为投篮犯规的指示变量
+  \item \texttt{personal}：是否为侵人犯规的指示变量
+  \item \texttt{offensive}：是否为进攻犯规的指示变量
+  \item \texttt{time}：判罚犯规时上半场剩余的分钟数
+\end{itemize}
+
+数据收集自 2009–2010 年 Big Ten、ACC 和 Big East 三个联盟赛季的 340 场比赛，共 4972 次犯规。我们只关注上半场判罚的犯规，以避开比赛末段落后一方故意犯规的问题。表 11.1 展示了数据集前 10 行中的关键变量。
+
+在初步分析中，我们的主要响应变量是 \texttt{foul.home}，主要假设与扯平犯规判罚有关。我们假设犯规判给主队的概率与犯规差负相关；也就是说，如果主队被判的犯规比客队多，下一次犯规就不太可能判给主队。
+
+这份数据的结构，把我们熟悉的几种特征以一种不熟悉的方式结合在了一起。对二分类响应变量，通常采用广义线性模型，尤其是带 logit 连接函数的广义线性模型（即 logistic 回归）。但协变量分布在多个层次上——有些在单次犯规这一层，有些在比赛这一层——因此多层模型也是合理的。所以，我们需要的是响应非正态的多层模型；换句话说，是\term{多层广义线性模型（多层 GLM）}{multilevel generalized linear model (multilevel GLM)}。下一节将探讨这样的模型可能是什么样子，但我们仍先用初步的图形和数值汇总来探索数据。
+
+与其他多层情形一样，我们先对全部 340 场比赛中的全部 4972 次犯规判罚作总体汇总。我们收集的大多数变量都会随每次判罚的犯规而变化；这些第 1 层变量包括：
+\begin{itemize}
+  \item 犯规是否判给主队（我们的响应变量），
+  \item 判罚犯规时的比赛形势（上半场剩余时间、谁领先以及领先多少分、主客队之间的犯规差，以及上一次犯规判给了谁），以及
+  \item 所判犯规的类型（进攻犯规、侵人犯规或投篮犯规）。
+\end{itemize}
+第 2 层变量是对一场比赛保持不变的变量，这里只包括主队和客队，不过我们也可以考虑上座人数、球队排名等特征。

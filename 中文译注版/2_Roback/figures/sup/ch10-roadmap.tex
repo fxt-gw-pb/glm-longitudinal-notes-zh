@@ -1,0 +1,24 @@
+% 第 10 章的模型序列、参数个数与比较方法。在 supfig 框内 \input。
+\begin{center}
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=3pt,align=flush center,text width=3.4cm,fill=white},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=flush left,text=black!75}]
+\node[md] (A) at (0,0) {\textbf{模型 A}（4 个参数）\\ 无条件均值};
+\node[md] (B) at (0,-2.6) {\textbf{模型 B}（9）\\ 第 1 层加入时间};
+\node[md] (C) at (0,-5.2) {\textbf{模型 C}（15）\\ 第 3 层加入 strl、cult、rem};
+\node[md] (C1) at (0,-7.8) {\textbf{模型 C.1}（13）\\ 去掉 $\tilde v_i$：$\sigma^2_{\tilde v}=\sigma_{\tilde u\tilde v}=0$};
+\node[md,dashed] (Cn) at (6.6,-5.2) {模型 C 去掉第 3 层相关（14）\\ 估计与模型 C 很接近};
+\node[md] (D) at (13.2,-7.8) {\textbf{模型 D}（17）\\ 再加第 3 层交互作用};
+\node[md] (F) at (13.2,-5.2) {\textbf{模型 F}（10，最终）\\ 截距只留 $\alpha_0$；斜率含 strl、rem 及其交互};
+\node[md,dashed] (E) at (13.2,-2.6) {模型 E（8）\\ 斜率只留 strl};
+\draw[ar] (A) -- (B) node[lb,midway,right,xshift=3pt] {$\hat\sigma^2$ 降 88.7\%};
+\draw[ar] (B) -- (C) node[lb,midway,right,xshift=3pt] {LRT $=32.2$，df $=6$，$p<0.001$};
+\draw[ar] (C) -- (C1) node[lb,midway,right,xshift=3pt] {LRT $=2.09$，df $=2$\\ $\chi^2$：$p=0.35$；自助法：$p=0.088$};
+\draw[ar,dashed] (C) -- (Cn) node[lb,midway,above,align=center] {$\hat\rho_{\tilde u\tilde v}=-1$\\ 边界约束};
+\draw[ar] (C1) -- (D) node[lb,midway,above,align=center] {加第 3 层交互作用};
+\draw[ar] (D) -- (F) node[lb,midway,right,xshift=3pt] {LRT $=11.15$，df $=7$\\ $\chi^2$：$p=0.13$；自助法：$p=0.20$};
+\draw[ar,dashed] (F) -- (E) node[lb,midway,right,xshift=3pt] {LRT $=9.40$，df $=2$，$p=0.009$\\ 不宜再简化，保留模型 F};
+\end{tikzpicture}}
+\end{center}

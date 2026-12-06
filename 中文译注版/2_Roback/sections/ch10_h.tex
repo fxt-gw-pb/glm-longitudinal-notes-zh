@@ -1,0 +1,189 @@
+\subsection{协方差结构（选读）}
+
+与第 9 章一样，了解我们所选模型（我们先聚焦于模型 B）所隐含的协方差结构非常重要。我们的三层模型通过各层的误差项，同时在植株层面（第 2 层）和花盆层面（第 3 层）定义了特定的协方差结构。例如，我们的标准模型隐含了同一植株各次测量之间以及同一花盆中不同植株之间具有一定程度的相关。尽管三层模型明显比两层模型更复杂，但仍然可以系统地确定标准模型所隐含的含义；借此，我们既可以评估拟合模型是否与探索性分析一致，也可以判断是否值得考虑备选协方差结构。
+
+我们先考虑第 3 层包含 $\tilde{v}_{i}$ 的模型 B，然后再评估去掉 $\tilde{v}_{i}$（从而施加约束 $\sigma_{\tilde{v}}^{2}=\sigma_{\tilde{u}\tilde{v}}=0$）之后所得到的协方差结构。模型 B 的复合形式在前文已写为：
+\[
+Y_{ijk}=[\alpha_{0}+\beta_{0}\textrm{time}_{ijk}]+
+[\tilde{u}_{i}+u_{ij}+\epsilon_{ijk}+(\tilde{v}_{i}+v_{ij})\textrm{time}_{ijk}]
+\]
+其中 $\epsilon_{ijk}\sim N(0,\sigma^2)$，
+\[
+\left[ \begin{array}{c}
+            u_{ij} \\ v_{ij}
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{u}^{2} & \\
+            \sigma_{uv} & \sigma_{v}^{2}
+          \end{array} \right] \right),
+\]
+以及
+\[
+\left[ \begin{array}{c}
+            \tilde{u}_{i} \\ \tilde{v}_{i}
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{\tilde{u}}^{2} & \\
+            \sigma_{\tilde{u}\tilde{v}} & \sigma_{\tilde{v}}^{2}
+          \end{array} \right] \right).
+\]
+
+为了评估我们的标准模型所隐含的协方差结构，我们必须先推导相关观测（即同一时间点且同一植株、不同时间点但同一植株，以及不同植株但同一花盆）的方差项和协方差项。每项推导都将依赖复合模型中的随机效应部分，因为固定效应本身不具有变异性。为记号简便起见，我们令 $t_{k}=\textrm{time}_{ijk}$，因为所有植株都计划在相同的 4 天进行观测。
+
+单个观测的方差可以表示为：
+\begin{equation}
+Var(Y_{ijk}) = (\sigma^{2} + \sigma_{u}^{2} + \sigma_{\tilde{u}}^{2}) + 2(\sigma_{uv} + \sigma_{\tilde{u}\tilde{v}})t_k + (\sigma_{v}^{2} + \sigma_{\tilde{v}}^{2})t_{k}^{2},
+\tag{10.1}
+\end{equation}
+同一植株（$j$）在不同时间点（$k$ 与 $k'$）所取观测之间的协方差为：
+\begin{equation}
+Cov(Y_{ijk},Y_{ijk'}) = (\sigma_{u}^{2} + \sigma_{\tilde{u}}^{2}) + (\sigma_{uv} + \sigma_{\tilde{u}\tilde{v}})(t_{k}+t_{k'}) + (\sigma_{v}^{2} + \sigma_{\tilde{v}}^{2})t_{k}t_{k'},
+\tag{10.2}
+\end{equation}
+而同一花盆（$i$）中不同植株（$j$ 与 $j'$）在可能不同的时间（$k$ 与 $k'$）所取观测之间的协方差为：
+\begin{equation}
+Cov(Y_{ijk},Y_{ij'k'}) = \sigma_{\tilde{u}}^{2} + \sigma_{\tilde{u}\tilde{v}}(t_{k}+t_{k'}) + \sigma_{\tilde{v}}^{2}t_{k}t_{k'}.
+\tag{10.3}
+\end{equation}
+
+基于这些方差和协方差，花盆 $i$ 中同一植株（$j$）随时间变化的观测所对应的协方差矩阵可以表示为如下 $4 \times 4$ 矩阵：
+\[
+Cov(\mathbf{Y}_{ij}) = \left[
+          \begin{array}{cccc}
+            \tau_{1}^{2} & & & \\
+            \tau_{12} & \tau_{2}^{2} & & \\
+            \tau_{13} & \tau_{23} & \tau_{3}^{2} & \\
+            \tau_{14} & \tau_{24} & \tau_{34} & \tau_{4}^{2}
+          \end{array} \right],
+\]
+其中 $\tau_{k}^{2}=Var(Y_{ijk})$ 且 $\tau_{kk'}=Cov(Y_{ijk},Y_{ijk'})$。注意，$\tau_{k}^{2}$ 和 $\tau_{kk'}$ 都与 $i$ 和 $j$ 无关，因此 $Cov(\mathbf{Y}_{ij})$ 对所有花盆中的所有植株都是相同的。也就是说，每个花盆中的每一植株在四个时间点上都具有相同的一组方差，且不同时间点高度之间的相关也相同。但是，正如式 (10.1) 至 (10.3) 中出现的 $t_k$ 项所提示的，方差和相关可以随所考察的时间点而变化。
+
+类似地，花盆 $i$ 中植株 $j$ 与 $j'$ 的观测之间的协方差矩阵可以表示为如下 $4 \times 4$ 矩阵：
+\[
+Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'}) = \left[
+          \begin{array}{cccc}
+            \tilde{\tau}_{11} & & & \\
+            \tilde{\tau}_{12} & \tilde{\tau}_{22} & & \\
+            \tilde{\tau}_{13} & \tilde{\tau}_{23} & \tilde{\tau}_{33} & \\
+            \tilde{\tau}_{14} & \tilde{\tau}_{24} & \tilde{\tau}_{34} & \tilde{\tau}_{44}
+          \end{array} \right],
+\]
+其中 $\tilde{\tau}_{kk}=Cov(Y_{ijk},Y_{ij'k})=\sigma_{\tilde{u}}^{2}+2\sigma_{\tilde{u}\tilde{v}}t_{k}+\sigma_{\tilde{v}}^{2}t_{k}^{2}$，而 $\tilde{\tau}_{kk'}=Cov(Y_{ijk},Y_{ij'k'})$ 如上文所推导。正如我们在 $Cov(\mathbf{Y}_{ij})$ 中所见，$\tilde{\tau}_{kk}$ 和 $\tilde{\tau}_{kk'}$ 都与 $i$ 和 $j$ 无关，因此 $Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'})$ 对所有花盆中任意一对植株都是相同的。也就是说，同一花盆中任意一对植株在任意两个时间点高度之间的相关都是相同的。与任何协方差矩阵一样，如有需要，我们可以将 $Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'})$ 转换为相关矩阵。
+
+既然已经得到了标准多层模型所隐含的一般协方差结构，我们就可以考察模型 B 中方差成分估计值所呈现的具体结构。10.4 节中的限制极大似然（REML）得到了如下方差成分估计值：$\hat{\sigma}^2=0.0822$，$\hat{\sigma}_{u}^{2}=0.299$，$\hat{\sigma}_{v}^{2}=0.00119$，$\hat{\sigma}_{uv}=\hat{\rho}_{uv}\sqrt{\hat{\sigma}_{u}^{2}\hat{\sigma}_{v}^{2}}=0.00528$，$\hat{\sigma}_{\tilde{u}}^{2}=0.0442$，$\hat{\sigma}_{\tilde{v}}^{2}=0.00126$，$\hat{\sigma}_{\tilde{u}\tilde{v}}=\hat{\rho}_{\tilde{u}\tilde{v}}\sqrt{\hat{\sigma}_{\tilde{u}}^{2}\hat{\sigma}_{\tilde{v}}^{2}}=-0.00455$。基于这些估计值和上述推导，植株内随时间变化的相关结构估计为：
+\[
+Corr(\mathbf{Y}_{ij}) = \left[
+          \begin{array}{cccc}
+            1 & & & \\
+            0.76 & 1 & & \\
+            0.65 & 0.82 & 1 & \\
+            0.54 & 0.77 & 0.88 & 1
+          \end{array} \right]
+\]
+这对所有植株 $j$ 和所有花盆 $i$ 均成立；而同一花盆中不同植株之间的相关结构估计为：
+\[
+Corr(\mathbf{Y}_{ij},\mathbf{Y}_{ij'}) = \left[
+          \begin{array}{cccc}
+            0.104 & & & \\
+            0.047 & 0.061 & & \\
+            -0.002 & 0.067 & 0.116 & \\
+            -0.037 & 0.068 & 0.144 & 0.191
+          \end{array} \right].
+\]
+
+植株内相关结构表明，时间上更接近的测量往往比时间间隔更长的测量具有更高的相关，而且较晚时间点的测量往往比较早时间点的测量相关性更高。按时间点考察标准差项表明，植株内的变异性随时间推移而增大（第 13、18、23 和 28 天的估计标准差分别为 0.652、0.703、0.828 和 0.999）。同一花盆中不同植株之间的相关结构呈现出相当低的相关水平；即使对于同一时间点取得的测量，同一花盆中植株之间的最大相关出现在第 28 天（$r = 0.191$），而最小相关出现在第 18 天（$r = 0.061$）。
+
+我们可以利用这些结果，在对模型 B 施加与模型 F 相同的约束（即 $\sigma_{\tilde{v}}^{2}=\sigma_{\tilde{u}\tilde{v}}=0$）后，估计植株内和花盆内的相关结构。采用与上文相同的 REML 方差成分估计值，只是改取 $\hat{\sigma}_{\tilde{v}}^{2}=0$（而非 $0.00126$）以及 $\hat{\sigma}_{\tilde{u}\tilde{v}}=\hat{\rho}_{\tilde{u}\tilde{v}}\sqrt{\hat{\sigma}_{\tilde{u}}^{2}\hat{\sigma}_{\tilde{v}}^{2}}=0$（而非 $-0.00455$），由此植株内的相关结构估计为：
+\[
+Corr(\mathbf{Y}_{ij}) = \left[
+          \begin{array}{cccc}
+            1 & & & \\
+            0.80 & 1 & & \\
+            0.75 & 0.84 & 1 & \\
+            0.70 & 0.82 & 0.88 & 1
+          \end{array} \right]
+\]
+这对所有植株 $j$ 和所有花盆 $i$ 均成立；而同一花盆中不同植株之间的相关结构估计为：
+\[
+Corr(\mathbf{Y}_{ij},\mathbf{Y}_{ij'}) = \left[
+          \begin{array}{cccc}
+            0.104 & & & \\
+            0.095 & 0.087 & & \\
+            0.084 & 0.077 & 0.068 & \\
+            0.073 & 0.067 & 0.059 & 0.052
+          \end{array} \right].
+\]
+
+我们的模型约束使估计的植株内相关略微升高，对于间隔时间较长的观测尤为如此。按时间点来看，标准差项非常接近（第 13、18、23 和 28 天的估计标准差分别为 0.652、0.713、0.806 和 0.923）。就同一花盆中不同植株高度之间的关系而言，我们的模型约束使与第 13 天株高的相关估计值略微升高，而与第 23 天和第 28 天株高的相关估计值略微降低。对于同一时间点取得的测量，同一花盆中不同植株之间的最大相关现在出现在第 13 天（$r = 0.104$），而最小相关现在出现在第 28 天（$r = 0.052$）。然而，协方差结构中的这些差异都不会对最终结论（尤其是关于固定效应的结论）产生很大影响，因此我们处理边界约束的策略显得非常合理。此外，我们的标准三层模型所隐含的协方差结构，似乎很好地刻画了我们在探索性分析中于图 10.13 观察到的相关结构。就连标准模型所隐含的随时间变化的变异性，也与按时间段观察到的原始高度变异性吻合得很好（相应的标准差分别为 0.64、0.64、0.86 和 0.91）。因此，我们有充分理由基于标准协方差结构来拟合模型。
+
+\begin{supfig}{同一花盆两个植株 8 次测量之间的相关}
+\supgraphic[0.95]{ch10-corrblock.pdf}
+把正文的两个 $4\times4$ 相关矩阵拼成 $8\times8$：左上、右下两块是同一植株 4 次测量之间的相关（0.54–0.88），右上、左下两块是同盆两个植株之间的相关（都不到 0.2）。不同花盆的植株之间相关为 0，所以整个数据的相关矩阵由这样的方块沿对角线排开。（b）去掉 $\tilde v_i$ 后，同盆不同株的相关全部为正，并随时间单调减小。
+\end{supfig}
+
+\begin{rcheck}
+把模型 B 的 REML 估计代入式 (10.1)–(10.3)（时间取 \texttt{time13} $=0,5,10,15$），各时间点的标准差和两组相关矩阵与原书一致，个别第三位小数差 1（如第 28 天的标准差 1.000，原书 0.999；同盆不同株第 13 天与第 23 天的相关 $-0.0025$，原书 $-0.002$），原书是用取整后的方差成分算的。
+\end{rcheck}
+
+\subsubsection{协方差结构的细节}
+
+在本小节中，我们给出关于三层模型标准协方差结构所隐含含义的更多细节。我们将聚焦于模型 B；模型 F 的推导可以按类似方式进行。
+
+单个观测的方差可推导如下：
+\begin{align*}
+Var(Y_{ijk}) & = Var(\epsilon_{ijk}+u_{ij}+\tilde{u}_{i}+(v_{ij}+\tilde{v}_{i})\textrm{time}_{ijk}) \\
+ & = (\sigma^{2} + \sigma_{u}^{2} + \sigma_{\tilde{u}}^{2}) + 2(\sigma_{uv} + \sigma_{\tilde{u}\tilde{v}})t_k + (\sigma_{v}^{2} + \sigma_{\tilde{v}}^{2})t_{k}^{2}
+\end{align*}
+
+同一植株在不同时间点所取观测之间的协方差为：
+\begin{align*}
+Cov(Y_{ijk},Y_{ijk'}) & = Cov(\epsilon_{ijk}+u_{ij}+\tilde{u}_{i}+(v_{ij}+\tilde{v}_{i})t_{k}, \\
+ & \qquad \epsilon_{ijk'}+u_{ij}+\tilde{u}_{i}+(v_{ij}+\tilde{v}_{i})t_{k'}) \\
+ & = (\sigma_{u}^{2} + \sigma_{\tilde{u}}^{2}) + (\sigma_{uv} + \sigma_{\tilde{u}\tilde{v}})(t_{k}+t_{k'}) + (\sigma_{v}^{2} + \sigma_{\tilde{v}}^{2})t_{k}t_{k'}
+\end{align*}
+
+同一花盆中不同植株所取观测之间的协方差为：
+\begin{align*}
+Cov(Y_{ijk},Y_{ij'k'}) & = Cov(\epsilon_{ijk}+u_{ij}+\tilde{u}_{i}+(v_{ij}+\tilde{v}_{i})t_{k}, \\
+ & \qquad \epsilon_{ij'k'}+u_{ij'}+\tilde{u}_{i}+(v_{ij'}+\tilde{v}_{i})t_{k'}) \\
+ & = \sigma_{\tilde{u}}^{2} + \sigma_{\tilde{u}\tilde{v}}(t_{k}+t_{k'}) + \sigma_{\tilde{v}}^{2}t_{k}t_{k'}
+\end{align*}
+
+基于这些方差和协方差，以及 10.9 节中 $Cov(\mathbf{Y}_{ij})$ 和 $Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'})$ 的表达式，花盆 $i$ 中观测的完整协方差矩阵可以表示为如下 $24 \times 24$ 矩阵（假定共 6 株，每株随时间有 4 次观测）：
+\begin{align*}
+Cov(\mathbf{Y}_{i}) & = \left[
+          \begin{array}{cccc}
+            Cov(\mathbf{Y}_{i1}) & & & \\
+            Cov(\mathbf{Y}_{i1},\mathbf{Y}_{i2}) & Cov(\mathbf{Y}_{i2}) & & \\
+            Cov(\mathbf{Y}_{i1},\mathbf{Y}_{i3}) & Cov(\mathbf{Y}_{i2},\mathbf{Y}_{i3}) & Cov(\mathbf{Y}_{i3}) & \\
+            Cov(\mathbf{Y}_{i1},\mathbf{Y}_{i4}) & Cov(\mathbf{Y}_{i2},\mathbf{Y}_{i4}) & Cov(\mathbf{Y}_{i3},\mathbf{Y}_{i4}) &  \\
+            Cov(\mathbf{Y}_{i1},\mathbf{Y}_{i5}) & Cov(\mathbf{Y}_{i2},\mathbf{Y}_{i5}) & Cov(\mathbf{Y}_{i3},\mathbf{Y}_{i5}) &  \\
+            Cov(\mathbf{Y}_{i1},\mathbf{Y}_{i6}) & Cov(\mathbf{Y}_{i2},\mathbf{Y}_{i6}) & Cov(\mathbf{Y}_{i3},\mathbf{Y}_{i6}) & \ldots 
+          \end{array} \right. \\
+ & \left. \begin{array}{cccc} 
+      & & &  \\
+      & & &  \\
+      & & &  \\
+ & Cov(\mathbf{Y}_{i4}) & &  \\
+ & Cov(\mathbf{Y}_{i4},\mathbf{Y}_{i5}) & Cov(\mathbf{Y}_{i5}) & \\
+ \ldots & Cov(\mathbf{Y}_{i4},\mathbf{Y}_{i6}) & Cov(\mathbf{Y}_{i5},\mathbf{Y}_{i6}) & Cov(\mathbf{Y}_{i6})
+          \end{array} \right]. 
+\end{align*}
+
+因此，整个数据集的协方差矩阵将是分块对角的：主对角线上的 $Cov(\mathbf{Y}_{i})$ 矩阵反映花盆内部的相关，非对角线上的 0 反映不同花盆中植株的观测相互独立这一假定。与任何协方差矩阵一样，通过将协方差项除以相应标准差的乘积，我们可以把同一花盆中两个不同植株所对应的 $Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'})$ 子块转换为相关矩阵。具体来说，对于 $Cov(\mathbf{Y}_{ij},\mathbf{Y}_{ij'})$，相关矩阵中的对角项由 $Corr(Y_{ijk},Y_{ij'k})=\frac{\tilde{\tau}_{kk}}{\sqrt{Var(Y_{ijk})Var(Y_{ij'k})}}=\frac{\tilde{\tau}_{kk}}{\tau_{k}^{2}}$ 构成，非对角项由 $Corr(Y_{ijk},Y_{ij'k'})=\frac{\tilde{\tau}_{kk'}}{\sqrt{Var(Y_{ijk})Var(Y_{ij'k'})}}=\frac{\tilde{\tau}_{kk'}}{\tau_{k}\tau_{k'}}$ 构成。
+
+在 10.9 节中，我们基于三层模型的标准协方差结构，计算了植株内和植株间的估计协方差矩阵与估计相关矩阵。不过，有时考虑备选协方差结构并评估结果对假定变化的稳健性会有所帮助。鉴于我们在数据中观察到的结构，在种子萌发案例研究中，有两种自然适合拟合的协方差结构，即异质复合对称模型和异质 AR(1) 模型。我们拟合了这两种结构以及 Toeplitz 结构，并将所得模型与我们的标准三层模型进行了比较。在所有情形下，标准模型的 AIC 和 BIC（分别为 615.2 和 651.4）都明显低于采用备选协方差结构的模型的相应表现度量。因此，我们有理由基于标准协方差结构来拟合模型。
+
+\subsection{R 使用说明（选读）}
+
+在 \texttt{lmer()} 中拟合三层模型时，请注意第 1 层的方差估计（$\sigma^{2}$）是“免费”自带的，而第 2 层的方差项（$\sigma_{u}^{2}$）和第 3 层的方差项（$\sigma_{\tilde{u}}^{2}$）必须在模型 A 中通过 \texttt{(1 | plant)} 和 \texttt{(1 | pot)} 分别指定。在模型 B 中指定 \texttt{(time13 | plant)} 等价于指定 \texttt{(1+time13 | plant)}，总共会产生 3 个待估方差成分：植株层面上与截距相关的误差项方差（$\sigma_{u}^{2}$ 是“免费”自带的）和与斜率相关的误差项方差（$\sigma_{v}^{2}$ 来自 \texttt{time13} 项），以及这两个误差项之间的协方差或相关（$\sigma_{uv}$ 或 $\rho_{uv}$）。如果要限制 $\sigma_{uv} = \rho_{uv} = 0$，可以将两个误差项分别指定为：\texttt{(1 | plant) + (0+time13 | plant)}。
+
+还请注意，在 R 中拟合模型 C.1 时，随机误差成分写作 \texttt{(time13 | plant) + (1 | pot)}，表示你希望在植株层面同时为截距和斜率包含误差项，而在花盆层面只为截距项包含误差项。模型 C.1 中的固定效应直接反映复合模型中的全部固定效应。
+
+在 10.6 节中，我们试图进行一项显著性检验以比较模型 C 和模型 C.1，其中模型 C.1 将模型 C 中的两个方差成分限制为 0。我们最初的尝试使用了 R 中的 \texttt{anova()} 函数，这带来了两个问题：(a) \texttt{anova()} 函数对模型参数和模型表现使用的是完全极大似然估计值而非 REML 估计值，当两个模型的差异在于固定效应时这样做没有问题，但像本例这样两个模型仅在随机效应上不同时却不合适；(b) 似然比检验统计量往往不能很好地用卡方分布来近似。因此，我们实施了参数自助法来模拟似然比检验统计量的分布，以获得更可靠的 P 值，同时也说明卡方分布会产生人为偏大的 P 值。

@@ -1,0 +1,98 @@
+\subsection{计算：在 SAS 中使用 PROC MIXED 分析响应剖面}
+
+SAS 中的 \texttt{MIXED} 过程是一个非常通用且功能多样的过程，用于对纵向数据和聚集数据拟合线性模型。此处无意对 \texttt{PROC MIXED} 的主要特性作全面综述。相反，我们先以一般形式给出响应剖面分析的示例源代码，再介绍其命令语法中最突出的部分。后续许多章都会按需要介绍 \texttt{PROC MIXED} 的其他命令与特性。尽管各章末尾的这些小节不会提供使用 \texttt{PROC MIXED} 的培训手册，但它们应能为理解在 SAS 中使用 \texttt{PROC MIXED} 分析纵向数据所需的命令语法奠定坚实基础。
+
+在讨论 \texttt{PROC MIXED} 的命令语法之前，我们注意到，该过程要求将纵向数据集中的每次重复测量作为一条单独的“记录”。例如，在 TLC 试验中，数据的记录方式如下：
+\begin{center}
+  \small
+  \begin{tabular}{rcrrrr}
+    \toprule
+    ID & 组别 & 基线 & 第 1 周 & 第 4 周 & 第 6 周 \\
+    \midrule
+    001 & P & 30.8 & 26.9 & 25.8 & 23.8 \\
+    002 & S & 26.5 & 14.8 & 19.5 & 21.0 \\
+    003 & S & 25.8 & 23.0 & 19.1 & 23.2 \\
+    004 & P & 24.7 & 24.5 & 22.0 & 22.5 \\
+    005 & S & 20.4 & 2.8 & 3.2 & 9.4 \\
+    006 & S & 20.4 & 5.4 & 4.5 & 11.9 \\
+    \multicolumn{1}{c}{$\vdots$} & $\vdots$ & \multicolumn{1}{c}{$\vdots$} & \multicolumn{1}{c}{$\vdots$} & \multicolumn{1}{c}{$\vdots$} & \multicolumn{1}{c}{$\vdots$} \\
+    100 & P & 31.1 & 31.2 & 29.2 & 30.1 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\noindent
+其中研究中每名儿童的四次重复测量构成单条“记录”。当数据集采用这种形式时，称其为\term{多元模式}{multivariate mode}或\term{宽格式}{wide format}。在分析之前，必须将这些数据转换为每名儿童包含四条记录的数据集，每个测量时点对应一条记录。后一种形式的数据集称为\term{单变量模式}{univariate mode}或\term{长格式}{long format}。这一转换可通过表 5.10 中的示例 SAS 命令实现，所得数据集如下：
+\begin{center}
+  \small
+  \begin{tabular}{rccr}
+    \toprule
+    ID & 组别 & 时间 & $Y$ \\
+    \midrule
+    001 & P & 0 & 30.8 \\
+    001 & P & 1 & 26.9 \\
+    001 & P & 4 & 25.8 \\
+    001 & P & 6 & 23.8 \\
+    002 & S & 0 & 26.5 \\
+    002 & S & 1 & 14.8 \\
+    002 & S & 4 & 19.5 \\
+    002 & S & 6 & 21.0 \\
+    \multicolumn{1}{c}{$\vdots$} & $\vdots$ & $\vdots$ & \multicolumn{1}{c}{$\vdots$} \\
+    100 & P & 0 & 31.1 \\
+    100 & P & 1 & 31.2 \\
+    100 & P & 4 & 29.2 \\
+    100 & P & 6 & 30.1 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\begin{table}[htbp]
+  \caption{在 SAS 中将每个个体单条记录的数据集转换为对应各测量时点多条记录数据集的示例命令} % book: Table 5.10
+\begin{RCode}[SAS 代码]
+DATA lead;
+    INFILE 'tlc.dat';
+    INPUT  id  group  $  y1  y2  y3  y4;
+    y=y1;  time=0;  OUTPUT;
+    y=y2;  time=1;  OUTPUT;
+    y=y3;  time=4;  OUTPUT;
+    y=y4;  time=6;  OUTPUT;
+    DROP  y1-y4;
+\end{RCode}
+\end{table}
+
+要对随时间重复测量的两个或更多处理组数据进行响应剖面分析，我们可以使用表 5.11 给出的示例 SAS 命令。该模型假定协方差矩阵是非结构化的。也可以考虑关于协方差的其他假定；当测量时点数相对于研究对象数较大时，这样做可能更为有利。如何为协方差矩阵选择模型将在第 7 章中讨论。接下来，我们简要介绍表 5.11 中的每一条命令语句。
+
+\begin{table}[htbp]
+  \caption{在 SAS 中使用 PROC MIXED 进行响应剖面分析的示例命令} % book: Table 5.11
+\begin{RCode}[SAS 代码]
+PROC MIXED;
+    CLASS  id  group  time;
+    MODEL  y=group  time  group*time / S  CHISQ;
+    REPEATED  time / TYPE=UN  SUBJECT=id  R  RCORR;
+\end{RCode}
+\end{table}
+
+\paragraph{\texttt{PROC MIXED <options>;}}
+
+\texttt{PROC MIXED} 语句用于调用 SAS 中的 \texttt{MIXED} 过程。该语句还可以包含用于选择估计方法的选项。默认情况下，\texttt{PROC MIXED} 使用 REML 估计；加入选项 \texttt{METHOD=ML} 即可调用 ML 估计。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于定义所有应视为分类变量或因子的变量。默认情况下，该语句采用参照组编码为每个因子生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。需要注意，对于表示测量时点的分类变量而言，这种默认的指示变量编码并不是最自然的；对于后者，因子的“第一个”水平（例如基线测量时点）通常是自然的参照组。
+
+在 \texttt{PROC MIXED} 语句中加入 \texttt{ORDER=} 选项可以改变这种默认编码。例如，\texttt{ORDER=DATA} 选项会强制将 \texttt{CLASS} 语句中包含的所有变量的水平按其在输入数据集中出现的顺序排列。因此，事先按表示测量时点的分类变量对数据集降序排列，即可为该变量获得更自然的参照组编码（以时间分类变量的最低水平而非最高水平作为参照）。然而，用这种方式绕开时间的默认编码会带来一个不太理想的后果：协方差矩阵的估计值将按时间的逆序（或降序）输出。为避免提取协方差矩阵估计值时产生混淆，建议去掉 \texttt{ORDER=DATA} 选项后重新运行分析。
+
+\paragraph{\texttt{MODEL dependent = <fixed effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和固定效应。固定效应既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（不在 \texttt{CLASS} 语句中列出）。
+
+\texttt{MODEL} 语句中包含的协变量决定了设计矩阵 $X_i$。需要注意，默认情况下，\texttt{PROC MIXED} 会在 $X_i$ 中为截距包含一列 1。选项 \texttt{NOINT} 用于要求模型中不包含截距。
+
+\texttt{MODEL} 语句中可以加入多种选项，以改变检验统计量的计算方式以及生成的输出类型。选项 \texttt{DDFM=SATTERTH} 要求在检验固定效应时采用 Satterthwaite 近似来计算分母自由度。或者，也可以加入选项 \texttt{CHISQ}，要求计算多元 Wald 检验并与参照卡方分布进行比较。选项 \texttt{S}（或 \texttt{SOLUTION}）则要求显示固定效应的估计值及其标准误。
+
+\paragraph{\texttt{REPEATED <repeated effect> / SUBJECT = effect <options>;}}
+
+\texttt{REPEATED} 语句主要用于区分哪些观测彼此相关、哪些观测可视为相互独立。这通过 \texttt{SUBJECT} 选项实现，该选项用于指定区分各群相关响应的变量。在 \texttt{SUBJECT} 选项中指定一个变量（例如研究对象标识符）后，该变量取值相同的观测对被视为相关，而取值不同的观测对被视为独立。
+
+\texttt{REPEATED} 语句还包含一些选项，用于指定关于误差间协方差性质的假定。这通过 \texttt{TYPE=<pattern>} 选项实现（例如，\texttt{TYPE=UN} 指定非结构化协方差矩阵）。所有可能协方差模式的完整列表和说明可在 SAS 文档中查到。此外还有多种选项可改变生成的输出类型。选项 \texttt{R} 和 \texttt{RCORR} 分别输出协方差矩阵和相关矩阵。
+
+最后，还可以在 \texttt{REPEATED} 语句中加入一个称为“重复效应”的变量，用于标识“群内单位”。在纵向数据的语境下，“重复效应”标识各个测量时点。虽然并非总是必须包含该变量，但当重复测量向量长度不一，和／或并非所有研究对象的响应向量都按相同顺序排列时，省略该变量可能会造成意想不到的后果。在表 5.11 中，\texttt{REPEATED} 语句将“\texttt{time}”指定为重复效应。为避免任何潜在问题，建议在 \texttt{REPEATED} 语句中加入该变量，以确保协方差得以恰当构造与估计。

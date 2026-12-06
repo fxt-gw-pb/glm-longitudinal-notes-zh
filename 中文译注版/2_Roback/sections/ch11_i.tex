@@ -1,0 +1,69 @@
+\subsubsection{开放题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{芝加哥的 Airbnb。}Trinh 和 Ameri（2018）收集了 2016 年 8 月芝加哥 1561 个 Airbnb 房源的数据，并合并了房源所在街区（芝加哥 43 个街区之一）的信息。我们可以考察哪些特征与总体满意度达到 5 分（满分 5 分）的房源相关，哪些与没有达到的房源相关（即把满意度当作二分类变量）。进行探索性数据分析，建立多层广义模型，并解释模型系数，以回答下列问题：评分较高的房源有哪些特征？最有影响的特征是与单个房源相关，还是与整个街区相关？是否存在有趣的交互作用，使一个变量的效应取决于另一个变量的水平？
+
+  下列变量可以在 \texttt{airbnb.csv} 中找到，或由其中的变量导出：
+  \begin{itemize}
+    \item \texttt{overall\_satisfaction}：0–5 分的评分
+    \item \texttt{satisfaction}：若 \texttt{overall\_satisfaction} 为 5，则为 1，否则为 0
+    \item \texttt{price}：一晚的价格（美元）
+    \item \texttt{reviews}：发布的评论数
+    \item \texttt{room\_type}：整套房屋／公寓、独立房间或合住房间
+    \item \texttt{accommodates}：房源可容纳的人数
+    \item \texttt{bedrooms}：卧室数
+    \item \texttt{minstay}：最短入住天数
+    \item \texttt{neighborhood}：房源所在的街区（43 个之一）
+    \item \texttt{district}：房源所在的区（9 个之一）
+    \item \texttt{WalkScore}：街区适宜步行的程度（0–100）
+    \item \texttt{TransitScore}：街区公共交通的便利程度（0–100）
+    \item \texttt{BikeScore}：街区适宜骑自行车的程度（0–100）
+    \item \texttt{PctBlack}：街区中黑人居民的比例
+    \item \texttt{HighBlack}：若 \texttt{PctBlack} 高于 .60，则为 1，否则为 0
+  \end{itemize}
+
+  \item \textbf{种子萌发。}我们回到案例研究 10.2 中使用的 Angell（2010）的数据，但这次把种子是否萌发作为响应变量，而不是已萌发植株的高度。本分析使用 10.3.1 节所述的宽格式数据集（每株一行）\texttt{seeds2.csv}，不过我们忽略植株高度随时间的变化，只关注植株是否在任何时候萌发过。用多层广义线性模型确定土壤类型和灭菌对萌发率的效应；对松果菊和灰毛紫穗槐分别进行分析，并描述两个物种之间的差异。用解释得当的模型系数和有洞察力的图形汇总来支持你的结论。
+
+  \item \textbf{禁书。}有争议的文学作品总是面临被质疑、继而被禁的风险。审查的理由随时间而变，与公开的政治和宗教反对相比，当今的质疑更可能出于与淫秽和保护儿童有关的理由（Jenkins，2008）。以往许多研究主要关注质疑者所列的理由，但很少有研究考察书籍被禁的整体背景——例如，发生质疑的州有什么特征。
+
+  一个学生团队从美国图书馆学会（American Library Society）关于书籍质疑的信息出发，汇编了一个数据集（Fast 和 Hegland，2011）。这些书籍质疑——启动书籍审查的正式程序——发生在 2000 年 1 月至 2010 年 11 月间的美国各州。此外，州层面的人口学信息取自美国人口普查局，政治价值指数（PVI）取自 Cook Political Report。
+
+  我们将考虑一个含 931 次质疑和 18 个变量的数据集。将近 11 年间的所有书籍质疑都包括在内，只有得克萨斯州的除外；在这段时间里，得克萨斯州有 683 次质疑，几乎是质疑数次多的州的 5 倍。因此，来自得克萨斯州的质疑已被剔除，可以单独分析。下面是 \texttt{bookbanningNoTex.csv} 中可用变量的说明：
+  \begin{itemize}
+    \item \texttt{book}：书的唯一编号
+    \item \texttt{booktitle}：书名
+    \item \texttt{author}：作者姓名
+    \item \texttt{state}：提出质疑的州
+    \item \texttt{removed}：若书被撤下（质疑成功），则为 1，否则为 0
+    \item \texttt{pvi2}：该州的政治价值指数得分，正值表示倾向民主党，负值表示倾向共和党，0 表示中立
+    \item \texttt{cperhs}：该州高中毕业生的百分比（按总均值中心化）
+    \item \texttt{cmedin}：该州收入的中位数（按总中位数中心化）
+    \item \texttt{cperba}：该州大学毕业生的百分比（按总均值中心化）
+    \item \texttt{days2000}：提出质疑的日期，以 2000 年 1 月 1 日之后的天数计
+    \item \texttt{obama}：若质疑是在巴拉克·奥巴马任总统期间提出的，则为 1，否则为 0
+    \item \texttt{freqchal}：若书的作者常被质疑（在全国被质疑 10 次及以上），则为 1，否则为 0
+    \item \texttt{sexexp}：若质疑的理由是性露骨内容，则为 1，否则为 0
+    \item \texttt{antifamily}：若质疑的理由是反家庭内容，则为 1，否则为 0
+    \item \texttt{occult}：若质疑的理由是涉及神秘学的内容，则为 1，否则为 0
+    \item \texttt{language}：若质疑的理由是不当用语，则为 1，否则为 0
+    \item \texttt{homosexuality}：若质疑的理由是涉及同性恋的内容，则为 1，否则为 0
+    \item \texttt{violence}：若质疑的理由是暴力内容，则为 1，否则为 0
+  \end{itemize}
+  主要响应变量是 \texttt{removed}。有些可能的预测变量是在州层面测量的（如 \texttt{pvi2} 和 \texttt{cperhs}），至少有一个是在书的层面（\texttt{freqchal}），还有几个是针对单次质疑的（如 \texttt{obama} 和 \texttt{sexexp}）。此外注意，同一本书可能因不止一个理由、在不同的州，甚至在同一个州的不同时间被质疑。
+
+  进行探索性分析，然后拟合多层模型，考察质疑成功的显著决定因素。写一份简短的报告，把质疑的具体理由与提出质疑的更大背景作比较。
+
+  \item \textbf{Yelp 餐厅评论。}Janusz 和 Mohr（2018）基于 Kaggle 上的 Yelp Dataset Challenge\footnote{\url{https://www.kaggle.com/yelp-dataset/yelp-dataset}}，汇编了威斯康星州麦迪逊市 2005 年至 2017 年的 Yelp 餐厅评论数据集。\texttt{yelp.csv} 中的数据包含来自 2 万多名评论者、针对 888 家餐厅的近 6 万条评论，并包含关于评论者（如评论总数、平均星级）、餐厅（如街区、平均星级、类别）和评论本身（如星级、年份、“有用”评价数、评论正文）的若干变量。
+
+  用这份数据可以研究各种问题。下面只是几个想法：
+  \begin{itemize}
+    \item 怎样对评分中的星级数，或评分是否为 5 星建模？
+    \item 怎样对是否至少有一个人认为这条评论有用建模？
+    \item 怎样对是否至少有一个人认为这条评论很酷建模？
+  \end{itemize}
+  在建立模型回答你的问题时，要记住以下几点：
+  \begin{itemize}
+    \item 用户和餐厅可以看作交叉随机效应
+    \item 收敛可能是个问题。你可能需要对评论取一个随机样本，或对出现较频繁的用户和（或）餐厅取一个有针对性的样本。
+  \end{itemize}
+\end{enumerate}

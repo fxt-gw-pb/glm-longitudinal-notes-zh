@@ -1,0 +1,133 @@
+\subsection{考察裁判偏向的一个最终模型}
+
+在为这个大学篮球案例研究构建最终模型时，我们以几点考虑为指导。第一，我们想在调整了重要的协变量之后，估计犯规差对犯规判给主队的比值的效应。第二，我们认识到犯规差的效应可能取决于比赛形势和其他协变量，因此希望找出与犯规差有关的重要交互作用。第三，我们想考虑与比赛、主队和客队相关的随机效应。下面是遵循这些原则的一个可能的最终模型：
+\begin{itemize}
+  \item 第 1 层：
+  \begin{align*}
+  \log\Bigg(\frac{p_{i[gh]j}}{1-p_{i[gh]j}}\Bigg) & = a_{i}+b_{i}\textrm{foul.diff}_{ij}+c_{i}\textrm{score.diff}_{ij}+d_{i}\textrm{lead.home}_{ij} \\
+  & \quad +f_{i}\textrm{time}_{ij}+k_{i}\textrm{offensive}_{ij}+l_{i}\textrm{personal}_{ij} \\
+  & \quad +m_{i}\textrm{foul.diff}_{ij}\textrm{offensive}_{ij}+n_{i}\textrm{foul.diff}_{ij}\textrm{personal}_{ij} \\
+  & \quad +o_{i}\textrm{foul.diff}_{ij}\textrm{time}_{ij}+q_{i}\textrm{lead.home}_{ij}\textrm{time}_{ij}
+  \end{align*}
+  \item 第 2 层：
+  \begin{align*}
+  a_{i} & = \alpha_{0}+u_{i}+v_{h}+w_{g} \\
+  b_{i} & = \beta_{0} \\
+  c_{i} & = \gamma_{0} \\
+  d_{i} & = \delta_{0} \\
+  f_{i} & = \phi_{0} \\
+  k_{i} & = \kappa_{0} \\
+  l_{i} & = \lambda_{0} \\
+  m_{i} & = \mu_{0} \\
+  n_{i} & = \nu_{0} \\
+  o_{i} & = \omega_{0} \\
+  q_{i} & = \xi_{0},
+  \end{align*}
+\end{itemize}
+其中第 2 层的误差项可以假定服从相互独立的正态分布：
+\begin{align*}
+u_{i} & \sim N \left( 0 , \sigma_{u}^{2} \right) \\
+v_{h} & \sim N \left( 0 , \sigma_{v}^{2} \right) \\
+w_{g} & \sim N \left( 0 , \sigma_{w}^{2} \right).
+\end{align*}
+
+于是复合模型为：
+\begin{align*}
+\log\Bigg(\frac{p_{i[gh]j}}{1-p_{i[gh]j}}\Bigg) & = [\alpha_{0}+\beta_{0}\textrm{foul.diff}_{ij}+\gamma_{0}\textrm{score.diff}_{ij}+\delta_{0}\textrm{lead.home}_{ij} \\
+& \quad +\phi_{0}\textrm{time}_{ij}+\kappa_{0}\textrm{offensive}_{ij}+\lambda_{0}\textrm{personal}_{ij} \\
+& \quad +\mu_{0}\textrm{foul.diff}_{ij}\textrm{offensive}_{ij}+\nu_{0}\textrm{foul.diff}_{ij}\textrm{personal}_{ij} \\
+& \quad +\omega_{0}\textrm{foul.diff}_{ij}\textrm{time}_{ij}+\xi_{0}\textrm{lead.home}_{ij}\textrm{time}_{ij}] \\
+& \quad +[u_{i}+v_{h}+w_{g}].
+\end{align*}
+
+用这个多层广义线性模型的复合形式，11 个固定效应和 3 个方差成分的参数估计值见下面的输出：
+
+\begin{RCode}[R]
+# 模型 F（可能的最终模型）
+model.f <- glmer(foul.home ~ foul.diff + score.diff +
+    lead.home + time + offensive + personal +
+    foul.diff:offensive + foul.diff:personal +
+    foul.diff:time + lead.home:time + (1|game) +
+    (1|hometeam) + (1|visitor),
+    family = binomial, data = refdata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev.
+##  game     (Intercept) 0.1846   0.430
+##  hometeam (Intercept) 0.0783   0.280
+##  visitor  (Intercept) 0.0431   0.208
+##  Number of games =  340
+##  Number of hometeams =  39
+##  Number of visitors =  39
+##                      Estimate Std. Error z value
+## (Intercept)         -0.246475   0.133956 -1.8400
+## foul.diff           -0.171469   0.045363 -3.7800
+## score.diff           0.033522   0.008236  4.0702
+## lead.home           -0.150619   0.177204 -0.8500
+## time                -0.008747   0.008560 -1.0218
+## offensive           -0.080795   0.111232 -0.7264
+## personal             0.067200   0.065397  1.0276
+## foul.diff:offensive -0.103574   0.053869 -1.9227
+## foul.diff:personal  -0.055634   0.031948 -1.7414
+## foul.diff:time      -0.008689   0.003274 -2.6540
+## lead.home:time       0.026007   0.012171  2.1368
+##                      Pr(>|z|)
+## (Intercept)         6.577e-02
+## foul.diff           1.569e-04
+## score.diff          4.697e-05
+## lead.home           3.953e-01
+## time                3.069e-01
+## offensive           4.676e-01
+## personal            3.041e-01
+## foul.diff:offensive 5.452e-02
+## foul.diff:personal  8.161e-02
+## foul.diff:time      7.955e-03
+## lead.home:time      3.262e-02
+##  AIC =  6731 ;  BIC =  6822
+\end{RCode}
+
+总体而言，我们看到犯规差有高度显著的负效应——当一队开始比另一队累积更多犯规时，裁判有很强的扯平犯规判罚的倾向。需要控制的重要协变量（因为它们影响犯规判给主队的比值）包括比分差、主队是否领先、上半场剩余时间以及所判犯规的类型。此外，我们看到犯规差的效应取决于所判犯规的类型和半场剩余时间——在半场的较早阶段，以及所判的是进攻犯规和侵人犯规而不是投篮犯规时，扯平犯规判罚的倾向更强。犯规类型的效应支持这样的假设：如果裁判有意或无意地在扯平犯规判罚，这种行为在他们掌握较大裁量权的判罚上会更明显，尤其是进攻犯规（以全凭判断著称），其次是侵人犯规（不影响球员投篮，因此裁判可以选择不判）。这样的证据可以看作一种\term{剂量-反应}{dose response}，因为裁判裁量权的“剂量”越高，犯规差对其判罚的效应就越大。剂量-反应效应为裁判偏向提供了更有力的迹象。
+
+对 2004–2005 年数据的分析（Noecker 和 Roback，2012）表明，当一队大比分领先时，扯平犯规判罚的倾向更强；但在 2009–2010 年的数据中，我们没有发现犯规差与比分差之间存在交互作用的证据，尽管不论犯规差如何，主队大比分领先时犯规都更可能判给主队。
+
+下面是对关键模型参数的具体解释：
+\begin{itemize}
+  \item $\exp(\hat{\alpha}_{0})=\exp(-0.247)=0.781$。在上半场结束时，若比分打平、双方犯规持平、裁判刚判了一次投篮犯规，犯规判给主队的比值为 0.781。换句话说，在这种情形下，只有 43.9\% 的投篮犯规会判给主队。
+  \item $\exp(\hat{\beta}_{0})=\exp(-0.172)=0.842$。另外，$0.842^{-1}=1.188$。犯规差每减小 1（客队相对于主队又多一次犯规），犯规判给主队的比值增加 18.8\%。在控制了比分差和主队是否领先的效应之后，这一解释适用于半场结束时的投篮犯规。
+  \item $\exp(\hat{\gamma}_{0})=\exp(0.034)=1.034$。在控制了犯规差、犯规类型、主队是否领先以及半场剩余时间之后，比分差每增加 1（主队相对于客队又多得 1 分），犯规判给主队的比值增加 3.4\%。主队领先时，裁判更可能把犯规判给主队，反之亦然。注意，比分差的一次变化可能使主队取得领先，因此比分差的效应在 0 处有一个非线性的“跳跃”，跳跃的大小取决于剩余时间（这要涉及对 $\hat{\xi}_{0}$ 的解释）。
+  \item $\exp(\hat{\mu}_{0})=\exp(-0.103)=0.902$。另外，$0.902^{-1}=1.109$。在控制了比分差、主队是否领先和剩余时间之后，如果犯规是进攻犯规而不是投篮犯规，犯规差的效应增大 10.9\%。正如假设的那样，与投篮犯规相比，裁判对进攻犯规掌握更大的裁量权，犯规差对进攻犯规的效应也更大。例如，在半场中间（\texttt{time} $=10$），客队每多一次犯规，投篮犯规判给主队的比值增加 29.6\%，而进攻犯规判给主队的比值增加 43.6\%。
+  \item $\exp(\hat{\nu}_{0})=\exp(-0.056)=0.946$。另外，$0.946^{-1}=1.057$。在控制了比分差、主队是否领先和剩余时间之后，如果犯规是侵人犯规而不是投篮犯规，犯规差的效应增大 5.7\%。正如假设的那样，与投篮犯规相比，裁判对侵人犯规掌握更大的裁量权，犯规差对侵人犯规的效应也更大。例如，在半场中间（\texttt{time} $=10$），客队每多一次犯规，投篮犯规判给主队的比值增加 29.6\%，而侵人犯规判给主队的比值增加 36.9\%。
+  \item $\exp(\hat{\omega}_{0})=\exp(-0.0087)=0.991$。另外，$0.991^{-1}=1.009$。在控制了犯规差、比分差、主队是否领先和犯规类型之后，半场每多剩 1 分钟，犯规差的效应增大 0.9\%。因此，扯平犯规判罚的倾向在比赛的较早阶段最强。例如，在半场中间（\texttt{time} $=10$），客队每多一次犯规，投篮犯规判给主队的比值增加 29.6\%；而在半场结束时（\texttt{time} $=0$），客队每多一次犯规，比值增加 18.8\%。
+  \item $\hat{\sigma}_{u}^{2}=0.185$，即在控制了模型中所有其他协变量之后，对数比值截距在比赛之间的方差。
+\end{itemize}
+
+\begin{rcheck}
+模型 F 的三个方差成分和 11 个固定效应都与书一致（lme4 2.0.1 给出收敛警告，估计值在前 4 位有效数字内相同）。各条解释中的 0.781、43.9\%、18.8\%、3.4\%、10.9\%、29.6\%、43.6\%、5.7\%、36.9\% 和 0.9\% 都能由输出中的系数复算；书中是先把系数取到三位再计算的，用未取整的系数算，个别数字在第三位上差 1（如 0.782、18.7\%）。
+\end{rcheck}
+
+\subsection{随机效应的估计值}
+
+我们的最终模型包含比赛、主队和客队的随机效应，因此模型考虑了来自这三个因素的变异，而不必估计代表具体球队或比赛的固定效应。不过，我们可能有兴趣考察不同球队或比赛所用随机效应的相对水平。随机效应的存在，让不同的球队或比赛可以从不同的犯规判给主队的基线比值出发。换句话说，截距——上半场结束时、比分打平、双方犯规持平、刚判了一次投篮犯规时犯规判给主队的对数比值——要由两支参赛球队和这场比赛本身各自特有的随机效应加以调整。合起来看，比如说主队的那些估计随机效应，应当像我们所假定的那样服从正态分布：以 0 为中心，方差为 $\sigma_{v}^{2}$。于是，有时我们会有兴趣知道哪些球队是典型的（估计随机效应接近 0），哪些落在正态分布的上尾或下尾。
+
+图 11.8 显示了与每个主队相关联的 39 个估计随机效应（参见第 8 章关于经验贝叶斯估计的讨论）。正如所预期的，分布是正态的，标准差接近 $\hat{\sigma}_{v}=0.28$。为了比较各个主队，图 11.9 显示了 39 个主队中每一个的估计随机效应及相应的\term{预测区间}{prediction interval}。尽管每个估计值周围都有很大的不确定性，我们仍然可以看到，例如，DePaul 和 Seton Hall 的犯规判给主队的基线比值高于 Purdue 或 Syracuse。对客队和具体比赛的随机效应，也可以作类似的直方图和预测区间图。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig11-8.pdf}   % book: Figure 11.8
+  \caption{模型 F 中 39 个主队的估计随机效应的直方图。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig11-9.pdf}   % book: Figure 11.9
+  \caption{模型 F 中 39 个主队的估计随机效应及相应的预测区间。}
+\end{figure}
+
+\begin{rcheck}
+39 个主队随机效应估计值的标准差是 0.21，比 $\hat\sigma_v=0.28$ 小。这是经验贝叶斯估计的收缩（第 8 章）：每支球队只有 6–10 场主场比赛，估计值被拉向 0，所以它们的离散程度总小于 $\hat\sigma_v$，二者不必相等。估计值最大的是 DePaul（0.44）、Seton Hall（0.44）和 St.\ John's（0.34），最小的是 Purdue（$-0.45$）、Syracuse（$-0.39$）和 Minnesota（$-0.31$），与图 11.9 一致；39 个 95\% 预测区间中只有 4 个不含 0。
+\end{rcheck}
+
+\begin{supfig}{同一支球队作主队与作客队时的估计随机效应}
+\supgraphic[0.62]{ch11-teamre.pdf}
+横轴是图 11.9 中的主队效应 $\hat v_h$，纵轴是同一支球队作客队时的效应 $\hat w_g$（都是模型 F 的经验贝叶斯估计）。二者的相关系数为 $-0.57$：在主场更常被判犯规的球队（$\hat v_h$ 大），作客队时也更常被判犯规（$\hat w_g$ 小，即犯规较少判给对面的主队）。这提示两个随机效应在很大程度上反映的可能是球队自身的打法（是否容易犯规），而不只是裁判对主客场的偏向。模型 F 假定 $v_h$ 与 $w_g$ 相互独立，没有利用同一支球队两种身份之间的这种联系。
+\end{supfig}

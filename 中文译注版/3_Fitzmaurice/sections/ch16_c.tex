@@ -1,0 +1,80 @@
+\subsection{简单数值示例}
+
+为强化上一节所作的区分，考虑如下简单数值示例。设 $Y_i$ 为二分类响应向量，目标是描述成功对数比值随时间的变化。为简便起见，我们假定除测量时刻外不含其他协变量。含随机变化截距的 logistic 回归模型由下式给出：
+\[
+  \mathrm{logit}\{E(Y_{ij} \mid b_i)\} = \beta_1^* + \beta_2^* t_{ij} + b_i,
+\]
+其中假定 $b_i$ 服从均值为零、方差为 $g_{11} = \mathrm{Var}(b_i)$ 的正态分布。图 16.1 展示了 $E(Y_{ij} \mid b_i)$ 对 $t_{ij}$ 的图形，其中 $b_i$ 是从均值为零、方差为 $g_{11} = 4$ 的正态分布中随机抽取的样本（$\beta_1^* = -1.5$，$\beta_2^* = 0.75$；$t_{ij} \in [-4, 8]$）。图 16.1 同时绘制了在 $b_i$ 分布上取平均得到的边际成功概率曲线。将个体特异的 logistic 曲线与总体平均曲线相比较，明显可见前者的斜率（由 $\beta_2^*$ 决定）比后者的斜率更陡峭。注意，在概率为 0.3 到 0.7 的范围内，logistic 曲线近似呈线性，此时个体特异曲线的斜率比边际成功概率的斜率上升得更快。这进一步印证了如下认识：$\beta^*$ 并不刻画总体响应对数比值的特征，而是描述总体中某个个体成功对数比值的变化。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{把图 16.1 放到 logit 尺度上}
+\supgraphic[0.95]{ch16-logit-scale.pdf}
+参数同图 16.1。(a) 在 logit 尺度上，每个人都是斜率 0.75 的直线；先对 $b_i$ 平均概率再取 logit（蓝线），斜率变小，与 16.3 节的近似 $0.75/\sqrt{1+0.346\times4}=0.486$（绿虚线）几乎重合。(b) 蓝线并不是直线：局部斜率在概率 0.5 处（$t=2$）最小，为 0.454，向两端回升到 0.58。对 logistic 混合效应模型求平均后，边际均值不再服从 logistic 回归，16.3 节的公式给出的是一个平均意义上的斜率。
+\end{supfig}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig16-1.png} % book: Figure 16.1
+  \caption{条件成功概率（点线）与边际成功概率（实线，在随机效应分布上取平均）的比较。}
+\end{figure}
+
+\subsection{案例研究}
+
+本节利用一项针对脑血管供血不足这一疾病的交叉试验安全性数据，重点阐明边际模型与广义线性混合效应模型中回归系数的解释问题。我们分析的变量本身并非试验终点，而是一项潜在副作用。在这项比较积极药物与安慰剂效应的两时期交叉试验中，67 名患者随机分配至两种处理顺序，其中 34 名患者接受安慰剂 $\rightarrow$ 积极药物，33 名患者接受积极药物 $\rightarrow$ 安慰剂。响应变量为二分类变量，指示心电图（ECG）为异常（$Y = 1$）或正常（$Y = 0$）。因此，每名患者都有一个二元二分类响应向量 $Y_i = (Y_{i1}, Y_{i2})'$，其中 $Y_{ij}$ 表示第 $i$ 个研究对象在第 $j$ 个时期的响应（$i = 1, \ldots, 67$；$j = 1, 2$）。表 16.1 以 $2 \times 4$ 列联表的形式汇总了这些数据。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一项比较积极药物与安慰剂效应的两时期交叉试验中关于心电图（ECG）正常（0）或异常（1）的数据} % book: Table 16.1
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{4}{c}{响应（时期 1，时期 2）} \\
+    \cmidrule(lr){2-5}
+    顺序 & $(1, 1)$ & $(1, 0)$ & $(0, 1)$ & $(0, 0)$ \\
+    \midrule
+    顺序 1（$\mathrm{P} \rightarrow \mathrm{A}$） & 6 & 0 & 6 & 22 \\
+    顺序 2（$\mathrm{A} \rightarrow \mathrm{P}$） & 9 & 4 & 2 & 18 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \begin{minipage}{0.9\linewidth}
+    \footnotesize
+    来源：经许可重印自 Jones 和 Kenward（1989）表 3.1。\\
+    注：P：安慰剂；A：积极药物。
+  \end{minipage}
+\end{table}
+
+首先，我们采用边际模型分析这组数据。将响应的边际均值（即 ECG 异常的概率）建模为协变量 $\mathrm{Treatment}_{ij}$（$0 =$ 安慰剂，$1 =$ 积极药物）和 $\mathrm{Period}_{ij}$（$0 =$ 时期 1，$1 =$ 时期 2）的 logistic 函数：
+\[
+  \mathrm{logit}(\mu_{ij}) = \beta_1 + \beta_2\,\mathrm{Treatment}_{ij} + \beta_3\,\mathrm{Period}_{ij}.
+\]
+两个响应之间的个体内关联通过一个共同的对数比值比 $\alpha$ 建模：
+\[
+  \log\mathrm{OR}(Y_{i1}, Y_{i2}) = \log\left\{\frac{\Pr(Y_{i1} = 1, Y_{i2} = 1)\Pr(Y_{i1} = 0, Y_{i2} = 0)}{\Pr(Y_{i1} = 1, Y_{i2} = 0)\Pr(Y_{i1} = 0, Y_{i2} = 1)}\right\} = \alpha.
+\]
+采用 GEE 方法得到的结果列于表 16.2。这些结果表明，积极药物治疗是有害的，提高了心电图异常率。接受积极药物治疗时心电图异常的比值是接受安慰剂时的 1.77 倍（或 $e^{0.57}$）。个体内关联的估计值为 $\widehat{\alpha} = 3.56$，表明存在非常强的正关联。也就是说，若第一个时点心电图异常，则第二个时点心电图异常的比值约为第一个时点心电图正常时的 35 倍。
+
+\begin{table}[htbp]
+  \centering
+  \caption{ECG 数据边际 logistic 回归模型的参数估计值与标准误} % book: Table 16.2
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & $-1.2433$ & 0.2999 & $-4.15$ \\
+    $\mathrm{Treatment}$ & 0.5689 & 0.2335 & 2.44 \\
+    $\mathrm{Period}$ & 0.2951 & 0.2319 & 1.27 \\
+    \addlinespace
+    $\log\mathrm{OR}(\alpha)$ & 3.5617 & 0.8148 & 4.37 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+接下来，我们采用广义线性混合效应模型分析这组数据。具体而言，我们针对给定随机患者效应时响应的条件均值，考虑如下 logistic 回归模型：
+\[
+  \mathrm{logit}\{E(Y_{ij} \mid b_i)\} = \beta_1^* + \beta_2^*\,\mathrm{Treatment}_{ij} + \beta_3^*\,\mathrm{Period}_{ij} + b_i,
+\]
+其中假定随机效应 $b_i$ 服从均值为零、方差为 $\mathrm{Var}(b_i) = g_{11}$ 的正态分布。在该模型中，假定每名患者对心电图异常均具有某种潜在倾向，由 $b_i$ 表示。于是，无论患者的潜在倾向如何，一旦接受积极药物治疗，其心电图异常的比值就会乘以一个共同因子 $e^{\beta_2^*}$。因此，$e^{\beta_2^*}$ 可解释为某位患者接受积极药物治疗与接受安慰剂治疗时心电图异常比值之比。

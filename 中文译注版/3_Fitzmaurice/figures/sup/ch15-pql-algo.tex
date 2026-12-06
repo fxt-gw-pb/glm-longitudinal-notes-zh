@@ -1,0 +1,23 @@
+% 第 15.2--15.3 节：PQL 与 MQL 的迭代。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}\definecolor{okgrey}{HTML}{555555}\definecolor{okorange}{HTML}{E69F00}
+\begin{center}
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!7,inner sep=4pt,align=flush center,text width=5.3cm},
+  ar/.style={-{Stealth[length=5pt]},black!60,thick},
+  lb/.style={font=\footnotesize,align=flush center,text=black!70}]
+\node[box=okgrey] (s0) at (0,0) {起点\\[1pt] \footnotesize 先拟合不含随机效应的\\ 广义线性模型得 $\widehat{\beta}$；$\widehat{b}_i=0$};
+\node[box=okblue] (s1) at (6.3,1.15) {PQL 第 2 步：在 $\widehat{\beta}$、$\widehat{b}_i$ 处展开\\[1pt] \footnotesize $\widehat{\mu}^b_{ij}=g^{-1}(X_{ij}'\widehat{\beta}+Z_{ij}'\widehat{b}_i)$\\ $Y^*_{ij}=\dfrac{Y_{ij}-\widehat{\mu}^b_{ij}}{v(\widehat{\mu}^b_{ij})}+X_{ij}'\widehat{\beta}+Z_{ij}'\widehat{b}_i$};
+\node[box=okorange] (s1m) at (6.3,-1.65) {MQL 第 2 步：在 $\widehat{\beta}$、$b_i=0$ 处展开\\[1pt] \footnotesize $\widehat{\mu}_{ij}=g^{-1}(X_{ij}'\widehat{\beta})$\\ $Y^{**}_{ij}=\dfrac{Y_{ij}-\widehat{\mu}_{ij}}{v(\widehat{\mu}_{ij})}+X_{ij}'\widehat{\beta}$};
+\node[box=okverm] (s2) at (12.6,-0.25) {第 1 步：拟合线性混合效应模型\\[1pt] \footnotesize 把工作响应当作连续响应，\\ 权重 $w_{ij}=v(\cdot)/\phi$，REML\\ 得新的 $\widehat{\beta}$、$\widehat{G}$ 和 $\widehat{b}_i$};
+\node[box=okgreen] (s3) at (12.6,-3.5) {收敛后\\[1pt] \footnotesize PQL：条件均值模型中的 $\beta^*$\\ MQL：边际模型中的 $\beta$};
+\draw[ar] (s0.east) -- ++(0.5,0) |- (s1.west);
+\draw[ar] (s0.east) -- ++(0.5,0) |- (s1m.west);
+\draw[ar] (s1.east) -- ++(0.35,0) |- ([yshift=5pt]s2.west);
+\draw[ar] (s1m.east) -- ++(0.35,0) |- ([yshift=-5pt]s2.west);
+\coordinate (top) at ($(s1.north)+(0,0.5)$);
+\draw[ar] (s2.north) |- node[lb,pos=0.75,above] {$\widehat{\beta}$ 还在变：用新估计值重算工作响应} (top) -- (s1.north);
+\draw[ar] (s2.south) -- node[lb,right] {$\widehat{\beta}$ 不再变} (s3.north);
+\node[lb,text width=7.4cm,align=left] at (2.2,-4.05) {MQL 的工作响应不含 $\widehat{b}_i$，第 1 步算出的 $\widehat{b}_i$ 不回到第 2 步；随机效应只起“工作协方差”的作用，所以 MQL 估计的是边际模型的参数。};
+\end{tikzpicture}}
+\end{center}

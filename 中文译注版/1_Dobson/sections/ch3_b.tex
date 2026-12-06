@@ -1,0 +1,197 @@
+\subsection{指数族分布的性质}
+
+需要求出 $a(Y)$ 的期望值和方差表达式。为此，可利用以下结论：只要积分与求导的次序可以交换，这些结论对任意概率密度函数均成立。由概率密度函数的定义，曲线下的面积为 1，因此
+\begin{equation}
+  \int f(y; \theta)\,dy = 1, \tag{3.4}
+\end{equation}
+其中积分遍及 $y$ 的所有可能取值。（如果随机变量 $Y$ 是离散的，则用求和代替积分。）
+
+将式 (3.4) 两边关于 $\theta$ 求导，可得
+\begin{equation}
+  \frac{d}{d\theta} \int f(y; \theta)\,dy = \frac{d}{d\theta} 1 = 0. \tag{3.5}
+\end{equation}
+
+如果交换第一项中积分与求导的次序，式 (3.5) 变为
+\begin{equation}
+  \int \frac{df(y; \theta)}{d\theta}\,dy = 0. \tag{3.6}
+\end{equation}
+
+类似地，如果将式 (3.4) 关于 $\theta$ 求两次导，并交换积分与求导的次序，可得
+\begin{equation}
+  \int \frac{d^2 f(y; \theta)}{d\theta^2}\,dy = 0. \tag{3.7}
+\end{equation}
+
+现在可以将这些结论应用于指数族分布。由式 (3.3)，
+\[
+  f(y; \theta) = \exp [a(y)b(\theta) + c(\theta) + d(y)],
+\]
+因此
+\[
+  \frac{df(y; \theta)}{d\theta} = [a(y)b'(\theta) + c'(\theta)] f(y; \theta).
+\]
+由式 (3.6)，
+\[
+  \int [a(y)b'(\theta) + c'(\theta)] f(y; \theta)\,dy = 0.
+\]
+上式可以化简为
+\begin{equation}
+  b'(\theta)\mathrm{E}[a(Y)] + c'(\theta) = 0 \tag{3.8}
+\end{equation}
+因为按期望值的定义有 $\int a(y)f(y; \theta)\,dy = \mathrm{E}[a(Y)]$，且由式 (3.4) 有 $\int c'(\theta)f(y; \theta)\,dy = c'(\theta)$。整理式 (3.8) 可得
+\begin{equation}
+  \mathrm{E}[a(Y)] = -c'(\theta)/b'(\theta). \tag{3.9}
+\end{equation}
+
+用类似的推导可以求得 $\mathrm{var}[a(Y)]$：
+\begin{equation}
+  \frac{d^2 f(y; \theta)}{d\theta^2} = [a(y)b''(\theta) + c''(\theta)] f(y; \theta) + [a(y)b'(\theta) + c'(\theta)]^2 f(y; \theta) \tag{3.10}
+\end{equation}
+利用式 (3.9)，可将式 (3.10) 右边第二项改写为
+\[
+  [b'(\theta)]^2 \{a(y) - \mathrm{E}[a(Y)]\}^2 f(y; \theta).
+\]
+于是，由式 (3.7) 可得
+\begin{equation}
+  \int \frac{d^2 f(y; \theta)}{d\theta^2}\,dy = b''(\theta)\mathrm{E}[a(Y)] + c''(\theta) + [b'(\theta)]^2 \mathrm{var}[a(Y)] = 0 \tag{3.11}
+\end{equation}
+因为按定义有 $\int \{a(y) - \mathrm{E}[a(Y)]\}^2 f(y; \theta)\,dy = \mathrm{var}[a(Y)]$。
+
+整理式 (3.11) 并代入式 (3.9)，可得
+\begin{equation}
+  \mathrm{var}[a(Y)] = \frac{b''(\theta)c'(\theta) - c''(\theta)b'(\theta)}{[b'(\theta)]^3}. \tag{3.12}
+\end{equation}
+
+对 Poisson 分布、正态分布和二项分布，容易验证式 (3.9) 和 (3.12)（见习题 3.4），并可用它们求得指数族中其他分布的期望值和方差。
+
+此外，还需要对数似然函数导数的期望值和方差表达式。由式 (3.3)，指数族中分布的对数似然函数为
+\[
+  l(\theta; y) = a(y)b(\theta) + c(\theta) + d(y).
+\]
+$l(\theta; y)$ 关于 $\theta$ 的导数为
+\[
+  U(\theta; y) = \frac{dl(\theta; y)}{d\theta} = a(y)b'(\theta) + c'(\theta).
+\]
+
+函数 $U$ 称为\term{得分统计量}{score statistic}。由于它依赖于 $y$，可将其视为随机变量，即
+\begin{equation}
+  U = a(Y)b'(\theta) + c'(\theta). \tag{3.13}
+\end{equation}
+
+其期望值为
+\[
+  \mathrm{E}(U) = b'(\theta)\mathrm{E}[a(Y)] + c'(\theta).
+\]
+由式 (3.9)，
+\begin{equation}
+  \mathrm{E}(U) = b'(\theta)\left[-\frac{c'(\theta)}{b'(\theta)}\right] + c'(\theta) = 0. \tag{3.14}
+\end{equation}
+
+$U$ 的方差称为\term{信息}{information}，记为 $\mathfrak{I}$。利用随机变量线性变换的方差公式（见式 (1.3) 和 (3.13)），有
+\[
+  \mathfrak{I} = \mathrm{var}(U) = [b'(\theta)]^2 \mathrm{var}[a(Y)].
+\]
+代入式 (3.12)，可得
+\begin{equation}
+  \mathrm{var}(U) = \frac{b''(\theta)c'(\theta)}{b'(\theta)} - c''(\theta). \tag{3.15}
+\end{equation}
+
+得分统计量 $U$ 用于广义线性模型中参数值的推断（见第 5 章）。
+
+后文还将用到 $U$ 的另一条性质：
+\begin{equation}
+  \mathrm{var}(U) = \mathrm{E}(U^2) = -\mathrm{E}(U'). \tag{3.16}
+\end{equation}
+
+第一个等式由对任意随机变量均成立的一般结论
+\[
+  \mathrm{var}(X) = \mathrm{E}(X^2) - [\mathrm{E}(X)]^2
+\]
+以及式 (3.14) 给出的 $\mathrm{E}(U) = 0$ 得出。为得到第二个等式，将 $U$ 关于 $\theta$ 求导；由式 (3.13)，
+\[
+  U' = \frac{dU}{d\theta} = a(Y)b''(\theta) + c''(\theta).
+\]
+因此，$U'$ 的期望值为
+\begin{align}
+  \mathrm{E}(U') &= b''(\theta)\mathrm{E}[a(Y)] + c''(\theta) \notag \\
+  &= b''(\theta)\left[-\frac{c'(\theta)}{b'(\theta)}\right] + c''(\theta) \tag{3.17} \\
+  &= -\mathrm{var}(U) = -\mathfrak{I} \notag
+\end{align}
+这是先代入式 (3.9)、再利用式 (3.15) 得到的。
+
+\begin{supfig}{得分统计量 $U$ 是随机变量（模拟数据）}
+\supgraphic[0.95]{ch3-score.pdf}
+从 $\mathrm{Po}(\theta_0=5)$ 各抽 25 个样本，（a）每个样本 $N=8$ 个观测，（b）每个样本 $N=40$ 个观测。灰线是每个样本的对数似然（都减去它在 $\theta_0$ 处的值，所以都过同一点），蓝色短线是它们在 $\theta_0$ 处的切线，斜率就是这个样本的 $U$。切线有正有负，平均在 0 附近，即 $\mathrm{E}(U)=0$；它们的散开程度就是 $\mathrm{var}(U)=\mathfrak{I}$。$N$ 大时曲线更弯（$-\mathrm{E}(U')$ 更大），切线散得更开，而各样本的最大值点 $\hat\theta$（顶部红色短竖线）反而更集中：信息越大，估计越准。$N$ 个独立观测的得分相加，所以 $\mathfrak{I}=N/\theta_0$。
+\end{supfig}
+
+\subsection{广义线性模型}
+
+Nelder 和 Wedderburn（1972）借助广义线性模型的思想，阐明了众多统计方法的统一性。该模型由一组相互独立的随机变量 $Y_1, \ldots, Y_N$ 定义，每个 $Y_i$ 均服从指数族中的分布，并具有以下性质：
+\begin{enumerate}
+  \item 每个 $Y_i$ 的分布均具有典则形式，且只依赖于单个参数 $\theta_i$（各 $\theta_i$ 不必全部相同）；因此，
+  \[
+    f(y_i; \theta_i) = \exp[y_i b_i(\theta_i) + c_i(\theta_i) + d_i(y_i)].
+  \]
+
+  \item 所有 $Y_i$ 的分布形式相同（例如，全部为正态分布或全部为二项分布），因此不需要 $b$、$c$ 和 $d$ 的下标。
+\end{enumerate}
+
+因此，$Y_1, \ldots, Y_N$ 的联合概率密度函数为
+\begin{align}
+  f(y_1, \ldots, y_N; \theta_1, \ldots, \theta_N) &= \prod_{i=1}^{N} \exp[y_i b(\theta_i) + c(\theta_i) + d(y_i)] \tag{3.18} \\
+  &= \exp\left[\sum_{i=1}^{N} y_i b(\theta_i) + \sum_{i=1}^{N} c(\theta_i) + \sum_{i=1}^{N} d(y_i)\right]. \tag{3.19}
+\end{align}
+
+参数 $\theta_i$ 通常并非直接关注的对象（因为每个观测可能都对应一个 $\theta_i$）。在模型设定中，我们通常关心一组数量更少的参数 $\beta_1, \ldots, \beta_p$（其中 $p < N$）。设 $\mathrm{E}(Y_i) = \mu_i$，其中 $\mu_i$ 是 $\theta_i$ 的某个函数。对于广义线性模型，存在 $\mu_i$ 的某个变换，使得
+\[
+  g(\mu_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}.
+\]
+在此方程中：
+\begin{enumerate}[label=\alph*.]
+  \item $g$ 是单调可微函数，称为连接函数；即它随 $\mu_i$ 保持平坦、递增或递减，而不能对某些 $\mu_i$ 值递增、对另一些值递减。
+
+  \item 向量 $\mathbf{x}_i$ 是由解释变量（协变量以及表示因子水平的哑变量）构成的 $p \times 1$ 向量，
+  \[
+    \mathbf{x}_i = \begin{bmatrix} x_{i1} \\ \vdots \\ x_{ip} \end{bmatrix}
+    \quad \text{因此} \quad
+    \mathbf{x}_i^{\mathrm{T}} = \begin{bmatrix} x_{i1} & \cdots & x_{ip} \end{bmatrix}
+  \]
+  且
+
+  \item $\boldsymbol{\beta}$ 是 $p \times 1$ 参数向量 $\boldsymbol{\beta} = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_p \end{bmatrix}$。
+\end{enumerate}
+向量 $\mathbf{x}_i^{\mathrm{T}}$ 是设计矩阵 $\mathbf{X}$ 的第 $i$ 行。
+
+因此，广义线性模型包含三个组成部分：
+\begin{enumerate}
+  \item 响应变量 $Y_1, \ldots, Y_N$，假定它们服从指数族中的同一种分布；
+
+  \item 一组参数 $\boldsymbol{\beta}$ 以及解释变量
+  \[
+    \mathbf{X} = \begin{bmatrix}
+      \mathbf{x}_1^{\mathrm{T}} \\
+      \vdots \\
+      \mathbf{x}_N^{\mathrm{T}}
+    \end{bmatrix} = \begin{bmatrix}
+      x_{11} & \ldots & x_{1p} \\
+      \vdots &        & \vdots \\
+      x_{N1} & \ldots & x_{Np}
+    \end{bmatrix};
+  \]
+
+  \item 单调连接函数 $g$，使得
+  \[
+    g(\mu_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta},
+  \]
+  其中
+  \[
+    \mu_i = \mathrm{E}(Y_i).
+  \]
+\end{enumerate}
+
+本章最后给出三个广义线性模型的例子。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{广义线性模型的三个组成部分，以及 3.5 节的三个例子}
+\input{figures/sup/ch3-glm.tex}
+解释变量和参数组合成线性成分 $\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}$，连接函数把它和响应变量的期望 $\mu_i$ 联系起来，$Y_i$ 围绕 $\mu_i$ 按指定的指数族分布取值。连接函数还需要能从 $g(\mu_i)$ 唯一地反解出 $\mu_i$，所以实际使用的都是严格单调的函数，不能有平的一段；上文“平坦”的说法不够严格。
+\end{supfig}

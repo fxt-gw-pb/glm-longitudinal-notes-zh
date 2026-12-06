@@ -1,0 +1,64 @@
+\subsection{延伸阅读}
+
+Allison（2005）就纵向数据固定效应模型提供了一份极为清晰、条理分明的指南，并给出大量用标准统计软件实现这些方法的示例。Ware 等（1990）通俗易懂地讨论了分别纳入年龄增长横断面效应与纵向效应参数的纵向数据回归模型；关于纵向效应与横断面效应之间差异的讨论，另见 Louis 等（1986）。Neuhaus 和 Kalbfleisch（1998）以及 Neuhaus（2001）在更广泛的群内相关数据背景下讨论了类似问题；关于在群内相关数据分析中分解群间与群内效应的讨论，另见 Berlin 等（1999）以及 Begg 和 Parides（2003）。
+
+\paragraph{文献评注}
+
+Hausman（1978）详细阐述了“Hausman 检验”的推导。由于极为相似的方法最早由 Durbin（1954）提出，并由 Wu（1973）独立提出，基于比较两组参数估计值的检验也称为“Durbin--Wu--Hausman”检验。
+
+Scott 和 Holt（1982）讨论了式 (9.3) 和 (9.4) 中权重的统计学依据；Maddala（1971）发表于计量经济学文献的一篇颇具影响力的论文中，也可找到用于个体间和个体内估计量的密切相关权重表达式。
+
+\subsection*{习题}
+\addcontentsline{toc}{subsection}{习题}
+
+\begin{enumerate}[label=\textbf{9.\arabic*}, leftmargin=*]
+  \item 1980 年至 1992 年间，美国疾病控制中心（CDC）在佐治亚州开展了一项研究，获取了同一母亲多次活产的链接数据（Adams 等，1997）。我们关注其中一个数据子集，限定为识别出五次分娩的 878 名母亲；该数据源自 Neuhaus 和 Kalbfleisch（1998），亦见于 Pan（2002）以及 Rabe-Hesketh 和 Skrondal（2008）的报告。分析的主要目标是确定母亲年龄（母亲每次分娩时的年龄）对婴儿出生体重的影响。注意，由于每位母亲都有五次婴儿分娩，且每次分娩时母亲年龄不同，因此母亲年龄是个体内或时变协变量。
+
+  原始数据存储于外部文件：\texttt{birthwt.dat}
+
+  数据集的每一行包含以下 5 个变量：
+
+  MID\quad Order\quad Wt\quad Age\quad CID
+
+  \emph{注}：结局变量 Wt 记录婴儿出生体重（以克为单位测量）。变量 Order 表示婴儿的出生次序（编码为 1--5）。变量 Age 是所记录五次分娩中每次分娩时母亲的年龄（单位：岁）。最后，变量 MID 和 CID 分别表示母亲和儿童的编号（ID）。
+
+  \begin{enumerate}[label=\textbf{9.1.\arabic*}, leftmargin=*]
+    \item 设 $Y_{ij}$ 表示第 $i$ 位母亲第 $j$ 名婴儿的出生体重（单位：克），$\mathrm{Age}_{ij}$ 表示第 $i$ 位母亲生育第 $j$ 名婴儿时的年龄（$i = 1, \ldots, 878$；$j = 1, \ldots, 5$）。拟合以下包含母亲年龄线性趋势和随机变化截距的标准混合效应模型：
+    \[
+      Y_{ij} = \beta_1 + \beta_2\,\mathrm{Age}_{ij} + b_i + \epsilon_{ij},
+    \]
+    其中 $b_i \sim N(0, \sigma_b^2)$ 且 $\epsilon_{ij} \sim N(0, \sigma_\epsilon^2)$。
+
+    \item 根据习题 9.1.1 的分析结果，是否有证据表明婴儿出生体重与母亲年龄之间存在关联？给出支持你结论的结果。
+
+    \item $\widehat{\beta}_2$ 的解释是什么？
+
+    \item 为对该数据作固定效应分析，拟合以下包含母亲年龄线性趋势的固定效应模型：
+    \[
+      Y_{ij} = \beta_1 + \beta_2^{(FE)}\,\mathrm{Age}_{ij} + \alpha_i + \epsilon_{ij},
+    \]
+    其中 $\alpha_i$ 视为固定效应而非随机效应，且 $\epsilon_{ij} \sim N(0, \sigma_\epsilon^2)$。
+
+    \item 根据习题 9.1.4 的分析结果，是否有证据表明婴儿出生体重与母亲年龄之间存在关联？给出支持你结论的结果。
+
+    \item $\widehat{\beta}_2^{(FE)}$ 的解释是什么？
+
+    \item 比较并对照习题 9.1.1 中混合效应模型得到的 $\widehat{\beta}_2$ 与习题 9.1.4 中固定效应模型得到的 $\widehat{\beta}_2^{(FE)}$。解释二者为何可能不同。
+
+    \item 考虑对该数据作混合效应模型分析，使模型能够分别估计母亲年龄对婴儿出生体重的横断面效应与纵向效应。拟合如下混合效应模型，对母亲年龄的\emph{横断面}（C）效应和\emph{纵向}（L）效应分别设定线性趋势：
+    \[
+      Y_{ij} = \beta_1 + \beta_2^{(C)}\,\overline{\mathrm{Age}}_i + \beta_2^{(L)}(\mathrm{Age}_{ij} - \overline{\mathrm{Age}}_i) + b_i + \epsilon_{ij},
+    \]
+    其中 $b_i \sim N(0, \sigma_b^2)$ 且 $\epsilon_{ij} \sim N(0, \sigma_\epsilon^2)$。
+
+    \item $\widehat{\beta}_2^{(C)}$ 的解释是什么？
+
+    \item $\widehat{\beta}_2^{(L)}$ 的解释是什么？
+
+    \item 比较并对照 $\widehat{\beta}_2^{(C)}$ 和 $\widehat{\beta}_2^{(L)}$。解释二者为何可能不同。
+
+    \item 构造针对 $\mathrm{H}_0\colon \beta_2^{(C)} = \beta_2^{(L)}$ 的正式检验；该检验既可以基于 Wald 检验，也可以通过比较嵌套模型构造似然比检验。你能得出什么结论？
+
+    \item 将 $\widehat{\beta}_2^{(C)}$ 和 $\widehat{\beta}_2^{(L)}$ 与习题 9.1.1 中混合效应模型得到的 $\widehat{\beta}_2$ 及习题 9.1.4 中固定效应模型得到的 $\widehat{\beta}_2^{(FE)}$ 比较并对照。
+  \end{enumerate}
+\end{enumerate}

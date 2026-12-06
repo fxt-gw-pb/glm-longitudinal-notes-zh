@@ -1,0 +1,734 @@
+# 三卷共用术语表 v0.6（2026-12-02，S01 建立；S02 加入 Roback 第 2–3 章、S03 加入 Dobson 第 2 章、S04 加入 Dobson 第 3–4 章、S05 加入第 5 章新术语；S06 加入第 6 章；S07 加入第 7 章；S08 加入第 8–9 章；S09 加入第 11 章与后记；S11 加入 Roback 第 9 章）
+# en: 英文；zh: 本项目统一译名；avoid: 不要使用的译名；note: 说明
+# 新术语不要自造：译稿中写 % @newterm: English -> 建议译名，由 Claude 合并进本表。
+# 与《生存分析译注》保持一致的译名：极大似然、得分、比值比、偏差（残差）、连接、稳健方差、三明治估计量、协变量。
+
+terms:
+# ---- 模型与变量 ----
+- {en: "generalized linear model (GLM)", zh: "广义线性模型", avoid: []}
+- {en: "general linear model", zh: "一般线性模型", avoid: ["普通线性模型"]}
+- {en: "linear model", zh: "线性模型", avoid: []}
+- {en: "statistical model / modelling", zh: "统计模型／统计建模", avoid: []}
+- {en: "response variable", zh: "响应变量", avoid: ["反应变量", "应变量"]}
+- {en: "outcome", zh: "结局（变量）", avoid: []}
+- {en: "explanatory variable", zh: "解释变量", avoid: ["说明变量"]}
+- {en: "predictor", zh: "预测变量", avoid: []}
+- {en: "covariate", zh: "协变量", avoid: []}
+- {en: "dependent / independent variable", zh: "因变量／自变量", avoid: []}
+- {en: "continuous / categorical / binary variable", zh: "连续／分类／二分类变量", avoid: ["二元变量"]}
+- {en: "nominal / ordinal", zh: "名义／有序", avoid: ["定类", "定序"]}
+- {en: "factor; level (of a factor)", zh: "因子；（因子的）水平", avoid: []}
+- {en: "dummy variable", zh: "哑变量", avoid: ["虚拟变量"]}
+- {en: "indicator variable", zh: "指示变量", avoid: []}
+- {en: "design matrix", zh: "设计矩阵", avoid: []}
+- {en: "parameter; parameter vector", zh: "参数；参数向量", avoid: []}
+- {en: "nuisance parameter", zh: "多余参数", avoid: ["讨厌参数", "冗余参数"]}
+- {en: "linear predictor", zh: "线性预测子", avoid: ["线性预测器"]}
+- {en: "link function", zh: "连接函数", avoid: ["联系函数", "链接函数"]}
+- {en: "canonical link", zh: "典则连接", avoid: ["标准连接", "规范连接"]}
+- {en: "identity / log / logit / probit link", zh: "恒等／对数／logit／probit 连接", avoid: []}
+- {en: "exponential family", zh: "指数族", avoid: ["指数分布族"]}
+- {en: "canonical form", zh: "典则形式", avoid: ["标准形式"]}
+- {en: "natural parameter", zh: "自然参数", avoid: []}
+- {en: "dispersion parameter", zh: "离散参数", avoid: ["散度参数"]}
+- {en: "scale parameter", zh: "尺度参数", avoid: []}
+- {en: "saturated / maximal model", zh: "饱和模型／最大模型", avoid: []}
+- {en: "minimal model", zh: "最小模型", avoid: []}
+- {en: "null model", zh: "零模型", avoid: []}
+- {en: "nested models", zh: "嵌套模型", avoid: []}
+- {en: "main effect; interaction", zh: "主效应；交互作用", avoid: ["交互效应"]}
+- {en: "corner point constraint", zh: "角点约束", avoid: []}
+- {en: "sum-to-zero constraint", zh: "和为零约束", avoid: []}
+- {en: "analysis of variance (ANOVA)", zh: "方差分析", avoid: []}
+- {en: "analysis of covariance (ANCOVA)", zh: "协方差分析", avoid: []}
+- {en: "multiple linear regression", zh: "多重线性回归", avoid: ["多元线性回归"]}
+- {en: "logistic regression", zh: "logistic 回归", avoid: ["逻辑回归", "逻辑斯谛回归"]}
+- {en: "Poisson regression", zh: "Poisson 回归", avoid: ["泊松回归"]}
+- {en: "log-linear model", zh: "对数线性模型", avoid: []}
+- {en: "contingency table", zh: "列联表", avoid: []}
+- {en: "dose-response model", zh: "剂量-反应模型", avoid: []}
+- {en: "proportional odds model", zh: "比例优势模型", avoid: ["比例比数模型"]}
+- {en: "odds; odds ratio (OR)", zh: "比值；比值比", avoid: ["优势比", "胜算比"]}
+- {en: "prevalence ratio", zh: "患病率比", avoid: []}
+- {en: "relative risk", zh: "相对危险度", avoid: []}
+- {en: "offset", zh: "偏移量", avoid: ["补偿项"]}
+- {en: "overdispersion", zh: "过度离散", avoid: ["过离散", "超离散"]}
+- {en: "non-linear association", zh: "非线性关联", avoid: []}
+- {en: "fractional polynomial", zh: "分数多项式", avoid: []}
+- {en: "model selection", zh: "模型选择", avoid: []}
+# ---- 概率与分布 ----
+- {en: "random variable", zh: "随机变量", avoid: []}
+- {en: "probability distribution", zh: "概率分布", avoid: []}
+- {en: "probability density function", zh: "概率密度函数", avoid: []}
+- {en: "joint distribution", zh: "联合分布", avoid: []}
+- {en: "expected value; expectation", zh: "期望值；期望", avoid: []}
+- {en: "variance; covariance; correlation", zh: "方差；协方差；相关", avoid: []}
+- {en: "variance-covariance matrix", zh: "方差-协方差矩阵", avoid: []}
+- {en: "independent; independently and identically distributed", zh: "独立；独立同分布", avoid: []}
+- {en: "Normal distribution; standard Normal distribution", zh: "正态分布；标准正态分布", avoid: []}
+- {en: "multivariate Normal distribution", zh: "多元正态分布", avoid: []}
+- {en: "chi-squared distribution", zh: "卡方分布", avoid: ["χ平方分布"], note: "公式里照写 \\chi^2"}
+- {en: "central / non-central (distribution)", zh: "中心／非中心（分布）", avoid: []}
+- {en: "non-centrality parameter", zh: "非中心参数", avoid: []}
+- {en: "degrees of freedom", zh: "自由度", avoid: []}
+- {en: "t-distribution; F-distribution", zh: "t 分布；F 分布", avoid: []}
+- {en: "binomial / multinomial distribution", zh: "二项分布／多项分布", avoid: []}
+- {en: "Poisson / exponential / gamma / Weibull distribution", zh: "Poisson 分布／指数分布／gamma 分布／Weibull 分布", avoid: ["泊松分布", "伽马分布", "威布尔分布"]}
+- {en: "negative binomial distribution", zh: "负二项分布", avoid: []}
+- {en: "Bernoulli distribution", zh: "Bernoulli 分布", avoid: ["伯努利分布"]}
+- {en: "quadratic form", zh: "二次型", avoid: []}
+- {en: "linear combination", zh: "线性组合", avoid: []}
+- {en: "positive definite; idempotent; rank; trace", zh: "正定；幂等；秩；迹", avoid: []}
+- {en: "transpose; inverse", zh: "转置；逆", avoid: []}
+# ---- 估计与推断 ----
+- {en: "estimator; estimate", zh: "估计量；估计值", avoid: []}
+- {en: "likelihood function; log-likelihood function", zh: "似然函数；对数似然函数", avoid: []}
+- {en: "maximum likelihood estimation / estimator (MLE)", zh: "极大似然估计（量）", avoid: ["最大似然估计"]}
+- {en: "method of least squares; least squares estimation", zh: "最小二乘法；最小二乘估计", avoid: []}
+- {en: "weighted least squares", zh: "加权最小二乘", avoid: []}
+- {en: "iteratively (re)weighted least squares", zh: "迭代加权最小二乘", avoid: ["迭代重加权最小二乘"]}
+- {en: "Newton-Raphson method", zh: "Newton-Raphson 法", avoid: ["牛顿-拉弗森法"]}
+- {en: "method of scoring; Fisher scoring", zh: "得分法；Fisher 得分法", avoid: ["记分法"]}
+- {en: "score; score statistic", zh: "得分；得分统计量", avoid: ["记分", "分值统计量"]}
+- {en: "information matrix; Fisher information", zh: "信息矩阵；Fisher 信息", avoid: []}
+- {en: "sampling distribution", zh: "抽样分布", avoid: []}
+- {en: "asymptotic", zh: "渐近", avoid: ["渐进"]}
+- {en: "Taylor series approximation", zh: "Taylor 级数近似", avoid: ["泰勒级数近似"]}
+- {en: "Wald statistic", zh: "Wald 统计量", avoid: []}
+- {en: "likelihood ratio (statistic)", zh: "似然比（统计量）", avoid: []}
+- {en: "deviance; scaled deviance", zh: "偏差；尺度化偏差", avoid: ["离差", "偏离度"]}
+- {en: "goodness of fit", zh: "拟合优度", avoid: []}
+- {en: "hypothesis test; null / alternative hypothesis", zh: "假设检验；原假设／备择假设", avoid: ["零假设"]}
+- {en: "significance level; p-value", zh: "显著性水平；P 值", avoid: []}
+- {en: "confidence interval", zh: "置信区间", avoid: []}
+- {en: "bisection method", zh: "二分法", avoid: []}
+- {en: "numerical optimization", zh: "数值优化", avoid: []}
+- {en: "Bayesian / frequentist", zh: "贝叶斯／频率学派", avoid: []}
+# ---- 模型诊断 ----
+- {en: "residual; standardized residual", zh: "残差；标准化残差", avoid: []}
+- {en: "Pearson residual; deviance residual", zh: "Pearson 残差；偏差残差", avoid: []}
+- {en: "fitted value", zh: "拟合值", avoid: []}
+- {en: "leverage; influence; outlier", zh: "杠杆值；影响；离群值", avoid: ["异常值"]}
+- {en: "Cook's distance", zh: "Cook 距离", avoid: []}
+- {en: "model checking / diagnostics", zh: "模型检查／诊断", avoid: []}
+- {en: "exploratory data analysis", zh: "探索性数据分析", avoid: []}
+# ---- 研究设计与数据 ----
+- {en: "observational study; experiment; randomized controlled trial", zh: "观察性研究；试验；随机对照试验", avoid: []}
+- {en: "cross-sectional; cohort; case-control", zh: "横断面；队列；病例对照", avoid: []}
+- {en: "clustered data", zh: "聚集数据", avoid: ["整群数据"]}
+- {en: "longitudinal data", zh: "纵向数据", avoid: []}
+- {en: "repeated measures", zh: "重复测量", avoid: []}
+- {en: "multilevel model; level 1 / level 2", zh: "多层模型；第 1 层／第 2 层", avoid: [], note: "医学统计中也称多水平模型，首次出现可在 \\term 里注明"}
+- {en: "fixed effect; random effect", zh: "固定效应；随机效应", avoid: []}
+- {en: "mixed (effects) model", zh: "混合（效应）模型", avoid: []}
+- {en: "marginal model", zh: "边际模型", avoid: ["边缘模型"]}
+- {en: "generalized estimating equations (GEE)", zh: "广义估计方程", avoid: []}
+- {en: "working correlation", zh: "工作相关（矩阵）", avoid: []}
+- {en: "robust (sandwich) variance estimator", zh: "稳健（三明治）方差估计量", avoid: []}
+- {en: "exchangeable / unstructured / autoregressive (correlation)", zh: "可交换／非结构化／自回归（相关）", avoid: ["等相关"]}
+- {en: "intraclass correlation (coefficient)", zh: "组内相关（系数）", avoid: []}
+- {en: "missing data; dropout", zh: "缺失数据；脱落", avoid: []}
+# ---- S01 新增（Dobson 第 1 章）----
+- {en: "asymptotic efficiency", zh: "渐近有效性", avoid: []}
+- {en: "asymptotic normality", zh: "渐近正态性", avoid: []}
+- {en: "binary / dichotomous / binomial (variable)", zh: "二分类／二分／二项（变量）", avoid: []}
+- {en: "polychotomous / polytomous / multinomial (variable)", zh: "多分类／多分／多项（变量）", avoid: []}
+- {en: "bioassay", zh: "生物测定", avoid: []}
+- {en: "Central Limit Theorem", zh: "中心极限定理", avoid: []}
+- {en: "cluster sampling", zh: "整群抽样", avoid: []}
+- {en: "Cochran's theorem", zh: "Cochran 定理", avoid: []}
+- {en: "consistency", zh: "相合性", avoid: []}
+- {en: "correlated data", zh: "相关数据", avoid: []}
+- {en: "correlation coefficient", zh: "相关系数", avoid: []}
+- {en: "count; frequency", zh: "计数；频数", avoid: []}
+- {en: "discrete variable", zh: "离散变量", avoid: []}
+- {en: "exposure (variable)", zh: "暴露（变量）", avoid: []}
+- {en: "failure time", zh: "失效时间", avoid: []}
+- {en: "generalized inverse", zh: "广义逆", avoid: []}
+- {en: "global minimum; local maximum / minimum", zh: "全局最小值；局部极大值／极小值", avoid: []}
+- {en: "interval scale; ratio scale", zh: "区间尺度；比率尺度", avoid: []}
+- {en: "invariance property", zh: "不变性", avoid: []}
+- {en: "linearly independent", zh: "线性无关", avoid: []}
+- {en: "Markov chain", zh: "马尔可夫链", avoid: []}
+- {en: "Markov chain Monte Carlo (MCMC)", zh: "马尔可夫链蒙特卡罗", avoid: []}
+- {en: "mean vector", zh: "均值向量", avoid: []}
+- {en: "multiple regression", zh: "多重回归", avoid: []}
+- {en: "negative definite", zh: "负定", avoid: []}
+- {en: "nominal (multinomial) logistic regression", zh: "名义 logistic 回归", avoid: []}
+- {en: "ordinal logistic regression", zh: "有序 logistic 回归", avoid: []}
+- {en: "non-singular / singular", zh: "非奇异／奇异", avoid: []}
+- {en: "parameter space", zh: "参数空间", avoid: []}
+- {en: "parsimony", zh: "简约性", avoid: []}
+- {en: "probability mass function", zh: "概率质量函数", avoid: []}
+- {en: "probit analysis", zh: "probit 分析", avoid: []}
+- {en: "quantitative / qualitative", zh: "定量／定性", avoid: []}
+- {en: "random vector", zh: "随机向量", avoid: []}
+- {en: "realization", zh: "实现值", avoid: []}
+- {en: "reproducibility crisis", zh: "可重复性危机", avoid: []}
+- {en: "reproductive property", zh: "再生性", avoid: []}
+- {en: "simple linear regression", zh: "简单线性回归", avoid: []}
+- {en: "square root matrix", zh: "平方根矩阵", avoid: []}
+- {en: "sufficiency", zh: "充分性", avoid: []}
+- {en: "survival analysis", zh: "生存分析", avoid: []}
+- {en: "symmetric matrix", zh: "对称矩阵", avoid: []}
+- {en: "test statistic", zh: "检验统计量", avoid: []}
+- {en: "Wishart distribution", zh: "Wishart 分布", avoid: []}
+
+# ---- S02 新增（Roback 第 2–3 章）----
+- {en: "Akaike information criterion (AIC)", zh: "赤池信息准则（AIC）", avoid: []}
+- {en: "Bayesian information criterion (BIC); Schwarz's Bayesian criterion (SBC)", zh: "贝叶斯信息准则（BIC）；Schwarz 贝叶斯准则（SBC）", avoid: []}
+- {en: "information criteria", zh: "信息准则", avoid: []}
+- {en: "likelihood ratio test (LRT)", zh: "似然比检验（LRT）", avoid: []}
+- {en: "larger (full) model; reduced model", zh: "较大（全）模型；简化模型", avoid: []}
+- {en: "non-nested models", zh: "非嵌套模型", avoid: []}
+- {en: "extra-sum-of-squares F test", zh: "额外平方和 F 检验", avoid: []}
+- {en: "F-ratio", zh: "F 比", avoid: []}
+- {en: "likelihood contribution", zh: "似然贡献", avoid: []}
+- {en: "likelihood principle; principle of maximum likelihood", zh: "似然原理；极大似然原理", avoid: []}
+- {en: "grid search", zh: "网格搜索", avoid: ["格点搜索"]}
+- {en: "point estimate", zh: "点估计（值）", avoid: []}
+- {en: "unbiased", zh: "无偏", avoid: []}
+- {en: "mean squared error", zh: "均方误差", avoid: []}
+- {en: "converge in probability", zh: "依概率收敛", avoid: []}
+- {en: "bootstrapping", zh: "自助法", avoid: []}
+- {en: "power (of a test)", zh: "（检验）效能", avoid: [], note: "与《生存分析译注》一致"}
+- {en: "practical significance", zh: "实际意义", avoid: []}
+- {en: "model specification", zh: "模型设定", avoid: []}
+- {en: "ordinary least squares (OLS)", zh: "普通最小二乘法（OLS）", avoid: []}
+- {en: "iidN (independent, identically distributed, normal)", zh: "独立同分布正态（iidN）", avoid: []}
+- {en: "summary statistics", zh: "汇总统计量", avoid: []}
+- {en: "standard deviation", zh: "标准差", avoid: []}
+- {en: "conditional probability", zh: "条件概率", avoid: []}
+- {en: "probability function; probability mass function (pmf); probability density function (pdf)", zh: "概率函数；概率质量函数；概率密度函数", avoid: []}
+- {en: "Bernoulli trial; Bernoulli process", zh: "Bernoulli 试验；Bernoulli 过程", avoid: ["伯努利试验"]}
+- {en: "Poisson process; rate", zh: "Poisson 过程；速率", avoid: []}
+- {en: "binary distribution", zh: "二分类分布", avoid: []}
+- {en: "geometric distribution", zh: "几何分布", avoid: []}
+- {en: "hypergeometric distribution", zh: "超几何分布", avoid: []}
+- {en: "sampling without replacement", zh: "不放回抽样", avoid: []}
+- {en: "binomial coefficient", zh: "二项式系数", avoid: []}
+- {en: "gamma function", zh: "gamma 函数", avoid: []}
+- {en: "beta distribution; beta-binomial distribution", zh: "beta 分布；beta-二项分布", avoid: []}
+- {en: "Gaussian (distribution)", zh: "正态（Gaussian）分布", avoid: [], note: "人名照写英文"}
+- {en: "uniform distribution", zh: "均匀分布", avoid: []}
+- {en: "Student's t-distribution", zh: "Student t 分布", avoid: []}
+- {en: "mixture of distributions; mixing parameter", zh: "混合分布；混合参数", avoid: []}
+- {en: "gamma-Poisson mixture", zh: "gamma-Poisson 混合", avoid: []}
+- {en: "skewed; left-skewed / right-skewed", zh: "偏态；左偏／右偏", avoid: []}
+- {en: "histogram", zh: "直方图", avoid: []}
+- {en: "sex ratio", zh: "性别比", avoid: []}
+- {en: "Sex Unconditional Model; Sex Conditional Model", zh: "性别无条件模型；性别条件模型", avoid: [], note: "Roback 第 2 章的模型名"}
+- {en: "Stopping Rule Model; Waiting for a Boy / Waiting for a Girl Model", zh: "停止规则模型；等待男孩模型／等待女孩模型", avoid: [], note: "Roback 第 2 章的模型名"}
+- {en: "stopping rule", zh: "停止规则", avoid: []}
+- {en: "lifetime (data)", zh: "生存时间（数据）", avoid: []}
+- {en: "linear least squares regression (LLSR)", zh: "线性最小二乘回归（LLSR）", avoid: []}
+- {en: "adequacy (of a model)", zh: "（模型的）适当性", avoid: ["充分性"], note: "充分性留给 sufficiency"}
+
+# ---- S03 新增（Dobson 第 2 章）----
+- {en: "linear component", zh: "线性成分", avoid: ["线性分量"]}
+- {en: "coding (of explanatory variables)", zh: "编码", avoid: []}
+- {en: "corner point parameterization", zh: "角点参数化", avoid: []}
+- {en: "reference group / reference category", zh: "参照组／参照类别", avoid: []}
+- {en: "intercept; slope", zh: "截距；斜率", avoid: []}
+- {en: "normal equations", zh: "正规方程", avoid: []}
+- {en: "sum of squared residuals", zh: "残差平方和", avoid: []}
+- {en: "standard error", zh: "标准误", avoid: []}
+- {en: "statistically significant", zh: "具有统计显著性", avoid: []}
+- {en: "Pearson goodness-of-fit statistic", zh: "Pearson 拟合优度统计量", avoid: []}
+- {en: "Normal probability plot; Normal order statistics", zh: "正态概率图；正态次序统计量", avoid: []}
+- {en: "homoscedasticity", zh: "同方差性", avoid: []}
+- {en: "sequence plot; serial correlation coefficient", zh: "序列图；序列相关系数", avoid: []}
+- {en: "dot plot; stem and leaf plot; box plot; scatter plot", zh: "点图；茎叶图；箱线图；散点图", avoid: []}
+- {en: "cross tabulation", zh: "交叉表", avoid: []}
+- {en: "univariate", zh: "单变量", avoid: []}
+- {en: "median", zh: "中位数", avoid: []}
+- {en: "skewness", zh: "偏态", avoid: []}
+- {en: "signal; noise", zh: "信号；噪声", avoid: []}
+- {en: "law of parsimony; Occam's Razor", zh: "简约律；奥卡姆剃刀", avoid: []}
+- {en: "treatment group / control group", zh: "处理组／对照组", avoid: []}
+- {en: "completely randomized (experimental) design", zh: "完全随机（试验）设计", avoid: []}
+- {en: "unpaired / paired t-test", zh: "非配对／配对 t 检验", avoid: []}
+- {en: "two-factor analysis of variance", zh: "双因子方差分析", avoid: []}
+- {en: "replication", zh: "重复", avoid: []}
+- {en: "gestational age; birthweight", zh: "胎龄；出生体重", avoid: ["孕龄"]}
+
+# ---- S04 新增（Dobson 第 3–4 章）----
+- {en: "information (of a score statistic)", zh: "信息", avoid: ["信息量"]}
+- {en: "score function", zh: "得分函数", avoid: []}
+- {en: "expected information matrix", zh: "期望信息矩阵", avoid: []}
+- {en: "weight matrix; diagonal matrix", zh: "权重矩阵；对角矩阵", avoid: []}
+- {en: "generalized additive models", zh: "广义加性模型", avoid: []}
+- {en: "Normal linear model", zh: "正态线性模型", avoid: []}
+- {en: "shape parameter", zh: "形状参数", avoid: []}
+- {en: "Gamma distribution; Pareto distribution; extreme value (Gumbel) distribution", zh: "gamma 分布；Pareto 分布；极值（Gumbel）分布", avoid: []}
+- {en: "logit function; logistic function", zh: "logit 函数；logistic 函数", avoid: []}
+- {en: "moment generating function", zh: "矩母函数", avoid: []}
+- {en: "mortality rate / death rate; age-specific", zh: "死亡率；年龄别", avoid: []}
+- {en: "random sample", zh: "随机样本", avoid: []}
+- {en: "interval estimate", zh: "区间估计", avoid: []}
+- {en: "lifetime (engineering); survival time", zh: "寿命；生存时间", avoid: []}
+
+# ---- S05 新增（Dobson 第 5 章）----
+- {en: "log-likelihood (ratio) statistic", zh: "对数似然（比）统计量", avoid: []}
+- {en: "score vector", zh: "得分向量", avoid: []}
+- {en: "hat matrix", zh: "帽子矩阵", avoid: []}
+- {en: "covariate pattern; replicates", zh: "协变量模式；重复观测", avoid: []}
+- {en: "full model", zh: "全模型", avoid: [], note: "Dobson 中与饱和模型、最大模型同义"}
+- {en: "hierarchical (models)", zh: "层级（模型）", avoid: ["分层"], note: "与 nested 并列，指嵌套；“分层”留给 stratified"}
+- {en: "critical region", zh: "拒绝域", avoid: ["临界域"]}
+- {en: "regularity conditions", zh: "正则条件", avoid: []}
+- {en: "continuity correction", zh: "连续性校正", avoid: []}
+- {en: "sample variance", zh: "样本方差", avoid: []}
+- {en: "unit (identity) matrix", zh: "单位矩阵", avoid: []}
+
+
+# ---- S06 新增（Dobson 第 6 章）----
+- {en: "source of variation (variance)", zh: "变异来源", avoid: ["方差来源"], note: "原书表 6.1 写作 source of variance，同译"}
+- {en: "sum of squares; residual mean square", zh: "平方和；残差均方", avoid: []}
+- {en: "orthogonal; orthogonality", zh: "正交；正交性", avoid: []}
+- {en: "block diagonal (matrix)", zh: "分块对角（矩阵）", avoid: []}
+- {en: "Type I / Type III tests", zh: "I 型／III 型检验", avoid: []}
+- {en: "projection matrix", zh: "投影矩阵", avoid: [], note: "即帽子矩阵"}
+- {en: "serial independence", zh: "序列独立性", avoid: []}
+- {en: "DFITS", zh: "DFITS", avoid: [], note: "保留英文；部分文献写作 DFFITS"}
+- {en: "residual deviance", zh: "残差偏差", avoid: []}
+- {en: "least squares criterion", zh: "最小二乘准则", avoid: []}
+- {en: "coefficient of determination", zh: "决定系数", avoid: []}
+- {en: "multiple correlation coefficient", zh: "复相关系数", avoid: ["多重相关系数"]}
+- {en: "cross-validation; k-fold cross-validation; fold", zh: "交叉验证；k 折交叉验证；折", avoid: []}
+- {en: "training sample; test sample", zh: "训练样本；测试样本", avoid: ["检验样本"]}
+- {en: "prediction error; root mean square prediction error (RMSE)", zh: "预测误差；均方根预测误差（RMSE）", avoid: []}
+- {en: "exhaustive search", zh: "穷举搜索", avoid: []}
+- {en: "variable selection", zh: "变量选择", avoid: []}
+- {en: "stepwise regression; stepwise selection", zh: "逐步回归；逐步选择", avoid: []}
+- {en: "forward selection; backward selection", zh: "向前选择；向后选择", avoid: ["前向选择", "后向选择"]}
+- {en: "least absolute shrinkage and selection operator (lasso)", zh: "最小绝对收缩和选择算子（lasso）", avoid: [], note: "正文一般直接写 lasso"}
+- {en: "penalty (term); shrinkage", zh: "惩罚（项）；收缩", avoid: []}
+- {en: "directed acyclic graph (DAG); causal pathway", zh: "有向无环图（DAG）；因果路径", avoid: []}
+- {en: "confounder; confounding", zh: "混杂因素；混杂", avoid: []}
+- {en: "face validity", zh: "表面效度", avoid: []}
+- {en: "collinearity; multicollinearity", zh: "共线性；多重共线性", avoid: []}
+- {en: "ill-conditioned", zh: "病态（的）", avoid: []}
+- {en: "variance inflation factor (VIF)", zh: "方差膨胀因子（VIF）", avoid: []}
+- {en: "one-factor / two-factor analysis of variance", zh: "单因子／双因子方差分析", avoid: ["单因素", "双因素"]}
+- {en: "experimental unit", zh: "试验单位", avoid: ["实验单位"]}
+- {en: "pairwise comparisons; multiple comparisons", zh: "两两比较；多重比较", avoid: []}
+- {en: "reference level", zh: "参照水平", avoid: []}
+- {en: "balanced / unbalanced data", zh: "平衡／不平衡数据", avoid: []}
+- {en: "crossed / nested (factors)", zh: "交叉／嵌套（因子）", avoid: []}
+- {en: "centering", zh: "中心化", avoid: []}
+- {en: "Box–Cox transformation", zh: "Box–Cox 变换", avoid: []}
+- {en: "jitter", zh: "抖动", avoid: []}
+- {en: "location shift", zh: "位置平移", avoid: []}
+- {en: "additive model", zh: "加性模型", avoid: ["可加模型"], note: "与广义加性模型一致"}
+- {en: "completely randomized experiment", zh: "完全随机试验", avoid: []}
+- {en: "linear regression", zh: "线性回归", avoid: []}
+- {en: "scaling (of explanatory variables)", zh: "缩放", avoid: []}
+
+# ---- S07 新增（Dobson 第 7 章）----
+- {en: "binary random variable", zh: "二分类随机变量", avoid: ["二元随机变量"]}
+- {en: "subgroup; stratum (strata)", zh: "亚组；层", avoid: []}
+- {en: "cumulative probability distribution", zh: "累积概率分布", avoid: []}
+- {en: "tolerance distribution", zh: "耐受分布", avoid: ["容忍分布", "耐量分布"]}
+- {en: "quantal response", zh: "质反应", avoid: []}
+- {en: "probit model; logistic (logit) model", zh: "probit 模型；logistic 模型（logit 模型）", avoid: []}
+- {en: "median lethal dose (LD50)", zh: "半数致死剂量", avoid: []}
+- {en: "complementary log-log (function / link)", zh: "互补双对数（函数／连接）", avoid: ["互补对数-对数"]}
+- {en: "Hessian matrix", zh: "Hessian 矩阵", avoid: ["海森矩阵"]}
+- {en: "exact methods", zh: "精确方法", avoid: []}
+- {en: "over-fitting", zh: "过拟合", avoid: []}
+- {en: "Pearson chi-squared statistic; chi-squared residual", zh: "Pearson 卡方统计量；卡方残差", avoid: []}
+- {en: "standardized Pearson / deviance residual", zh: "标准化 Pearson 残差／标准化偏差残差", avoid: []}
+- {en: "Hosmer–Lemeshow statistic", zh: "Hosmer–Lemeshow 统计量", avoid: []}
+- {en: "likelihood ratio chi-squared statistic", zh: "似然比卡方统计量", avoid: []}
+- {en: "pseudo R^2", zh: "伪 R^2", avoid: []}
+- {en: "influential observation; delta-beta, delta-chi-squared, delta-deviance", zh: "强影响观测；delta-beta、delta-chi-squared、delta-deviance（保留英文）", avoid: []}
+- {en: "quasibinomial (distribution)", zh: "准二项（分布）", avoid: []}
+- {en: "ungrouped / grouped data", zh: "未分组／分组数据", avoid: []}
+- {en: "log-binomial regression", zh: "对数二项回归", avoid: []}
+- {en: "effect size", zh: "效应量", avoid: []}
+- {en: "prospective study", zh: "前瞻性研究", avoid: []}
+- {en: "beta function; normalizing constant", zh: "beta 函数；归一化常数", avoid: []}
+- {en: "proportional mortality rate", zh: "比例死亡率", avoid: []}
+
+# ---- S08 新增（Dobson 第 8–9 章）----
+- {en: "reference category", zh: "参照类别", avoid: ["参考类别"]}
+- {en: "latent variable; cutpoint", zh: "潜变量；切点", avoid: ["隐变量"]}
+- {en: "cumulative logit model; cumulative odds", zh: "累积 logit 模型；累积比值", avoid: []}
+- {en: "adjacent categories logit model", zh: "相邻类别 logit 模型", avoid: []}
+- {en: "continuation ratio logit model", zh: "连续比 logit 模型", avoid: ["延续比"]}
+- {en: "collapsibility", zh: "可折叠性", avoid: []}
+- {en: "log odds", zh: "对数比值", avoid: []}
+- {en: "Pearson chi-squared residual", zh: "Pearson 卡方残差", avoid: []}
+- {en: "confidence limits", zh: "置信限", avoid: []}
+- {en: "person-years; rate ratio", zh: "人年；率比", avoid: []}
+- {en: "rate (event / death rate, epidemiological)", zh: "率", avoid: [], note: "流行病学语境；Poisson 过程的 rate 仍作“速率”"}
+- {en: "multiplicative effect", zh: "乘性效应", avoid: []}
+- {en: "cross-classified table", zh: "交叉分类表", avoid: []}
+- {en: "marginal total; marginal probability; row / layer total", zh: "边际合计；边际概率；行合计／层合计", avoid: ["边际总计"]}
+- {en: "product multinomial / product binomial distribution", zh: "乘积多项分布／乘积二项分布", avoid: []}
+- {en: "chi-squared test of independence", zh: "独立性卡方检验", avoid: []}
+- {en: "two-way (first-order) interaction; second-order interaction", zh: "两因子（一阶）交互作用；二阶交互作用", avoid: ["双向交互作用"]}
+- {en: "homogeneity", zh: "齐性", avoid: []}
+- {en: "retrospective study; risk factor", zh: "回顾性研究；危险因素", avoid: []}
+- {en: "structural zeros", zh: "结构零", avoid: []}
+- {en: "natural link function", zh: "自然连接函数", avoid: []}
+- {en: "Hutchinson's melanotic freckle; superficial spreading melanoma", zh: "Hutchinson 黑色素雀斑；浅表扩散型黑色素瘤", avoid: []}
+# ---- S09 新增（Dobson 第 11 章与后记）----
+- {en: "cluster (in clustered data)", zh: "群", avoid: ["簇"], note: "clustered data 仍译“聚集数据”，cluster sampling 仍译“整群抽样”"}
+- {en: "primary sampling unit", zh: "初级抽样单位", avoid: []}
+- {en: "subject (in repeated measures)", zh: "研究对象", avoid: [], note: "临床语境的 patient 译“患者”"}
+- {en: "subject-specific; between-/within-subjects", zh: "个体特异（的）；个体间／个体内", avoid: []}
+- {en: "repeated measures analysis of variance", zh: "重复测量方差分析", avoid: []}
+- {en: "naive analysis; pooled analysis", zh: "朴素分析；合并分析", avoid: []}
+- {en: "data reduction; data summary", zh: "数据缩减；数据汇总", avoid: ["数据约简", "数据归约"]}
+- {en: "exploratory analysis", zh: "探索性分析", avoid: []}
+- {en: "information sandwich estimator; Huber estimator", zh: "信息三明治估计量；Huber 估计量", avoid: []}
+- {en: "equicorrelation; spherical; compound symmetry", zh: "等相关；球形；复合对称（性）", avoid: [], note: "只在原书与 exchangeable 并列列举同义名时用"}
+- {en: "multivariate approach (to repeated measures)", zh: "多元方法", avoid: []}
+- {en: "quasi-score equations", zh: "准得分方程", avoid: ["拟得分方程"]}
+- {en: "residual maximum likelihood (REML)", zh: "残差极大似然（REML）", avoid: [], note: "也称限制极大似然"}
+- {en: "conjugate distributions; random coefficients", zh: "共轭分布；随机系数", avoid: []}
+- {en: "generalized least squares; long format", zh: "广义最小二乘；长格式", avoid: []}
+- {en: "stroke; Barthel index", zh: "卒中；Barthel 指数", avoid: ["中风"]}
+- {en: "protocol; statistical analysis plan", zh: "研究方案；统计分析计划", avoid: []}
+- {en: "data dredging; data mining", zh: "数据捕捞；数据挖掘", avoid: []}
+- {en: "scrambled reporting; blinded reporting", zh: "置乱报告；盲法报告", avoid: ["打乱报告"]}
+- {en: "confirmation bias; composite variable", zh: "确认偏倚；复合变量", avoid: []}
+- {en: "reporting guidelines", zh: "报告规范", avoid: ["报告指南"]}
+# ---- S10 新增（Roback 第 7–8 章 相关数据、多层模型入门）----
+- {en: "multilevel structure; multilevel data", zh: "多层结构；多层数据", avoid: []}
+- {en: "observational unit; Level One / Level Two observational units", zh: "观测单位；第 1 层／第 2 层观测单位", avoid: []}
+- {en: "Level One / Level Two covariates; Level One / Level Two model", zh: "第 1 层／第 2 层协变量；第 1 层／第 2 层模型", avoid: []}
+- {en: "teratogen; dam; pup; litter (effect)", zh: "致畸物；母鼠；仔鼠；窝（效应）", avoid: []}
+- {en: "dose-response effect", zh: "剂量-反应效应", avoid: []}
+- {en: "profile likelihood (confidence interval)", zh: "剖面似然（置信区间）", avoid: []}
+- {en: "quasibinomial model; quasi-likelihood", zh: "准二项模型；准似然", avoid: ["拟似然"]}
+- {en: "overdispersion parameter", zh: "过度离散参数", avoid: []}
+- {en: "thought questions", zh: "思考题", avoid: []}
+- {en: "transect; tree tube", zh: "样带；护树管", avoid: []}
+- {en: "effective sample size", zh: "有效样本量", avoid: []}
+- {en: "negative affect; positive affect; PANAS", zh: "负性情绪；正性情绪；正性负性情绪量表", avoid: []}
+- {en: "Multidimensional Personality Questionnaire (MPQ)", zh: "多维人格问卷（MPQ）", avoid: []}
+- {en: "positive / negative emotionality; absorption; constraint; stress reaction", zh: "积极／消极情绪性；专注；约束性；应激反应", avoid: [], note: "MPQ 的高阶因子与分量表"}
+- {en: "by-level form; composite form; composite model", zh: "逐层形式；复合形式；复合模型", avoid: ["分层形式", "合并形式"]}
+- {en: "unconditional means model", zh: "无条件均值模型", avoid: []}
+- {en: "lattice plot", zh: "网格图", avoid: []}
+- {en: "last-value-carried-forward; last-visit-carried-forward (LVCF)", zh: "末次观测值结转；末次随访结转（LVCF）", avoid: [], note: "原书两种说法都用；LOCF 见 S11"}
+- {en: "share strength (borrow strength)", zh: "借力", avoid: []}
+- {en: "cross-level interaction (term)", zh: "跨层交互作用（项）", avoid: []}
+- {en: "variance components", zh: "方差成分", avoid: []}
+- {en: "restricted maximum likelihood (REML)", zh: "限制极大似然（REML）", avoid: [], note: "即上方的 residual maximum likelihood"}
+- {en: "parametric bootstrap", zh: "参数自助法", avoid: []}
+- {en: "random intercepts model; random slopes and intercepts model", zh: "随机截距模型；随机斜率与随机截距模型", avoid: []}
+- {en: "grand mean", zh: "总均值", avoid: []}
+- {en: "empirical Bayes estimates; shrinkage estimates", zh: "经验贝叶斯估计；收缩估计", avoid: []}
+- {en: "within-person / between-person variability", zh: "个体内／个体间变异", avoid: []}
+- {en: "drop in deviance test", zh: "偏差下降检验", avoid: []}
+- {en: "Simpson's paradox", zh: "Simpson 悖论", avoid: []}
+# ---- S11 新增（Roback 第 9 章 两层纵向数据）----
+- {en: "charter school; public non-charter school", zh: "特许学校；公立非特许学校", avoid: [], note: "原书 non-charter public school 照语序译“非特许公立学校”"}
+- {en: "free and reduced lunch", zh: "免费和减价午餐", avoid: []}
+- {en: "wide format", zh: "宽格式", avoid: [], note: "long format 见上（长格式）"}
+- {en: "informative missingness; imputation", zh: "信息性缺失；插补", avoid: []}
+- {en: "last observation carried forward (LOCF)", zh: "末次观测值结转", avoid: []}
+- {en: "spaghetti plot; trellis graph", zh: "意大利面图；格架图", avoid: [], note: "lattice plot 译“网格图”"}
+- {en: "loess smoother", zh: "loess 平滑器", avoid: []}
+- {en: "two-stage modeling", zh: "两阶段建模", avoid: []}
+- {en: "unconditional growth model; unconditional quadratic growth model", zh: "无条件增长模型；无条件二次增长模型", avoid: []}
+- {en: "piecewise linear model", zh: "分段线性模型", avoid: []}
+- {en: "initial status; rate of change; growth curve; growth trajectory", zh: "初始状态；变化率；增长曲线；增长轨迹", avoid: []}
+- {en: "covariance structure; variance-covariance structure", zh: "协方差结构；方差-协方差结构", avoid: []}
+- {en: "heterogeneous variances; Toeplitz structure", zh: "异质方差；Toeplitz 结构", avoid: []}
+- {en: "boundary constraint", zh: "边界约束", avoid: []}
+- {en: "full maximum likelihood", zh: "完全极大似然", avoid: [], note: "与限制极大似然（REML）相对"}
+- {en: "null distribution; anti-conservative", zh: "原假设分布；反保守", avoid: []}
+- {en: "three-way interaction", zh: "三因子交互作用", avoid: ["三向交互作用"]}
+- {en: "hierarchical linear model (HLM)", zh: "层级线性模型（HLM）", avoid: ["分层线性模型"]}
+- {en: "taxonomy of models", zh: "模型分类体系", avoid: []}
+- {en: "time-dependent (covariate)", zh: "依赖于时间的（协变量）", avoid: []}
+# ---- S12 新增（Roback 第 10 章 多于两层的数据）----
+- {en: "three-level structure / model; Level Three", zh: "三层结构／三层模型；第 3 层", avoid: ["3 层模型"]}
+- {en: "bivariate / univariate normal distribution", zh: "二元／一元正态分布", avoid: ["双变量正态"]}
+- {en: "reparameterize", zh: "重新参数化", avoid: []}
+- {en: "t-ratio", zh: "t 比", avoid: []}
+- {en: "error structure; autocorrelation structure", zh: "误差结构；自相关结构", avoid: []}
+- {en: "heterogeneous compound symmetry; heterogeneous AR(1)", zh: "异质复合对称；异质 AR(1)", avoid: []}
+- {en: "exploding variance components", zh: "方差成分的激增", avoid: ["方差成分爆炸"]}
+- {en: "growth rate", zh: "生长速率", avoid: []}
+- {en: "factorial design", zh: "析因设计", avoid: ["因子设计"]}
+- {en: "germination", zh: "萌发", avoid: ["发芽"], note: "Roback 第 10 章种子萌发案例"}
+- {en: "leadplant (Amorpha canescens); coneflower (Ratibida pinnata)", zh: "灰毛紫穗槐；松果菊", avoid: [], note: "第 10 章起用中文名，首次出现附学名"}
+- {en: "remnant / reconstructed (restored) prairie; cultivated land", zh: "残存草原；重建（恢复）草原；耕地", avoid: ["残余草原", "耕作田地"], note: "原书 reconstructed 与 restored 混用，指同一种土壤，照原书分别译"}
+- {en: "sterilization (of soil); pot; plant", zh: "灭菌；花盆；植株", avoid: ["消毒"], note: "plant 作为第 2 层观测单位一律译“植株”"}
+- {en: "tallgrass prairie; rhizosphere", zh: "高草草原；根际", avoid: []}
+- {en: "collective efficacy", zh: "集体效能", avoid: []}
+# ---- S13 新增（Roback 第 11 章 多层广义线性模型）----
+- {en: "multilevel generalized linear model (multilevel GLM)", zh: "多层广义线性模型（多层 GLM）", avoid: ["多水平广义线性模型"]}
+- {en: "crossed random effects", zh: "交叉随机效应", avoid: [], note: "与嵌套随机效应相对；交叉／嵌套（因子）见上"}
+- {en: "conditional density plot; empirical logit plot; mosaic plot", zh: "条件密度图；经验 logit 图；马赛克图", avoid: []}
+- {en: "dose response", zh: "剂量-反应", avoid: [], note: "dose-response effect 见上（剂量-反应效应）"}
+- {en: "prediction interval (for a random effect)", zh: "预测区间", avoid: ["预报区间"]}
+- {en: "referee; foul (offensive / personal / shooting); foul differential; score differential", zh: "裁判；犯规（进攻／侵人／投篮）；犯规差；比分差", avoid: [], note: "Roback 第 11 章篮球案例；home / visiting team 译“主队／客队”"}
+- {en: "even out (foul calls)", zh: "扯平（犯规判罚）", avoid: [], note: "正文首次出现加引号"}
+- {en: "home field advantage; referee bias", zh: "主场优势；裁判偏向", avoid: []}
+# ---- S14 新增（Fitzmaurice 第 1–2 章 纵向数据导论与基本概念）----
+- {en: "longitudinal study; longitudinal survey", zh: "纵向研究；纵向调查", avoid: []}
+- {en: "occasion (measurement occasion)", zh: "时点（测量时点）", avoid: ["场合", "时机"], note: "Fitzmaurice 全书用 occasion 指一次计划测量；times 译“时刻”"}
+- {en: "individual; subject", zh: "个体；研究对象", avoid: ["受试者"], note: "原书两词互换使用，照原书分别译"}
+- {en: "within-individual change; between-individual heterogeneity", zh: "个体内变化；个体间异质性", avoid: [], note: "within-person / between-person variability 见上（个体内／个体间变异）"}
+- {en: "within-individual biological variation", zh: "个体内生物学变异", avoid: ["个体内生物变异"]}
+- {en: "change score; difference score", zh: "变化得分；差值得分", avoid: ["改变分数"]}
+- {en: "response trajectory; response profile; analysis of response profiles", zh: "响应轨迹；响应剖面；响应剖面分析", avoid: ["反应剖面", "响应概貌"], note: "profile 与“剖面似然”同译"}
+- {en: "mean response; conditional mean response", zh: "平均响应；条件平均响应", avoid: ["平均反应"]}
+- {en: "response vector", zh: "响应向量", avoid: []}
+- {en: "covariance matrix; correlation matrix", zh: "协方差矩阵；相关矩阵", avoid: [], note: "Fitzmaurice 向量、矩阵都不加粗（原书 2.3.2 节脚注），转置用撇号"}
+- {en: "conditional variance; conditional covariance; conditional correlation", zh: "条件方差；条件协方差；条件相关", avoid: []}
+- {en: "uncorrelated; dependence", zh: "不相关；相依性", avoid: ["依赖性"]}
+- {en: "extraneous variable (factor)", zh: "外来变量（因素）", avoid: ["无关变量"]}
+- {en: "incomplete data; attrition", zh: "不完整数据；流失", avoid: ["不完全数据", "损耗"], note: "缺失造成的不平衡专称“不完整”"}
+- {en: "rotating panel (design); response burden", zh: "轮换面板（设计）；应答负担", avoid: ["旋转面板"]}
+- {en: "cohort effect", zh: "队列效应", avoid: []}
+- {en: "cluster-correlated data; group-randomized trial; cluster-randomized trial", zh: "群内相关数据；群体随机试验；整群随机试验", avoid: []}
+- {en: "placebo; active treatment group; chelation treatment; chelating agent", zh: "安慰剂；积极治疗组；螯合治疗；螯合剂", avoid: ["活性处理组"], note: "药名 succimer、progabide 保留英文（与图例和 R 数据的因子水平一致）"}
+- {en: "Treatment of Lead-Exposed Children (TLC) Trial", zh: "铅暴露儿童治疗（TLC）试验", avoid: []}
+- {en: "prevalence (of obesity)", zh: "患病率", avoid: ["流行率"], note: "prevalence ratio 见上"}
+- {en: "internalizing / externalizing (problems); proxy informant", zh: "内化／外化（问题）；代理知情者", avoid: []}
+- {en: "regression paradigm; data generating mechanism; target of inference", zh: "回归范式；数据生成机制；推断目标", avoid: []}
+- {en: "linear mixed effects model; linear fixed effects model", zh: "线性混合效应模型；线性固定效应模型", avoid: []}
+- {en: "semiparametric curve; smoothing methods; penalized splines", zh: "半参数曲线；平滑方法；惩罚样条", avoid: []}
+- {en: "multiple imputation; inverse probability weighted methods", zh: "多重插补；逆概率加权方法", avoid: ["多重填补"]}
+- {en: "model misspecification", zh: "模型误设", avoid: ["模型错误设定"]}
+- {en: "time-to-event data; proportional hazards model; EM algorithm", zh: "事件发生时间数据；比例风险模型；EM 算法", avoid: []}
+- {en: "multivariate analysis of variance (MANOVA)", zh: "多元方差分析（MANOVA）", avoid: []}
+- {en: "measurement error; reliability; standard error of measurement; true score", zh: "测量误差；信度；测量标准误；真实得分", avoid: ["可靠性"], note: "measurement 的 precision 译“精密度”"}
+- {en: "attenuation (of correlation)", zh: "衰减", avoid: []}
+- {en: "dynamic constancy; homeostatic set point; circadian rhythm", zh: "动态恒常性；稳态设定点；昼夜节律", avoid: []}
+- {en: "serial correlation (in Fitzmaurice 2.5)", zh: "序列相关", avoid: [], note: "serial correlation coefficient 见上"}
+- {en: "time plot", zh: "时间图", avoid: []}
+- {en: "sampling variability", zh: "抽样变异", avoid: ["抽样变异性"]}
+
+# ---- S15 新增（Fitzmaurice 第 3 章 纵向数据线性模型概述）----
+- {en: "time-varying covariate; time-invariant (time-stationary) covariate", zh: "时变协变量；时不变（时间平稳）协变量", avoid: ["时依协变量"]}
+- {en: "systematic component; random component", zh: "系统成分；随机成分", avoid: []}
+- {en: "homogeneity of variance; homogeneity of covariance", zh: "方差齐性；协方差齐性", avoid: []}
+- {en: "joint probability density function", zh: "联合概率密度函数", avoid: []}
+- {en: "determinant; generalized variance", zh: "行列式；广义方差", avoid: []}
+- {en: "standardized distance (in the multivariate normal density)", zh: "标准化距离", avoid: [], note: "即 Mahalanobis 距离的平方；原书未用该人名"}
+- {en: "normal quantile plot", zh: "正态分位数图", avoid: []}
+- {en: "Six Cities Study of Air Pollution and Health; spirometry; FEV1", zh: "空气污染与健康六城市研究；肺量测定；FEV$_1$（第一秒用力呼气容积）", avoid: []}
+- {en: "smoothing; running average; moving average; lowess (locally weighted regression)", zh: "平滑；滑动平均；移动平均；lowess（局部加权回归）", avoid: [], note: "lowess 不译；loess 见上"}
+- {en: "smoothing parameter; bandwidth (parameter); confidence band", zh: "平滑参数；带宽（参数）；置信带", avoid: []}
+- {en: "nonparametric regression; robust regression", zh: "非参数回归；稳健回归", avoid: []}
+- {en: "substantive parameter (vs. nuisance parameter)", zh: "实质参数", avoid: [], note: "nuisance parameter 见上"}
+- {en: "unstructured covariance; covariance pattern model; random effects covariance structure", zh: "非结构化协方差；协方差模式模型；随机效应协方差结构", avoid: []}
+- {en: "mistimed measurements; irregularly timed measurements", zh: "偏离计划时间的测量；时间不规则的测量", avoid: []}
+- {en: "time series analysis; stationarity", zh: "时间序列分析；平稳性", avoid: []}
+- {en: "repeated measures analysis by ANOVA / by MANOVA; univariate repeated measures ANOVA", zh: "基于 ANOVA／MANOVA 的重复测量分析；单变量重复测量 ANOVA", avoid: ["一元重复测量 ANOVA"]}
+- {en: "split-plot design", zh: "裂区设计", avoid: []}
+- {en: "profile analysis; derived variable; transformation matrix; (linear / quadratic) contrast", zh: "剖面分析；派生变量；变换矩阵；（线性／二次）对比", avoid: ["导出变量"]}
+- {en: "Hotelling's T^2 test", zh: "Hotelling $T^2$ 检验", avoid: []}
+- {en: "commensurate (responses)", zh: "同量纲的", avoid: ["可通约的"]}
+- {en: "listwise deletion; completers; target population", zh: "列表删除；完成者；目标总体", avoid: ["成列删除"], note: "原书 listwise 加引号，译文照加"}
+- {en: "summary measure; summary measure analysis", zh: "汇总指标；汇总指标分析", avoid: ["汇总度量"]}
+- {en: "area under the curve (AUC); trapezoidal rule", zh: "曲线下面积（AUC）；梯形法则", avoid: []}
+- {en: "Wilcoxon rank sum test; Kruskal–Wallis test", zh: "Wilcoxon 秩和检验；Kruskal--Wallis 检验", avoid: []}
+- {en: "growth curve model; two-stage (growth) model", zh: "增长曲线模型；两阶段（增长）模型", avoid: ["生长曲线模型"], note: "growth curve 见上；study of growth 仍译“生长研究”"}
+- {en: "spaghetti plot", zh: "意大利面图", avoid: []}
+# ---- S16 新增（Fitzmaurice 第 4–5 章 估计与统计推断、响应剖面分析）----
+- {en: "closed-form expression", zh: "闭式表达式", avoid: ["解析式"]}
+- {en: "efficiency; efficient; relative efficiency", zh: "效率；效率高；相对效率", avoid: ["有效性（指 efficiency 时）"], note: "valid 译“有效”，efficient 译“效率高”，二者不混用"}
+- {en: "missing data mechanism; pattern of missingness", zh: "缺失数据机制；缺失模式", avoid: []}
+- {en: "missing completely at random (MCAR); missing at random (MAR)", zh: "完全随机缺失（MCAR）；随机缺失（MAR）", avoid: ["完全随机丢失"]}
+- {en: "complete cases; available data", zh: "完整病例；可用数据", avoid: ["完整案例"]}
+- {en: "multivariate Wald test; joint test; omnibus test", zh: "多元 Wald 检验；联合检验；综合检验", avoid: ["总括检验"]}
+- {en: "profile log-likelihood", zh: "剖面对数似然", avoid: []}
+- {en: "critical value; nominal p-value; liberal (test)", zh: "临界值；名义 P 值；宽松（的检验）", avoid: []}
+- {en: "denominator / numerator degrees of freedom; residual degrees of freedom; Satterthwaite approximation", zh: "分母／分子自由度；残差自由度；Satterthwaite 近似", avoid: []}
+- {en: "restricted likelihood; residual likelihood", zh: "限制似然；残差似然", avoid: [], note: "REML 沿用卷二的“限制极大似然”"}
+- {en: "Bibliographic Notes", zh: "文献评注", avoid: []}
+- {en: "group factor; group effect; time effect", zh: "分组因子；组别效应；时间效应", avoid: []}
+- {en: "group × time interaction (effect)", zh: "组别 × 时间交互作用", avoid: ["交互作用效应"], note: "interaction effect 也只译“交互作用”"}
+- {en: "parallelism; parallel profiles", zh: "平行性；平行剖面", avoid: []}
+- {en: "matching", zh: "匹配", avoid: []}
+- {en: "design vector; reference group parameterization (coding); over-specification", zh: "设计向量；参照组参数化（编码）；过度设定", avoid: []}
+- {en: "one-degree-of-freedom test", zh: "单自由度检验", avoid: []}
+- {en: "descriptive statistics; growth curve analysis", zh: "描述性统计量；增长曲线分析", avoid: []}
+- {en: "adjust for (baseline); baseline adjustment; raw / adjusted change scores", zh: "调整（基线）；基线调整；原始／调整变化得分", avoid: ["校正（指 adjust 时）"], note: "correction 才译“校正”"}
+- {en: "homogeneous regression slopes", zh: "回归斜率齐性", avoid: []}
+- {en: "Lord's paradox", zh: "Lord 悖论", avoid: []}
+- {en: "multivariate mode; univariate mode (data layout); repeated effect (SAS)", zh: "多元模式；单变量模式；重复效应", avoid: [], note: "wide / long format 译“宽格式／长格式”"}
+- {en: "non-commensurate (measures)", zh: "非同量纲的", avoid: []}
+- {en: "National Cooperative Gallstone Study (NCGS); chenodiol", zh: "全国协作胆结石研究（NCGS）；chenodiol", avoid: [], note: "药名保留英文"}
+
+# ---- S17 新增（Fitzmaurice 第 6–7 章 参数曲线、协方差建模）----
+- {en: "parametric curve; polynomial trend; linear / quadratic / cubic trend (model)", zh: "参数曲线；多项式趋势；线性／二次／三次趋势（模型）", avoid: []}
+- {en: "global test", zh: "整体检验", avoid: ["全局检验"], note: "原书 omnibus or global test 译“综合或整体检验”"}
+- {en: "linear spline; spline model; knot", zh: "线性样条；样条模型；结点", avoid: ["节点"]}
+- {en: "broken-stick model; truncated line function; break-point", zh: "折棍模型；截断线性函数；断点", avoid: []}
+- {en: "piecewise linear regression", zh: "分段线性回归", avoid: []}
+- {en: "extrapolation", zh: "外推", avoid: []}
+- {en: "instantaneous rate of change; turning point", zh: "瞬时变化率；转折点", avoid: []}
+- {en: "hierarchy of effects (polynomial terms)", zh: "效应层级", avoid: []}
+- {en: "lack of fit", zh: "失拟", avoid: []}
+- {en: "Vlagtwedde–Vlaardingen Study; chronic obstructive lung disease; former smokers", zh: "Vlagtwedde–Vlaardingen 研究；慢性阻塞性肺疾病；既往吸烟者", avoid: []}
+- {en: "time dependence", zh: "时间相依性", avoid: []}
+- {en: "nominal standard error", zh: "名义标准误", avoid: []}
+- {en: "randomization justification; randomization argument", zh: "随机化依据；随机化论证", avoid: []}
+- {en: "first-order / second-order autoregressive process; deterministic function", zh: "一阶／二阶自回归过程；确定性函数", avoid: []}
+- {en: "banded (covariance pattern); band size; banding", zh: "带状（协方差模式）；带宽；带状化", avoid: [], note: "band size 与平滑的 bandwidth 同译“带宽”，第 7 章首次出现处附英文"}
+- {en: "exponential (covariance pattern) model", zh: "指数（协方差模式）模型", avoid: []}
+- {en: "hybrid models (covariance)", zh: "组合模型", avoid: ["混合模型", "混合型模型"], note: "mixed model 才译“混合模型”"}
+- {en: "spatial covariance pattern", zh: "空间协方差模式", avoid: []}
+- {en: "quasi-treatment covariate; effect modifier", zh: "准处理协变量；效应修饰因素", avoid: []}
+- {en: "posterior probability; Bayes factor", zh: "后验概率；贝叶斯因子", avoid: []}
+- {en: "Exercise Therapy Trial", zh: "运动疗法试验", avoid: []}
+- {en: "thiouracil; thyroxin", zh: "thiouracil；thyroxin", avoid: [], note: "药名保留英文（硫氧嘧啶、甲状腺素）"}
+
+# ---- S18 新增（Fitzmaurice 第 8 章 线性混合效应模型）----
+- {en: "conditional mean; marginal mean (in mixed models)", zh: "条件均值；边际均值", avoid: []}
+- {en: "marginal variance; marginal covariance; marginal correlation", zh: "边际方差；边际协方差；边际相关", avoid: []}
+- {en: "population-averaged", zh: "总体平均（的）", avoid: []}
+- {en: "subject effect; random subject effect", zh: "个体效应；随机个体效应", avoid: [], note: "与 subject-specific 个体特异一致；subject 单用仍译“研究对象”"}
+- {en: "conditional independence assumption", zh: "条件独立性假定", avoid: []}
+- {en: "metameter (for time)", zh: "（时间的）度量尺度", avoid: []}
+- {en: "mean centering", zh: "均值中心化", avoid: []}
+- {en: "identifiability; model identification", zh: "可识别性；模型识别", avoid: []}
+- {en: "two-stage random effects formulation; NIH method", zh: "两阶段随机效应表述；NIH 法", avoid: []}
+- {en: "within-subject error; sampling error", zh: "个体内误差；抽样误差", avoid: []}
+- {en: "best linear unbiased predictor (BLUP); empirical BLUP", zh: "最佳线性无偏预测子（BLUP）；经验 BLUP", avoid: ["最优线性无偏预测子"]}
+- {en: "cross-sectional effect; longitudinal effect", zh: "横断面效应；纵向效应", avoid: []}
+- {en: "spatial covariance structure", zh: "空间协方差结构", avoid: []}
+- {en: "exponential correlation function; Gaussian correlation function", zh: "指数相关函数；Gaussian 相关函数", avoid: []}
+- {en: "piecewise linear spline", zh: "分段线性样条", avoid: []}
+- {en: "body fat accretion; bioelectric impedance analysis", zh: "体脂蓄积；生物电阻抗分析", avoid: ["体脂积聚"]}
+- {en: "MIT Growth and Development Study", zh: "MIT 生长发育研究", avoid: []}
+- {en: "AIDS Clinical Trial Group (ACTG) Study 193A; advanced immune suppression", zh: "艾滋病临床试验组（ACTG）193A 研究；晚期免疫抑制", avoid: []}
+- {en: "dual therapy; triple therapy; reverse transcriptase inhibitor", zh: "二联治疗；三联治疗；逆转录酶抑制剂", avoid: []}
+- {en: "Output Delivery System (ODS); pseudo-observations", zh: "输出交付系统（ODS）；伪观测", avoid: []}
+# ---- S19 新增（Fitzmaurice 第 9–10 章 固定效应与混合效应模型、残差分析与诊断）----
+- {en: "strictly exogenous; strict exogeneity", zh: "严格外生；严格外生性", avoid: []}
+- {en: "demeaning transformation; mean-centered covariate", zh: "去均值变换；均值中心化协变量", avoid: [], note: "第 9 章指减去研究对象本人的均值"}
+- {en: "random subject effect", zh: "随机个体效应", avoid: []}
+- {en: "bias-variance trade-off", zh: "偏倚-方差权衡", avoid: []}
+- {en: "crossover design; body mass index (BMI)", zh: "交叉设计；体质指数（BMI）", avoid: []}
+- {en: "Hausman test; Durbin-Wu-Hausman test", zh: "Hausman 检验；Durbin--Wu--Hausman 检验", avoid: []}
+- {en: "period effect; selective dropout; metameter (for time)", zh: "时期效应；选择性脱落；（时间的）度量尺度", avoid: []}
+- {en: "between-cluster effect; within-cluster effect", zh: "群间效应；群内效应", avoid: []}
+- {en: "absorption (ABSORB statement of PROC GLM)", zh: "吸收", avoid: []}
+- {en: "menarche", zh: "初潮", avoid: ["月经初潮"]}
+- {en: "transformed residual; untransformed residual; raw residual", zh: "变换残差；未变换残差；原始残差", avoid: []}
+- {en: "Cholesky decomposition; Cholesky factorization; lower triangular matrix", zh: "Cholesky 分解；Cholesky 因子分解；下三角矩阵", avoid: []}
+- {en: "Mahalanobis distance", zh: "Mahalanobis 距离", avoid: ["马氏距离"]}
+- {en: "quantile-quantile plot (Q-Q plot); Bonferroni correction", zh: "分位数-分位数图（Q-Q 图）；Bonferroni 校正", avoid: []}
+- {en: "transformed predicted value; transformed time", zh: "变换预测值；变换时间", avoid: []}
+- {en: "aggregating residuals; cumulative sum of residuals; moving sum of residuals", zh: "聚合残差；残差累积和；残差移动和", avoid: ["汇总残差"]}
+- {en: "cumulative residual process; supremum test; block size", zh: "累积残差过程；上确界检验；块大小", avoid: []}
+- {en: "reference distribution; indicator function; step function", zh: "参照分布；指示函数；阶梯函数", avoid: []}
+- {en: "Gaussian process", zh: "Gaussian 过程", avoid: [], note: "人名照写英文；分布仍作“正态（Gaussian）分布”"}
+- {en: "semi-variogram; empirical (sample) semi-variogram; time lag", zh: "半变异函数；经验（样本）半变异函数；时间滞后", avoid: []}
+- {en: "spatial statistics; geostatistical data", zh: "空间统计学；地统计数据", avoid: []}
+- {en: "residual diagnostics; piecewise linear-quadratic growth curve", zh: "残差诊断；分段线性-二次增长曲线", avoid: []}
+- {en: "bioelectric impedance resistance", zh: "生物电阻抗的电阻", avoid: []}
+
+# ---- S20 新增（Fitzmaurice 第 11 章 GLM 回顾）----
+- {en: "canonical / non-canonical link function; inverse link function", zh: "典则／非典则连接函数；逆连接函数", avoid: ["规范连接", "典范连接"]}
+- {en: "location parameter; canonical location parameter", zh: "位置参数；典则位置参数", avoid: []}
+- {en: "one-parameter / two-parameter exponential family", zh: "单参数／双参数指数族", avoid: []}
+- {en: "variance-mean relationship", zh: "方差-均值关系", avoid: []}
+- {en: "linear probability model", zh: "线性概率模型", avoid: []}
+- {en: "logistic response function; standard logistic distribution", zh: "logistic 响应函数；标准 logistic 分布", avoid: []}
+- {en: "cumulative distribution function", zh: "累积分布函数", avoid: []}
+- {en: "underdispersion; extra-binomial variation; extra-Poisson variation", zh: "欠离散；超二项变异；超 Poisson 变异", avoid: []}
+- {en: "scale factor; overdispersion factor", zh: "尺度因子；过度离散因子", avoid: []}
+- {en: "relative rate; time at risk", zh: "相对率；风险时间", avoid: []}
+- {en: "zero-inflated Poisson (ZIP) model", zh: "零膨胀 Poisson（ZIP）模型", avoid: []}
+- {en: "numerical integration", zh: "数值积分", avoid: []}
+- {en: "cumulative log odds; cumulative log odds ratio", zh: "累积对数比值；累积对数比值比", avoid: []}
+- {en: "dichotomization; cumulative dichotomization", zh: "二分划分；累积二分", avoid: []}
+- {en: "proportionality assumption; non-proportional odds model; partial proportional odds model", zh: "比例性假定；非比例优势模型；部分比例优势模型", avoid: []}
+- {en: "baseline-category logistic model", zh: "基线类别 logistic 模型", avoid: []}
+- {en: "bronchopulmonary dysplasia (BPD); toxemia", zh: "支气管肺发育不良（BPD）；妊娠毒血症", avoid: []}
+- {en: "Type A / Type B behavior pattern (personality type)", zh: "A 型／B 型行为模式（人格类型）", avoid: []}
+- {en: "rheumatoid arthritis; global impression scale", zh: "类风湿关节炎；总体印象量表", avoid: [], note: "药名 auranofin、thiotepa 保留英文"}
+- {en: "mental impairment; life events (LE) index; socioeconomic status (SES)", zh: "心理受损；生活事件（LE）指数；社会经济地位（SES）", avoid: []}
+# ---- S21 新增（Fitzmaurice 第 12–13 章 边际模型与 GEE）----
+- {en: "variance function", zh: "方差函数", avoid: []}
+- {en: "working independence; working covariance (matrix)", zh: "工作独立；工作协方差（矩阵）", avoid: []}
+- {en: "empirical variance estimator; empirical standard error", zh: "经验方差估计量；经验标准误", avoid: []}
+- {en: "model-based estimator; model-based standard error", zh: "基于模型的估计量；基于模型的标准误", avoid: []}
+- {en: "pairwise association; pairwise log odds ratio; association parameter", zh: "两两关联；两两对数比值比；关联参数", avoid: ["成对关联"]}
+- {en: "within-subject association; conditional association; marginal odds ratio", zh: "个体内关联；条件关联；边际比值比", avoid: []}
+- {en: "two-way / three-way / higher-order association", zh: "二阶／三阶／高阶关联", avoid: ["两重关联", "三重关联"]}
+- {en: "higher-order moments; higher-order correlation", zh: "高阶矩；高阶相关", avoid: []}
+- {en: "vector-valued link function; cumulative response probabilities", zh: "向量值连接函数；累积响应概率", avoid: []}
+- {en: "likelihood equations; mixed parameter model", zh: "似然方程；混合参数模型", avoid: []}
+- {en: "one-step approximation; deletion diagnostics; studentized Pearson residual", zh: "一步近似；删除诊断；学生化 Pearson 残差", avoid: []}
+- {en: "stochastic (time-varying covariate)", zh: "随机（时变协变量）", avoid: []}
+- {en: "external (exogenous) / internal (endogenous) covariate", zh: "外部（外生）／内部（内生）协变量", avoid: []}
+- {en: "intermediate variable; causal effect; causal inference", zh: "中间变量；因果效应；因果推断", avoid: []}
+- {en: "marginal structural models; structural nested models; inverse probability weighted (IPW) GEE", zh: "边际结构模型；结构嵌套模型；逆概率加权（IPW）GEE", avoid: []}
+- {en: "missingness process; coverage probability", zh: "缺失过程；覆盖概率", avoid: []}
+- {en: "alternating logistic regression (ALR)", zh: "交替 logistic 回归（ALR）", avoid: [], note: "SAS PROC GENMOD 的 LOGOR= 选项"}
+- {en: "extra-Poisson variance; additive effect; m-dependent", zh: "超 Poisson 方差；加性效应；$m$-相依", avoid: []}
+- {en: "GSK method; population at risk; pack years", zh: "GSK 方法；风险人群；包年数", avoid: []}
+- {en: "leprosy; leprosy bacilli; hypnotic drug", zh: "麻风；麻风杆菌；催眠药", avoid: []}
+# ---- S22 新增（Fitzmaurice 第 14 章 广义线性混合效应模型）----
+- {en: "generalized linear mixed (effects) model (GLMM)", zh: "广义线性混合效应模型（GLMM）", avoid: ["广义线性混合模型"], note: "原书有无 effects 一律译“混合效应”"}
+- {en: "logistic mixed effects model; log-linear mixed effects model", zh: "logistic 混合效应模型；对数线性混合效应模型", avoid: []}
+- {en: "quadrature; quadrature points; evaluation points", zh: "求积；求积点；求值点", avoid: []}
+- {en: "(adaptive) Gaussian quadrature; Gauss–Hermite quadrature", zh: "（自适应）Gauss 求积；Gauss-Hermite 求积", avoid: []}
+- {en: "Laplace approximation; convergence criterion", zh: "Laplace 近似；收敛准则", avoid: []}
+- {en: "marginal likelihood; integrated likelihood; marginal maximum likelihood", zh: "边际似然；积分似然；边际极大似然", avoid: []}
+- {en: "penalized quasi-likelihood (PQL); marginal quasi-likelihood (MQL)", zh: "惩罚准似然（PQL）；边际准似然（MQL）", avoid: []}
+- {en: "conditional likelihood; conditional maximum likelihood; conditional inference", zh: "条件似然；条件极大似然；条件推断", avoid: []}
+- {en: "sufficient statistic; incidental parameters problem", zh: "充分统计量；附带参数问题", avoid: []}
+- {en: "matched pair design; discordant pairs; McNemar's test", zh: "匹配配对设计；不一致配对；McNemar 检验", avoid: []}
+- {en: "propensity (for disease); risk difference", zh: "（患病）倾向；风险差", avoid: []}
+- {en: "intra-subject correlation; ratio of rate ratios", zh: "个体内相关；率比之比", avoid: []}
+- {en: "G-side / R-side effects (PROC GLIMMIX)", zh: "“G 侧”／“R 侧”效应", avoid: []}
+- {en: "amenorrhea; depot-medroxyprogesterone acetate (DMPA)", zh: "闭经；DMPA（长效醋酸甲羟孕酮）", avoid: [], note: "药名保留英文"}
+- {en: "epileptic seizures; anti-psychotic drugs; onycholysis", zh: "癫痫发作；抗精神病药物；甲剥离", avoid: []}
+- {en: "non-melanoma skin cancer; Skin Cancer Prevention Study; beta carotene", zh: "非黑色素瘤皮肤癌；皮肤癌预防研究；$\\beta$-胡萝卜素", avoid: []}
+- {en: "NIMH Schizophrenia Collaborative Study; Inpatient Multidimensional Psychiatric Scale", zh: "NIMH 精神分裂症协作研究；住院患者多维精神病学量表", avoid: []}
+# ---- S23 新增（Fitzmaurice 第 15--16 章 GLMM 的近似方法；边际模型与混合效应模型的对比）----
+- {en: "working response; pseudo-data; pseudo-likelihood (PL)", zh: "工作响应；伪数据；伪似然", avoid: []}
+- {en: "(first-order) Taylor series expansion; linearization", zh: "（一阶）Taylor 级数展开；线性化", avoid: ["泰勒级数"]}
+- {en: "restricted maximum / maximum PQL (MQL); RSPL; RMPL", zh: "限制极大／极大 PQL（MQL）", avoid: [], note: "SAS PROC GLIMMIX 的 METHOD= 选项"}
+- {en: "curse of dimensionality; relative bias", zh: "维数灾难；相对偏倚", avoid: []}
+- {en: "logit-normal model; binomial proportion; binomial denominator", zh: "logit-正态模型；二项比例；二项分母", avoid: []}
+- {en: "induced marginal model; marginalized mixed effects models", zh: "导出的边际模型；边际化混合效应模型", avoid: []}
+- {en: "bias-corrected empirical variance estimator", zh: "偏倚校正的经验方差估计量", avoid: []}
+- {en: "sampling zero; sparseness", zh: "抽样零；稀疏性", avoid: []}
+- {en: "crossover trial; treatment sequence; trial endpoint", zh: "交叉试验；处理顺序；试验终点", avoid: []}
+- {en: "active drug; cerebrovascular deficiency; electrocardiogram (ECG)", zh: "积极药物；脑血管供血不足；心电图（ECG）", avoid: []}
+# ---- S24 新增（Fitzmaurice 第 17--18 章 缺失数据与脱落；多重插补与加权方法）----
+- {en: "response indicator; dropout indicator variable", zh: "响应指示变量；脱落指示变量", avoid: []}
+- {en: "not missing at random (NMAR); ignorable; nonignorable", zh: "非随机缺失（NMAR）；可忽略；不可忽略", avoid: []}
+- {en: "covariate-dependent missingness; completely random dropout; random dropout", zh: "依赖协变量的缺失；完全随机脱落；随机脱落", avoid: []}
+- {en: "informative / non-informative dropout; non-response", zh: "信息性／非信息性脱落；无响应", avoid: [], note: "第 17 章与“响应”统一作“无响应”；调查语境的 response burden 仍作“应答负担”"}
+- {en: "monotone / non-monotone missing data pattern; intermittent missingness", zh: "单调／非单调缺失模式；间歇性缺失", avoid: []}
+- {en: "selection model; pattern mixture model; sensitivity analysis", zh: "选择模型；模式混合模型；敏感性分析", avoid: []}
+- {en: "single imputation; regression imputation; logistic regression imputation", zh: "单一插补；回归插补；logistic 回归插补", avoid: []}
+- {en: "baseline value carried forward; worst value carried forward", zh: "基线值结转；最差值结转", avoid: [], note: "17.5 节 LVCF 与 LOCF 同句并列，LOCF 在该处译“末次观测结转”以示区分"}
+- {en: "proper imputation; predictive distribution; posterior distribution; non-informative prior distribution", zh: "恰当插补；预测分布；后验分布；无信息先验分布", avoid: ["适当插补"]}
+- {en: "within-imputation / between-imputation variability; completed data set; imputation model; analysis model", zh: "插补内／插补间变异；补全数据集；插补模型；分析模型", avoid: ["完整化数据集"]}
+- {en: "predictive mean matching; donor (in imputation); propensity score", zh: "预测均值匹配；供体；倾向评分", avoid: []}
+- {en: "data augmentation; burn-in; stationary distribution; inverted Wishart distribution", zh: "数据扩充；预烧期；平稳分布；逆 Wishart 分布", avoid: []}
+- {en: "chained equations; multivariate imputation by chained equations (MICE)", zh: "链式方程；链式方程多元插补（MICE）", avoid: []}
+- {en: "auxiliary variable; multivariate linear regression; discriminant analysis", zh: "辅助变量；多元线性回归；判别分析", avoid: [], note: "multivariate linear regression 指因变量为向量，与 multiple linear regression（多重线性回归）区分"}
+- {en: "weighting methods; propensity weighted; inverse probability weights; occasion-specific weights; sampling weights; sample survey", zh: "加权方法；倾向加权；逆概率权重；时点特异权重；抽样权重；抽样调查", avoid: []}
+- {en: "stacked data set; pooled logistic regression; weighted estimating equations; adjusted sandwich variance estimator", zh: "堆叠数据集；合并 logistic 回归；加权估计方程；调整后的三明治方差估计量", avoid: []}
+- {en: "intention to treat; as-treated analysis; explanatory analysis", zh: "意向性治疗；按实际处理分析；解释性分析", avoid: []}
+- {en: "loss to follow-up; late entry; carry-over effect; stratification variable", zh: "失访；较晚入组；延滞效应；分层变量", avoid: []}
+- {en: "Monte Carlo simulation; conservative (inference); E-step / M-step", zh: "蒙特卡罗模拟；保守（的推断）；E 步／M 步", avoid: []}
+# ---- S25 新增（Fitzmaurice 第 20 章 纵向研究的样本量与效能）----
+- {en: "sample size; sample size determination; projected sample size", zh: "样本量；样本量确定；预计样本量", avoid: ["样本含量"]}
+- {en: "type I error; type II error", zh: "第一类错误；第二类错误", avoid: ["I 型错误", "II 型错误"]}
+- {en: "two-sided (2-tailed) test; percentile", zh: "双侧检验；百分位数", avoid: []}
+- {en: "minimum effect size of scientific interest", zh: "具有科学意义的最小效应量", avoid: []}
+- {en: "study duration; frequency / spacing of measurements", zh: "研究持续时间；测量频率／间隔", avoid: []}
+- {en: "change in response; time-averaged response; summary score", zh: "响应的变化；时间平均响应；汇总得分", avoid: []}
+- {en: "under-powered; nominal level; sensitivity analysis", zh: "效能不足；名义水平；敏感性分析", avoid: ["功效不足"]}
+- {en: "retention rate; pre-post design", zh: "留存率；前后测设计", avoid: []}
+- {en: "pseudo-data; pseudo-dataset; pseudo-responses; (statistical) skullduggery", zh: "伪数据；伪数据集；伪响应；（统计学上的）小伎俩", avoid: []}

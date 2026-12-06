@@ -1,0 +1,19 @@
+% 迭代加权最小二乘的一轮（4.3 节）。在 supfig 框内 \input。
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,fill=white,text width=3.3cm},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=center,text=black!75}]
+\node[md] (b0) at (0,0) {初始估计 $\mathbf{b}^{(0)}$\\（例如从数据图上读出）};
+\node[md] (mu) at (4.3,0) {用 $\mathbf{b}^{(m-1)}$ 算出\\ 每个 $\mu_i$ 和 $\partial\mu_i/\partial\eta_i$};
+\node[md] (wz) at (8.6,0) {算权重 $w_{ii}$（式 4.23）\\ 和 $z_i$（式 4.24）};
+\node[md] (solve) at (12.9,0) {解 $\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{X}\mathbf{b}^{(m)}=\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z}$\\（式 4.25），得 $\mathbf{b}^{(m)}$};
+\node[md,text width=3.6cm] (stop) at (12.9,-2.3) {$\mathbf{b}^{(m)}$ 与 $\mathbf{b}^{(m-1)}$ 足够接近：\\ $\mathbf{b}^{(m)}$ 即极大似然估计};
+\draw[ar] (b0) -- (mu);
+\draw[ar] (mu) -- (wz);
+\draw[ar] (wz) -- (solve);
+\draw[ar] (solve) -- (stop) node[lb,midway,right=2pt] {是};
+\draw[ar] (solve.north) -- ++(0,0.75) -| (mu.north) node[lb,pos=0.25,above] {否：$m$ 加 1，用新的 $\mathbf{b}^{(m)}$ 重来};
+\end{tikzpicture}}
+\end{center}

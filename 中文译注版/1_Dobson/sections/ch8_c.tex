@@ -1,0 +1,101 @@
+\subsection{有序 logistic 回归}
+
+如果响应类别之间存在明显的自然顺序，则可在模型设定中将其纳入考虑。汽车偏好的例子（8.3.1 节）正说明了这一点：研究对象按从“不重要”到“非常重要”的四个类别评价了空调和动力转向的重要性。这类有序响应常见于市场调查、民意测验，以及精神病学等普遍使用“软”指标的领域（Ashby 等，1989）。
+
+在某些情形下，概念上可能存在一个难以度量的连续变量 $z$，例如疾病的严重程度。对它的评估采用某种粗略方法，实质上是为该\term{潜变量}{latent variable}确定“切点”$C_j$；例如，取值较小的患者归为“无病”，$z$ 取值较大的患者归为“轻度疾病”或“中度疾病”，取值很高的患者归为“重度疾病”（见图 8.2）。切点 $C_1, \ldots, C_{J-1}$ 定义了 $J$ 个有序类别，相应的概率为 $\pi_1, \ldots, \pi_J$（满足 $\sum_{j=1}^{J} \pi_j = 1$）。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig8-2.pdf} % book: Figure 8.2
+  \caption{连续潜变量的分布与定义四分类有序响应变量的切点}
+\end{figure}
+
+并非所有有序变量都可以这样理解，因为背后的过程可能包含多个成分，如汽车偏好的例子。尽管如此，这一思路仍有助于解释统计模型的结果。针对有序类别，有几种不同的常用模型，将在接下来的几节中介绍。
+
+\subsubsection{累积 logit 模型}
+
+第 $j$ 个类别的累积比值为
+\[
+  \frac{P(z \le C_j)}{P(z > C_j)} = \frac{\pi_1 + \pi_2 + \ldots + \pi_j}{\pi_{j+1} + \ldots + \pi_J};
+\]
+见图 8.2。累积 logit 模型为
+\begin{equation}
+  \log \frac{\pi_1 + \ldots + \pi_j}{\pi_{j+1} + \ldots + \pi_J} = \mathbf{x}_j^{\mathrm{T}} \boldsymbol{\beta}_j. \tag{8.13}
+\end{equation}
+
+\subsubsection{比例优势模型}
+
+如果式 (8.13) 中的线性预测子 $\mathbf{x}_j^{\mathrm{T}} \boldsymbol{\beta}_j$ 包含依赖于类别 $j$ 的截距项 $\beta_{0j}$，而其余解释变量不依赖于 $j$，则模型为
+\begin{equation}
+  \log \frac{\pi_1 + \ldots + \pi_j}{\pi_{j+1} + \ldots + \pi_J} = \beta_{0j} + \beta_1 x_1 + \ldots + \beta_{p-1} x_{p-1}. \tag{8.14}
+\end{equation}
+
+这称为\term{比例优势模型}{proportional odds model}。它基于如下假设：在对数尺度上，协变量 $x_1, \ldots, x_{p-1}$ 的效应对所有类别都是相同的。图 8.3 展示了 $J = 3$ 个响应类别与一个连续解释变量 $x$ 的模型；在对数比值尺度上，各类别的概率由平行直线表示。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig8-3.pdf} % book: Figure 8.3
+  \caption{对数比值尺度下的比例优势模型}
+\end{figure}
+
+\begin{supnote}[图 8.3 与式 (8.14) 的两处出入]
+按式 (8.14)，$J$ 个类别只有 $J-1$ 个累积 logit。正文说图 8.3 画的是 $J=3$，应只有 2 条线；图中画了 $j=1,2,3$ 三条，对应的是 $J=4$。另外，$(\pi_1+\cdots+\pi_j)/(\pi_{j+1}+\cdots+\pi_J)$ 随 $j$ 增大而增大，截距应满足 $\beta_{01}<\beta_{02}<\beta_{03}$，即 $j=1$ 的线在最下面；图中的上下次序正好相反。这两点不影响图要说明的“各条线互相平行”。用汽车偏好数据画出的正确形状见 8.4.6 节的补充图。
+\end{supnote}
+
+与名义 logistic 回归模型 (8.4) 相同，解释变量 $x_k$ 增加一个单位所对应的比值比为 $\exp(\beta_k)$，其中 $k = 1, \ldots, p - 1$。
+
+如果将其中若干类别合并，并不会改变式 (8.14) 中的参数估计值 $\beta_1, \ldots, \beta_{p-1}$——当然，$\beta_{0j}$ 项会受到影响（这称为\term{可折叠性}{collapsibility}；见 Ananth 和 Kleinbaum，1997）。切点 $C_j$（图 8.2）与解释变量 $x_k$ 之间的这种独立性在许多应用中都很理想，尽管它需要一个很强的假设：无论切点位于何处，$x$ 变化一个单位所对应的比值比对所有响应类别都相同。
+
+比例优势模型的另一项有用性质是，若将类别的标号顺序颠倒，模型不受影响——只是参数的符号会改变。
+
+若只有一个解释变量 $x$，可以通过比较模型 (8.13) 与模型 (8.14) 来检验比例优势假设是否适当。若有多个解释变量，则可在式 (8.13) 中令相应参数不依赖于 $j$ 来拟合模型，从而对每个变量分别检验该假设。
+
+比例优势模型是统计软件中通常提供（或默认采用）的有序 logistic 回归形式。
+
+\subsubsection{相邻类别 logit 模型}
+
+累积比值模型的一种替代方案是考虑相继类别的概率之比，例如
+\[
+  \frac{\pi_1}{\pi_2}, \frac{\pi_2}{\pi_3}, \ldots, \frac{\pi_{J-1}}{\pi_J}.
+\]
+相邻类别 logit 模型为
+\begin{equation}
+  \log\left(\frac{\pi_j}{\pi_{j+1}}\right) = \mathbf{x}_j^{\mathrm{T}} \boldsymbol{\beta}_j. \tag{8.15}
+\end{equation}
+如果将其简化为
+\[
+  \log\left(\frac{\pi_j}{\pi_{j+1}}\right) = \beta_{0j} + \beta_1 x_1 + \ldots + \beta_{p-1} x_{p-1},
+\]
+则假定每个解释变量的效应对所有相邻类别对均相同。参数 $\beta_k$ 通常通过 $\mathrm{OR} = \exp(\beta_k)$ 解释为比值比。
+
+\subsubsection{连续比 logit 模型}
+
+另一种替代方案是对如下概率之比建模：
+\[
+  \frac{\pi_1}{\pi_2}, \frac{\pi_1 + \pi_2}{\pi_3}, \ldots, \frac{\pi_1 + \ldots + \pi_{J-1}}{\pi_J}
+\]
+或
+\[
+  \frac{\pi_1}{\pi_2 + \ldots + \pi_J}, \frac{\pi_2}{\pi_3 + \ldots + \pi_J}, \ldots, \frac{\pi_{J-1}}{\pi_J}.
+\]
+方程
+\begin{equation}
+  \log\left(\frac{\pi_j}{\pi_{j+1} + \ldots + \pi_J}\right) = \mathbf{x}_j^{\mathrm{T}} \boldsymbol{\beta}_j \tag{8.16}
+\end{equation}
+对响应在 $z > C_{j-1}$ 条件下落入类别 $j$（即 $C_{j-1} < z \le C_j$）的比值建模。例如，对于汽车偏好数据（8.3.1 节），可以估计受访者认为空调和动力转向“不重要”相对于“重要”或“非常重要”的比值，以及在认为它们“重要”或“非常重要”的条件下，认为这些配置“非常重要”的比值，使用
+\[
+  \log\left(\frac{\pi_1}{\pi_2 + \pi_3}\right) \quad \text{和} \quad \log\left(\frac{\pi_2}{\pi_3}\right).
+\]
+
+如果关注的是单个类别的概率 $\pi_j$，该模型可能比比例优势模型更容易解释（Agresti，2007，8.3.4 节）。
+
+\begin{supfig}{四种多分类 logit 各比较哪些类别}
+\input{figures/sup/ch8-logits.tex}
+以 $J=4$ 为例，每一行是一个 logit：蓝色类别的概率之和作分子，橙色作分母，白色的不参与。名义 logit（式 (8.4)）把每一类都和参照类 1 比较，不考虑顺序；累积 logit 每次都用到全部类别，只是分界的位置不同；相邻类别 logit 只比较相邻的两类；连续比 logit 把第 $j$ 类和比它高的所有类比较，比 $j$ 低的类别不参与。
+\end{supfig}
+
+\subsubsection{说明}
+
+有序 logistic 回归模型的假设检验，可通过比较嵌套模型的拟合来完成，也可使用基于参数估计值的 Wald 统计量（或较少使用的得分统计量）。残差和拟合优度统计量与名义 logistic 回归（8.3 节）中的类似。
+
+有序数据的模型选择主要取决于所研究的实际问题。例如，Holtbrugger 和 Schumacher（1991）、Ananth 和 Kleinbaum（1997）以及 Agresti（2010）均发表了关于本章所述模型及其他若干模型的比较研究。

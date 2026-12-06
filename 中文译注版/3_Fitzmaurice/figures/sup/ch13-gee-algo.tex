@@ -1,0 +1,19 @@
+% 第 13.2 节：GEE 的两步迭代估计。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}\definecolor{okgrey}{HTML}{555555}
+\begin{center}
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!7,inner sep=4pt,align=flush center,text width=4.3cm},
+  ar/.style={-{Stealth[length=5pt]},black!60,thick},
+  lb/.style={font=\footnotesize,align=flush center,text=black!70}]
+\node[box=okgrey] (s0) at (0,0) {起点\\[1pt] \footnotesize 工作相关先取单位矩阵、$\phi=1$\\ （各次测量先当作相互独立）};
+\node[box=okverm] (s1) at (5.6,0) {第 1 步：更新 $\beta$\\[1pt] \footnotesize 用当前的 $\widehat{\phi}$、$\widehat{\alpha}$ 构造 $V_i$，\\ 解广义估计方程\\ $\sum_i D_i' V_i^{-1}(Y_i-\mu_i)=0$};
+\node[box=okblue] (s2) at (11.2,0) {第 2 步：更新 $\phi$、$\alpha$\\[1pt] \footnotesize 由当前的 $\widehat{\beta}$ 算标准化残差 $e_{ij}$；\\ $\widehat{\phi}=\sum_{i}\sum_{j} e_{ij}^2\big/\sum_i n_i$；\\ $\widehat{\alpha}$ 由 $e_{ij}e_{ik}$ 的平均求得};
+\node[box=okgreen] (s3) at (11.2,-2.9) {收敛后\\[1pt] \footnotesize $\widehat{\beta}$ 及三明治协方差\\ $\widehat{\mathrm{Cov}}(\widehat{\beta})=B^{-1}MB^{-1}$};
+\draw[ar] (s0.east) -- (s1.west);
+\draw[ar] (s1.east) -- (s2.west);
+\draw[ar] (s2.north) -- ++(0,0.55) -| node[lb,pos=0.25,above] {$\widehat{\beta}$ 还在变：回到第 1 步} (s1.north);
+\draw[ar] (s2.south) -- node[lb,right] {$\widehat{\beta}$ 不再变} (s3.north);
+\node[lb,text width=9.2cm] at (3.3,-2.9) {$V_i$ 只是“工作”假定：只要均值模型设对，$V_i$ 设错了 $\widehat{\beta}$ 仍然相合，\\ 只是效率差一些。三明治估计量 $B^{-1}MB^{-1}$ 中的 $M$ 用实际残差\\ $(Y_i-\widehat{\mu}_i)(Y_i-\widehat{\mu}_i)'$ 代替 $\mathrm{Cov}(Y_i)$，所以 $V_i$ 设错时标准误仍然有效。};
+\end{tikzpicture}}
+\end{center}

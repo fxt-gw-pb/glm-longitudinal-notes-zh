@@ -1,0 +1,369 @@
+\subsubsection{双因子方差分析}
+
+考虑表 6.12 中的虚构数据，其中因子 A（有 $J = 3$ 个水平）与因子 B（有 $K = 2$ 个水平）相互\term{交叉}{crossed}，从而由 A 和 B 水平的所有组合构成 $JK$ 个亚组。每个亚组中有 $L = 2$ 个观测或\term{重复观测}{replicates}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{各亚组观测数相等的双因子方差分析虚构数据} % book: Table 6.12
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \multirow{2}{*}{因子 A 的水平} & \multicolumn{3}{c}{因子 B 的水平} \\
+    \cmidrule(lr){2-4}
+    & $\mathrm{B}_1$ & $\mathrm{B}_2$ & 合计 \\
+    \midrule
+    $\mathrm{A}_1$ & 6.8, 6.6 & 5.3, 6.1 & 24.8 \\
+    $\mathrm{A}_2$ & 7.5, 7.4 & 7.2, 6.5 & 28.6 \\
+    $\mathrm{A}_3$ & 7.8, 9.1 & 8.8, 9.1 & 34.8 \\
+    \midrule
+    合计 & 45.2 & 43.0 & 88.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+主要假设如下：
+
+$\mathrm{H}_I$：不存在交互作用，即 A 和 B 的效应是可加的；
+
+$\mathrm{H}_A$：因子 A 的不同水平所对应的响应不存在差异；
+
+$\mathrm{H}_B$：因子 B 的不同水平所对应的响应不存在差异。
+
+因此，我们需要考虑一个\term{饱和模型}{saturated model}，以及通过从饱和模型中略去不同项而构成的三个\term{简化模型}{reduced models}。
+
+\begin{enumerate}
+  \item 饱和模型为
+  \begin{equation}
+    \mathrm{E}(Y_{jkl}) = \mu + \alpha_j + \beta_k + (\alpha\beta)_{jk}, \tag{6.9}
+  \end{equation}
+  其中项 $(\alpha\beta)_{jk}$ 对应于\term{交互作用}{interaction effects}，而 $\alpha_j$ 和 $\beta_k$ 对应于因子的\term{主效应}{main effects}。
+
+  \item \term{加性模型}{additive model}为
+  \begin{equation}
+    \mathrm{E}(Y_{jkl}) = \mu + \alpha_j + \beta_k. \tag{6.10}
+  \end{equation}
+  将该模型与饱和模型比较，以检验假设 $\mathrm{H}_I$。
+
+  \item 略去 B 的效应所得的模型为
+  \begin{equation}
+    \mathrm{E}(Y_{jkl}) = \mu + \alpha_j. \tag{6.11}
+  \end{equation}
+  将该模型与加性模型比较，以检验假设 $\mathrm{H}_B$。
+
+  \item 略去 A 的效应所得的模型为
+  \begin{equation}
+    \mathrm{E}(Y_{jkl}) = \mu + \beta_k. \tag{6.12}
+  \end{equation}
+  将该模型与加性模型比较，以检验假设 $\mathrm{H}_A$。
+\end{enumerate}
+
+模型 (6.9) 至 (6.12) 的参数过多，因为同一亚组中的重复观测具有相同的期望值，所以最多只能有 $JK$ 个独立的期望值，而饱和模型却有 $1 + J + K + JK = (J + 1)(K + 1)$ 个参数。为克服这一困难（它会导致 $\mathbf{X}^{\mathrm{T}}\mathbf{X}$ 奇异），可以施加如下额外约束：
+\begin{gather*}
+  \alpha_1 + \alpha_2 + \alpha_3 = 0, \qquad \beta_1 + \beta_2 = 0, \\
+  (\alpha\beta)_{11} + (\alpha\beta)_{12} = 0, \qquad (\alpha\beta)_{21} + (\alpha\beta)_{22} = 0, \qquad (\alpha\beta)_{31} + (\alpha\beta)_{32} = 0, \\
+  (\alpha\beta)_{11} + (\alpha\beta)_{21} + (\alpha\beta)_{31} = 0
+\end{gather*}
+（其余条件 $(\alpha\beta)_{12} + (\alpha\beta)_{22} + (\alpha\beta)_{32} = 0$ 可由最后四个方程推出）。这些是方差分析中常规的和为零约束方程。另一种做法是使用
+\[
+  \alpha_1 = \beta_1 = (\alpha\beta)_{11} = (\alpha\beta)_{12} = (\alpha\beta)_{21} = (\alpha\beta)_{31} = 0
+\]
+作为角点约束。在任一情形下，（线性）无关参数的个数均为：$\mu$ 有 1 个，$\alpha_j$ 有 $J - 1$ 个，$\beta_k$ 有 $K - 1$ 个，$(\alpha\beta)_{jk}$ 有 $(J - 1)(K - 1)$ 个，共计 $JK$ 个参数。
+
+为简便起见，这四个模型均采用角点约束来拟合。响应向量为
+\[
+  \mathbf{y} = [6.8, 6.6, 5.3, 6.1, 7.5, 7.4, 7.2, 6.5, 7.8, 9.1, 8.8, 9.1]^{\mathrm{T}},
+\]
+且 $\mathbf{y}^{\mathrm{T}}\mathbf{y} = 664.10$。
+
+对于饱和模型 (6.9)，在约束
+\[
+  \alpha_1 = \beta_1 = (\alpha\beta)_{11} = (\alpha\beta)_{12} = (\alpha\beta)_{21} = (\alpha\beta)_{31} = 0
+\]
+下，有
+\[
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \mu \\
+    \alpha_2 \\
+    \alpha_3 \\
+    \beta_2 \\
+    (\alpha\beta)_{22} \\
+    (\alpha\beta)_{32}
+  \end{bmatrix},
+  \quad
+  \mathbf{X} =
+  \begin{bmatrix}
+    1 & 0 & 0 & 0 & 0 & 0 \\
+    1 & 0 & 0 & 0 & 0 & 0 \\
+    1 & 0 & 0 & 1 & 0 & 0 \\
+    1 & 0 & 0 & 1 & 0 & 0 \\
+    1 & 1 & 0 & 0 & 0 & 0 \\
+    1 & 1 & 0 & 0 & 0 & 0 \\
+    1 & 1 & 0 & 1 & 1 & 0 \\
+    1 & 1 & 0 & 1 & 1 & 0 \\
+    1 & 0 & 1 & 0 & 0 & 0 \\
+    1 & 0 & 1 & 0 & 0 & 0 \\
+    1 & 0 & 1 & 1 & 0 & 1 \\
+    1 & 0 & 1 & 1 & 0 & 1
+  \end{bmatrix},
+  \quad
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    Y_{\cdot\cdot\cdot} \\
+    Y_{2\cdot\cdot} \\
+    Y_{3\cdot\cdot} \\
+    Y_{\cdot 2\cdot} \\
+    Y_{22\cdot} \\
+    Y_{32\cdot}
+  \end{bmatrix}
+  =
+  \begin{bmatrix}
+    88.2 \\
+    28.6 \\
+    34.8 \\
+    43.0 \\
+    13.7 \\
+    17.9
+  \end{bmatrix},
+\]
+\[
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    12 & 4 & 4 & 6 & 2 & 2 \\
+     4 & 4 & 0 & 2 & 2 & 0 \\
+     4 & 0 & 4 & 2 & 0 & 2 \\
+     6 & 2 & 2 & 6 & 2 & 2 \\
+     2 & 2 & 0 & 2 & 2 & 0 \\
+     2 & 0 & 2 & 2 & 0 & 2
+  \end{bmatrix},
+  \qquad
+  \mathbf{b} =
+  \begin{bmatrix}
+     6.7 \\
+     0.75 \\
+     1.75 \\
+    -1.0 \\
+     0.4 \\
+     1.5
+  \end{bmatrix}
+\]
+且 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 662.62$。
+
+对于施加了约束 $\alpha_1 = \beta_1 = 0$ 的加性模型 (6.10)，其设计矩阵由饱和模型的设计矩阵略去最后两列得到。因此，
+\[
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \mu \\
+    \alpha_2 \\
+    \alpha_3 \\
+    \beta_2
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    12 & 4 & 4 & 6 \\
+     4 & 4 & 0 & 2 \\
+     4 & 0 & 4 & 2 \\
+     6 & 2 & 2 & 6
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    88.2 \\
+    28.6 \\
+    34.8 \\
+    43.0
+  \end{bmatrix},
+\]
+从而
+\[
+  \mathbf{b} =
+  \begin{bmatrix}
+     6.383 \\
+     0.950 \\
+     2.500 \\
+    -0.367
+  \end{bmatrix}
+\]
+于是 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 661.4133$。
+
+对于略去因子 B 各水平效应且采用约束 $\alpha_1 = 0$ 的模型 (6.11)，其设计矩阵由饱和模型的设计矩阵略去最后三列得到。因此，
+\[
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \mu \\
+    \alpha_2 \\
+    \alpha_3
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    12 & 4 & 4 \\
+     4 & 4 & 0 \\
+     4 & 0 & 4
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    88.2 \\
+    28.6 \\
+    34.8
+  \end{bmatrix},
+\]
+从而
+\[
+  \mathbf{b} =
+  \begin{bmatrix}
+    6.20 \\
+    0.95 \\
+    2.50
+  \end{bmatrix}
+\]
+于是 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 661.01$。
+
+施加约束 $\beta_1 = 0$ 的模型 (6.12)，其设计矩阵由饱和模型设计矩阵的第一列和第四列构成。因此，
+\[
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \mu \\
+    \beta_2
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{X} =
+  \begin{bmatrix}
+    12 & 6 \\
+     6 & 6
+  \end{bmatrix},
+  \qquad
+  \mathbf{X}^{\mathrm{T}}\mathbf{y} =
+  \begin{bmatrix}
+    88.2 \\
+    43.0
+  \end{bmatrix},
+\]
+从而
+\[
+  \mathbf{b} =
+  \begin{bmatrix}
+     7.533 \\
+    -0.367
+  \end{bmatrix}
+\]
+于是 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 648.6733$。
+
+最后，对于仅含均值效应的模型 $\mathrm{E}(Y_{jkl}) = \mu$，估计值为 $\mathbf{b} = [\widehat{\mu}] = 7.35$，于是 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y} = 648.27$。
+
+这些计算的结果汇总于表 6.13。下标 $S$、$I$、$B$、$A$ 和 $M$ 分别指饱和模型、对应于 $\mathrm{H}_I$、$\mathrm{H}_B$ 和 $\mathrm{H}_A$ 的模型，以及仅含总均值的模型。尺度化偏差为各项 $\sigma^2 D = \mathbf{y}^{\mathrm{T}}\mathbf{y} - \mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$。自由度（d.f.）由 $N$ 减去模型中的参数个数给出。
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 6.12 数据的计算结果汇总} % book: Table 6.13
+  \small
+  \begin{tabular}{lcrl}
+    \toprule
+    模型 & 自由度 & $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$ & 尺度化偏差 \\
+    \midrule
+    $\mu + \alpha_j + \beta_k + (\alpha\beta)_{jk}$ &  6 & 662.6200 & $\sigma^2 D_S = 1.4800$ \\
+    $\mu + \alpha_j + \beta_k$                      &  8 & 661.4133 & $\sigma^2 D_I = 2.6867$ \\
+    $\mu + \alpha_j$                                &  9 & 661.0100 & $\sigma^2 D_B = 3.0900$ \\
+    $\mu + \beta_k$                                 & 10 & 648.6733 & $\sigma^2 D_A = 15.4267$ \\
+    $\mu$                                           & 11 & 648.2700 & $\sigma^2 D_M = 15.8300$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+为检验 $\mathrm{H}_I$，我们假定饱和模型正确，从而 $D_S \sim \chi^2(6)$。如果 $\mathrm{H}_I$ 也正确，则 $D_I \sim \chi^2(8)$，从而 $D_I - D_S \sim \chi^2(2)$，且
+\[
+  F = \frac{D_I - D_S}{2} \bigg/ \frac{D_S}{6} \sim \mathrm{F}(2, 6).
+\]
+数值
+\[
+  F = \frac{2.6867 - 1.48}{2\sigma^2} \bigg/ \frac{1.48}{6\sigma^2} = 2.45
+\]
+不具有统计显著性，因此数据没有提供反对 $\mathrm{H}_I$ 的证据。由于未拒绝 $\mathrm{H}_I$，我们继续检验 $\mathrm{H}_A$ 和 $\mathrm{H}_B$。对于 $\mathrm{H}_B$，考虑模型 (6.11) 与模型 (6.10) 的拟合之差，即 $D_B - D_I$，并按下式将其与 $D_S$ 比较：
+\[
+  F = \frac{D_B - D_I}{1} \bigg/ \frac{D_S}{6} = \frac{3.09 - 2.6867}{\sigma^2} \bigg/ \frac{1.48}{6\sigma^2} = 1.63,
+\]
+与 $F(1, 6)$ 分布相比不显著，表明不存在由因子 B 的水平引起的差异。对 $\mathrm{H}_A$ 的相应检验给出 $F = 25.82$，与 $F(2, 6)$ 分布相比显著。因此，我们得出结论：响应均值仅受因子 A 不同水平差异的影响。$F$ 比的分母究竟选 $D_S$ 还是 $D_I$ 最合适，这一点尚有争议。$D_S$ 来自更复杂的模型，更有可能对应于中心卡方分布，但它的自由度较少。
+
+这些数据的方差分析表见表 6.14。平方和一列的第一个数字是对应于最简单模型 $\mathrm{E}(Y_{jkl}) = \mu$ 的 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$ 值。
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 6.12 数据的方差分析表} % book: Table 6.14
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    变异来源 & 自由度 & 平方和 & 均方 & $F$ \\
+    \midrule
+    均值 & 1 & 648.2700 & & \\
+    A 的水平 & 2 & 12.7400 & 6.3700 & 25.82 \\
+    B 的水平 & 1 & 0.4033 & 0.4033 & 1.63 \\
+    交互作用 & 2 & 1.2067 & 0.6033 & 2.45 \\
+    残差 & 6 & 1.4800 & 0.2467 & \\
+    \midrule
+    总计 & 12 & 664.1000 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{supfig}{交互作用图（表 6.12 的数据）}
+\supgraphic[0.72]{ch6-interaction.pdf}
+横轴是因子 A 的三个水平，两种颜色代表因子 B 的两个水平，空心小点是原始观测（每格 2 个）。实线连起饱和模型 (6.9) 的拟合值，即各格的均值；虚线是加性模型 (6.10) 的拟合值。加性模型没有交互项，B2 与 B1 之差在 A 的每个水平上都相同，所以两条虚线平行。实线并不平行：在 A1，B2 的均值低于 B1；在 A3，B2 的均值（8.95）高于 B1。这提示可能存在交互作用，但每格只有 2 个观测，表 6.14 中交互作用的 $F=2.45$ 并不显著。
+\end{supfig}
+
+\begin{rcheck}
+用 R 复算表 6.13、表 6.14：五个模型的 $\mathbf{b}^{\mathrm{T}}\mathbf{X}^{\mathrm{T}}\mathbf{y}$、尺度化偏差及各模型的估计值都与正文一致。三个 $F$ 值为 2.446（交互作用，$P=0.17$）、1.635（因子 B，$P=0.25$）、25.82（因子 A，$P=0.001$）。因子 B 的 $F$ 按未舍入的平方和计算为 1.635，书中的 1.63 是用表中舍入后的均方 $0.4033/0.2467$ 算出的。
+\end{rcheck}
+
+这些数据的一个特点是各项假设检验相互独立，意思是检验结果不受模型中还包含哪些项（与所检假设有关的项除外）的影响。例如，关于因子 B 不存在差异的假设 $\mathrm{H}_B : \beta_k = 0$（对所有 $k$），既可以用模型 $\mathrm{E}(Y_{jkl}) = \mu + \alpha_j + \beta_k$ 与 $\mathrm{E}(Y_{jkl}) = \mu + \alpha_j$ 来检验，从而得到
+\[
+  \sigma^2 D_B - \sigma^2 D_I = 3.0900 - 2.6867 = 0.4033,
+\]
+也可以用模型
+\[
+  \mathrm{E}(Y_{jkl}) = \mu + \beta_k \quad \text{和} \quad \mathrm{E}(Y_{jkl}) = \mu
+\]
+来检验，从而得到
+\[
+  \sigma^2 D_M - \sigma^2 D_A = 15.8300 - 15.4267 = 0.4033.
+\]
+
+原因在于数据是\term{平衡}{balanced}的，即每个亚组中的观测数相等。对于平衡数据，可以通过适当方式设定设计矩阵使其正交（见 6.2.5 节和习题 6.7）。习题 6.8 给出了一个假设检验不独立的例子。
+
+\ifshowsup\needspace{22\baselineskip}\fi
+\begin{supfig}{表 6.13 的五个模型及其比较}
+\input{figures/sup/ch6-lattice.tex}
+框中是表 6.13 的五个模型、残差自由度和 $\sigma^2 D$（即残差平方和）。沿箭头每去掉一组参数，$\sigma^2 D$ 增加箭头旁的数值。绿色箭头是交互作用的检验。去掉 B 的两条蓝色箭头，不论模型中是否有 A，增加量都是 0.4033；去掉 A 的两条橙色箭头都是 12.7400。这就是正文所说的各检验相互独立。
+\end{supfig}
+
+
+每个亚组的估计样本均值均可由 $\mathbf{b}$ 的值算出。例如，对于饱和模型 (6.9)，处理组合 $\mathrm{A}_3$ 与 $\mathrm{B}_2$ 所在亚组的估计均值为 $\widehat{\mu} + \widehat{\alpha}_3 + \widehat{\beta}_2 + (\widehat{\alpha\beta})_{32} = 6.7 + 1.75 - 1.0 + 1.5 = 8.95$。
+
+由加性模型 (6.10) 得到的同一均值估计值为
+\[
+  \widehat{\mu} + \widehat{\alpha}_3 + \widehat{\beta}_2 = 6.383 + 2.5 - 0.367 = 8.516.
+\]
+这表明决定采用哪个模型来汇总数据十分重要。
+
+为评估方差分析模型的适当性，应按 6.2.6 节所述计算残差，检查是否存在不寻常的模式，以及正态性、独立性等。对于这组小数据集，没有证据表明存在任何偏离模型假定的情况。
+
+拟合这五个模型（模型 (6.9)--(6.12) 以及仅含总均值的模型）的 R 命令如下：
+\begin{RCode}[R 代码（方差分析）]
+>res.glmint=glm(data~A*B, family=gaussian, data=balanced)
+>res.glmadd=glm(data~A+B, family=gaussian, data=balanced)
+>res.glmA=glm(data~A, family=gaussian, data=balanced)
+>res.glmB=glm(data~B, family=gaussian, data=balanced)
+>res.glmmean=glm(data~1, family=gaussian, data=balanced)
+\end{RCode}
+相应的 Stata 命令为
+\begin{RCode}[Stata 代码（方差分析）]
+.glm data _IfacXfac_2_2 _IfacXfac_3_2 _Ifactora_2 _Ifactora_3
+  _Ifactorb_2, family(gaussian) link(identity)
+.glm data _Ifactora_2 _Ifactora_3 _Ifactorb_2, family(gaussian)
+ link(identity)
+.glm data _Ifactora_2 _Ifactora_3, family(gaussian)
+ link(identity)
+.glm data _Ifactorb_2, family(gaussian) link(identity)
+.glm data, family(gaussian) link(identity)
+\end{RCode}

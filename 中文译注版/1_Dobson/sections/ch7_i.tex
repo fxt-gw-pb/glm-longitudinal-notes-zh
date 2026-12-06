@@ -1,0 +1,175 @@
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{7.\arabic*}, leftmargin=*]
+  \item
+    表 7.14 给出了广岛原子弹幸存者中白血病和其他癌症的死亡人数，按所受辐射剂量分类。数据对应 1950 年时年龄为 25 至 64 岁的幸存者在 1950--1959 年间的死亡情况（取自 Cox 和 Snell（1981）的数据集 13，原出处为 Otake（1979））。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{按广岛原子弹所受辐射剂量分类的白血病和其他癌症死亡人数} % book: Table 7.14
+      \begin{tabular}{lcccccc}
+        \toprule
+        & \multicolumn{6}{c}{辐射剂量（拉德）} \\
+        \cmidrule(lr){2-7}
+        死亡 & 0 & 1--9 & 10--49 & 50--99 & 100--199 & 200+ \\
+        \midrule
+        白血病   &  13 &   5 &   5 &  3 &  4 & 18 \\
+        其他癌症 & 378 & 200 & 151 & 47 & 31 & 33 \\
+        \midrule
+        癌症合计 & 391 & 205 & 156 & 50 & 35 & 51 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        建立合适的模型，描述辐射与白血病的癌症比例死亡率之间的剂量-反应关联。
+
+      \item
+        考察该模型对数据的描述效果如何。
+
+      \item
+        解释所得结果。
+    \end{enumerate}
+
+  \item
+    \textbf{比值比。}考虑来自一项前瞻性研究的 $2 \times 2$ 列联表：对暴露或未暴露于某种污染物的人群进行随访，数年后按是否患病分类。表 7.15 给出了各个单元格的概率。任一暴露组的患病比值为 $O_i = \pi_i / (1 - \pi_i)$（$i = 1, 2$），因此比值比
+    \[
+      \phi = \frac{O_1}{O_2} = \frac{\pi_1(1 - \pi_2)}{\pi_2(1 - \pi_1)}
+    \]
+    衡量暴露组与未暴露组患病的相对可能性。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{暴露与疾病结局前瞻性研究的 $2 \times 2$ 表} % book: Table 7.15
+      \begin{tabular}{lcc}
+        \toprule
+        & 患病 & 未患病 \\
+        \midrule
+        暴露   & $\pi_1$ & $1 - \pi_1$ \\
+        未暴露 & $\pi_2$ & $1 - \pi_2$ \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        对于简单 logistic 模型 $\pi_i = e^{\beta_i} / (1 + e^{\beta_i})$，证明：若暴露组与未暴露组之间没有差异（即 $\beta_1 = \beta_2$），则 $\phi = 1$。
+
+      \item
+        考虑 $J$ 张如表 7.15 所示的 $2 \times 2$ 表，对应于某个因子（如年龄组）的各个水平 $x_j$，其中 $j = 1, \ldots, J$。对于 logistic 模型
+        \[
+          \pi_{ij} = \frac{\exp(\alpha_i + \beta_i x_j)}{1 + \exp(\alpha_i + \beta_i x_j)}, \qquad i = 1, 2, \quad j = 1, \ldots, J.
+        \]
+        证明：若 $\beta_1 = \beta_2$，则 $\log \phi$ 在所有表中均为常数（McKinlay，1978）。
+    \end{enumerate}
+
+  \item
+    表 7.16 和表 7.17 给出了 1938 至 1947 年每年从阿德莱德大学各学院毕业的男性和女性在毕业 50 年后的存活情况（数据由 J.A. Keats 整理）。标为 $S$ 的列为存活毕业生人数，标为 $T$ 的列为毕业生总人数。医学院和工学院的女性毕业生人数不足，不宜进行分析。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{阿德莱德大学男性毕业生毕业 50 年后的存活情况} % book: Table 7.16
+      \begin{tabular}{crr@{\quad}rr@{\quad}rr@{\quad}rr}
+        \toprule
+        & \multicolumn{8}{c}{学院} \\
+        \cmidrule(lr){2-9}
+        & \multicolumn{2}{c}{医学} & \multicolumn{2}{c}{文学} & \multicolumn{2}{c}{理学} & \multicolumn{2}{c}{工学} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+        毕业年份 & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} \\
+        \midrule
+        1938 &  18 &  22 & 16 &  30 &   9 &  14 &  10 &  16 \\
+        1939 &  16 &  23 & 13 &  22 &   9 &  12 &   7 &  11 \\
+        1940 &   7 &  17 & 11 &  25 &  12 &  19 &  12 &  15 \\
+        1941 &  12 &  25 & 12 &  14 &  12 &  15 &   8 &   9 \\
+        1942 &  24 &  50 &  8 &  12 &  20 &  28 &   5 &   7 \\
+        1943 &  16 &  21 & 11 &  20 &  16 &  21 &   1 &   2 \\
+        1944 &  22 &  32 &  4 &  10 &  25 &  31 &  16 &  22 \\
+        1945 &  12 &  14 &  4 &  12 &  32 &  38 &  19 &  25 \\
+        1946 &  22 &  34 &    &     &   4 &   5 &     &     \\
+        1947 &  28 &  37 & 13 &  23 &  25 &  31 &  25 &  35 \\
+        \midrule
+        合计 & 177 & 275 & 92 & 168 & 164 & 214 & 103 & 142 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{table}[htbp]
+      \centering
+      \caption{阿德莱德大学女性毕业生毕业 50 年后的存活情况} % book: Table 7.17
+      \begin{tabular}{crr@{\quad}rr}
+        \toprule
+        & \multicolumn{4}{c}{学院} \\
+        \cmidrule(lr){2-5}
+        & \multicolumn{2}{c}{文学} & \multicolumn{2}{c}{理学} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        毕业年份 & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} & \multicolumn{1}{c}{$S$} & \multicolumn{1}{c}{$T$} \\
+        \midrule
+        1938 &  14 &  19 &  1 &  1 \\
+        1939 &  11 &  16 &  4 &  4 \\
+        1940 &  15 &  18 &  6 &  7 \\
+        1941 &  15 &  21 &  3 &  3 \\
+        1942 &   8 &   9 &  4 &  4 \\
+        1943 &  13 &  13 &  8 &  9 \\
+        1944 &  18 &  22 &  5 &  5 \\
+        1945 &  18 &  22 & 16 & 17 \\
+        1946 &   1 &   1 &  1 &  1 \\
+        1947 &  13 &  16 & 10 & 10 \\
+        \midrule
+        合计 & 126 & 157 & 58 & 61 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        不同毕业年份的毕业生在毕业 50 年后的存活比例是否相同？
+
+      \item
+        各学院男性毕业生在毕业 50 年后的存活比例是否相同？
+
+      \item
+        文学院和理学院女性毕业生在毕业 50 年后的存活比例是否相同？
+
+      \item
+        男女毕业生在毕业 50 年后存活比例上的差异，在文学院和理学院之间是否相同？
+    \end{enumerate}
+
+  \item
+    设最小模型的线性预测子为 $\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta} = \beta_1$，其对数似然函数的最大值记为 $l(\mathbf{b}_{\mathrm{min}})$；更一般模型 $\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta} = \beta_1 + \beta_2 x_1 + \ldots + \beta_p x_{p-1}$ 对应的最大值记为 $l(\mathbf{b})$。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        证明似然比卡方统计量为
+        \[
+          C = 2\bigl[l(\mathbf{b}) - l(\mathbf{b}_{\mathrm{min}})\bigr] = D_0 - D_1,
+        \]
+        其中 $D_0$ 是最小模型的偏差，$D_1$ 是更一般模型的偏差。
+
+      \item
+        推出：若 $\beta_2 = \ldots = \beta_p = 0$，则 $C$ 服从自由度为 $(p - 1)$ 的中心卡方分布。
+    \end{enumerate}
+
+  \item
+    设 $Y_i$ 为 $n_i$ 次试验中的成功次数，满足
+    \[
+      Y_i \sim \mathrm{Bin}(n_i, \pi_i),
+    \]
+    其中概率 $\pi_i$ 服从 beta 分布
+    \[
+      \pi_i \sim \mathrm{Be}(\alpha, \beta).
+    \]
+    beta 分布的概率密度函数为 $f(x; \alpha, \beta) = x^{\alpha - 1}(1 - x)^{(\beta - 1)} / B(\alpha, \beta)$，其中 $x$ 取值于 $[0, 1]$，$\alpha > 0$，$\beta > 0$，而 beta 函数 $B(\alpha, \beta)$ 定义了确保 $\int_0^1 f(x; \alpha, \beta)\,dx = 1$ 所需的归一化常数。可以证明，$\mathrm{E}(X) = \alpha / (\alpha + \beta)$ 且 $\mathrm{var}(X) = \alpha\beta / [(\alpha + \beta)^2(\alpha + \beta + 1)]$。令 $\theta = \alpha / (\alpha + \beta)$，由此证明：
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        $\mathrm{E}(\pi_i) = \theta$；
+
+      \item
+        $\mathrm{var}(\pi_i) = \theta(1 - \theta) / (\alpha + \beta + 1) = \phi\theta(1 - \theta)$；
+
+      \item
+        $\mathrm{E}(Y_i) = n_i\theta$；
+
+      \item
+        $\mathrm{var}(Y_i) = n_i\theta(1 - \theta)[1 + (n_i - 1)\phi]$，从而 $\mathrm{var}(Y_i)$ 大于二项分布的方差（除非 $n_i = 1$ 或 $\phi = 0$）。
+    \end{enumerate}
+\end{enumerate}

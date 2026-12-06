@@ -1,0 +1,116 @@
+\subsection{列联表的概率模型}
+
+9.3 节的例子说明了列联表数据的主要概率模型。一般地，设向量 $\mathbf{y}$ 表示交叉分类表 $N$ 个单元格中的频数 $Y_i$。
+
+\subsubsection{Poisson 模型}
+
+如果对 $Y_i$ 没有任何约束，就可以将它们建模为相互独立的随机变量，参数为 $\mathrm{E}(Y_i) = \mu_i$，联合概率分布为
+\[
+  f(\mathbf{y}; \boldsymbol{\mu}) = \prod_{i=1}^{N} \mu_i^{y_i} e^{-\mu_i} / y_i!,
+\]
+其中 $\boldsymbol{\mu}$ 是由 $\mu_i$ 组成的向量。
+
+\subsubsection{多项模型}
+
+如果唯一的约束是 $Y_i$ 之和为 $n$，则可以使用如下多项分布
+\[
+  f(\mathbf{y}; \boldsymbol{\mu} \mid n) = n! \prod_{i=1}^{N} \theta_i^{y_i} / y_i!,
+\]
+其中 $\sum_{i=1}^{N} \theta_i = 1$ 且 $\sum_{i=1}^{N} y_i = n$。此时，$\mathrm{E}(Y_i) = n\theta_i$。
+
+对于二维列联表（例如黑色素瘤数据的表 9.4），若以 $j$ 和 $k$ 分别表示行和列，则最常考虑的假设是行变量与列变量相互独立，从而
+\[
+  \theta_{jk} = \theta_{j\cdot}\theta_{\cdot k},
+\]
+其中 $\theta_{j\cdot}$ 和 $\theta_{\cdot k}$ 表示边际概率，满足 $\sum_j \theta_{j\cdot} = 1$ 和 $\sum_k \theta_{\cdot k} = 1$。通过比较关于 $\mu_{jk} = \mathrm{E}(Y_{jk})$ 对数的两个线性模型的拟合效果，可以检验这一假设，即
+\[
+  \log \mu_{jk} = \log n + \log \theta_{jk}
+\]
+和
+\[
+  \log \mu_{jk} = \log n + \log \theta_{j\cdot} + \log \theta_{\cdot k}.
+\]
+
+\subsubsection{乘积多项模型}
+
+如果除总计 $n$ 外还有更多固定的边际合计，就可以用适当的多项分布乘积对数据建模。
+
+例如，对于有 $J$ 行、$K$ 列和 $L$ 层的三维表，若每一层的行合计固定，则 $Y_{jkl}$ 的联合概率为
+\[
+  f(\mathbf{y} \mid y_{j\cdot l}, j = 1, \ldots, J, l = 1, \ldots, L) = \prod_{j=1}^{J} \prod_{l=1}^{L} y_{j\cdot l}! \prod_{k=1}^{K} \theta_{jkl}^{y_{jkl}} / y_{jkl}!,
+\]
+其中对 $j$ 和 $l$ 的每一种组合均有 $\sum_k \theta_{jkl} = 1$。此时，$\mathrm{E}(Y_{jkl}) = y_{j\cdot l}\theta_{jkl}$。
+
+如果只有层合计固定，则有
+\[
+  f(\mathbf{y} \mid y_{\cdot\cdot l}, l = 1, \ldots, L) = \prod_{l=1}^{L} y_{\cdot\cdot l}! \prod_{j=1}^{J} \prod_{k=1}^{K} \theta_{jkl}^{y_{jkl}} / y_{jkl}!
+\]
+其中对 $l = 1, \ldots, L$ 满足 $\sum_j \sum_k \theta_{jkl} = 1$。此外，$\mathrm{E}(Y_{jkl}) = y_{\cdot\cdot l}\theta_{jkl}$。
+
+\begin{supfig}{三种概率模型各固定了哪些合计}
+\input{figures/sup/ch9-sampling.tex}
+以 $2\times3$ 表为例，橙框是由研究设计固定的合计。Poisson 模型没有固定的合计；多项模型只固定总数 $n$，如 9.3.1 节黑色素瘤的横断面研究（$n=400$）；乘积多项模型固定每行合计，如 9.3.2 节的随机对照试验（各组人数事先定好），9.3.3 节的病例对照研究固定的也是病例数和对照数。9.6 节将说明，只要模型中包含与固定合计对应的项，三种模型给出的估计相同，所以都可以按 Poisson 分布的广义线性模型来拟合。
+\end{supfig}
+
+\subsection{对数线性模型}
+
+9.4 节给出的所有概率模型都基于 Poisson 分布，且在所有情形下 $\mathrm{E}(Y_i)$ 都可以写成参数与其他项的乘积。因此，Poisson 分布的自然连接函数——对数函数——给出了线性成分
+\[
+  \log \mathrm{E}(Y_i) = \text{常数} + \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}.
+\]
+\term{对数线性模型}{log-linear model}这一术语用于描述所有这类广义线性模型。
+
+对于黑色素瘤的例 9.3.1，如果肿瘤部位与类型之间不存在关联，从而这两个变量相互独立，则它们的联合概率 $\theta_{jk}$ 是边际概率的乘积
+\[
+  \theta_{jk} = \theta_{j\cdot}\theta_{\cdot k}, \quad j = 1, \ldots, J \text{ 和 } k = 1, \ldots, K.
+\]
+
+为检验独立性假设，可以比较（对数尺度上的）加性模型
+\begin{equation}
+  \log \mathrm{E}(Y_{jk}) = \log n + \log \theta_{j\cdot} + \log \theta_{\cdot k} \tag{9.10}
+\end{equation}
+与模型
+\begin{equation}
+  \log \mathrm{E}(Y_{jk}) = \log n + \log \theta_{jk}. \tag{9.11}
+\end{equation}
+
+这类似于无重复双因子试验的方差分析（见 6.4.2 节）。式 (9.11) 可以写成饱和模型
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu + \alpha_j + \beta_k + (\alpha\beta)_{jk},
+\]
+而式 (9.10) 可以写成加性模型
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu + \alpha_j + \beta_k.
+\]
+由于所有模型中都必须包含 $\log n$ 项，最小模型为
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu.
+\]
+
+对于流感疫苗试验（例 9.3.2），如果由 $\theta_{jk}$ 描述的响应分布在各组 $j$ 中有所不同，则 $\mathrm{E}(Y_{jk}) = y_{j\cdot}\theta_{jk}$；如果对所有组都相同，则 $\mathrm{E}(Y_{jk}) = y_{j\cdot}\theta_{\cdot k}$。因此，为检验响应分布的\term{齐性}{homogeneity}假设，可以比较模型
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu + \alpha_j + \beta_k + (\alpha\beta)_{jk},
+\]
+对应于 $\mathrm{E}(Y_{jk}) = y_{j\cdot}\theta_{jk}$，以及模型
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu + \alpha_j + \beta_k,
+\]
+对应于 $\mathrm{E}(Y_{jk}) = y_{j\cdot}\theta_{\cdot k}$。这组数据的最小模型为
+\[
+  \log \mathrm{E}(Y_{jk}) = \mu + \alpha_j
+\]
+因为对应于下标 $j$ 的行合计是由研究设计固定的。
+
+更一般地，对数线性模型中线性成分的设定与 ANOVA 模型的设定有许多相似之处。这些模型是\term{层级}{hierarchical}的，意思是如果模型中包含某个高阶（交互作用）项，那么所有相关的低阶项也都包含在内。因此，如果包含两因子（一阶）交互作用 $(\alpha\beta)_{jk}$，那么主效应 $\alpha_j$、$\beta_k$ 以及常数项 $\mu$ 也包含在内。类似地，如果包含二阶交互作用 $(\alpha\beta\gamma)_{jkl}$，那么一阶交互作用 $(\alpha\beta)_{jk}$、$(\alpha\gamma)_{jl}$ 和 $(\beta\gamma)_{kl}$ 也包含在内。
+
+如果仿照 ANOVA 模型来设定对数线性模型，模型会包含过多参数，因此需要施加和为零约束或角点约束。如果指定参照类别或角点类别，让参数估计值描述其他类别相对于参照类别的效应，参数的解释通常会更简便。
+
+对于列联表，主要问题几乎总是与变量之间的关联有关。因此，在对数线性模型中，最受关注的项是涉及两个或多个变量的交互作用。
+
+\subsection{对数线性模型的推断}
+
+尽管用于描述列联表数据的概率分布有三类（见 9.4 节），但 Birch（1963）证明，对于任意对数线性模型，只要模型中始终包含对应于固定边际合计的参数，所有这些分布下的极大似然估计量都是相同的。这意味着在估计时，始终可以假定服从 Poisson 分布。由于 Poisson 分布属于指数族，且参数约束可以纳入线性成分，广义线性模型的所有标准方法都可以使用。
+
+模型的适当性可以用 9.2 节中针对 Poisson 回归总结的拟合优度统计量 $X^2$ 或 $D$（有时也用 $C$ 和伪 $R^2$）来评估。考察分别由式 (9.5) 和 (9.8) 给出的 Pearson 残差或偏差残差，往往能更深入地了解模型的适当性。要进行假设检验，可以比较两个模型拟合优度统计量的差值：一个是对应于备择假设的一般模型，另一个是对应于原假设的更简单嵌套模型。
+
+下面的例子将说明这些方法。

@@ -1,0 +1,167 @@
+\subsection{解释变量的记号与编码}
+
+对于本书中的模型，将每个响应变量 $Y$ 与一组解释变量 $x_1, x_2, \ldots, x_m$ 联系起来的方程具有如下形式
+\[
+  g[\mathrm{E}(Y)] = \beta_0 + \beta_1 x_1 + \ldots + \beta_m x_m.
+\]
+对响应变量 $Y_1, \ldots, Y_N$，上式可用矩阵记号写作
+\begin{equation}
+  g[\mathrm{E}(\mathbf{y})] = \mathbf{X}\boldsymbol{\beta}, \tag{2.13}
+\end{equation}
+其中
+\[
+  \mathbf{y} = \begin{bmatrix} Y_1 \\ \vdots \\ Y_N \end{bmatrix} \quad \text{为响应变量向量，}
+\]
+\[
+  g[\mathrm{E}(\mathbf{y})] = \begin{bmatrix} g[\mathrm{E}(Y_1)] \\ \vdots \\ g[\mathrm{E}(Y_N)] \end{bmatrix}
+\]
+表示由各项 $\mathrm{E}(Y_i)$ 的函数组成的向量（每个元素都取相同的 $g$），
+\[
+  \boldsymbol{\beta} = \begin{bmatrix} \beta_1 \\ \vdots \\ \beta_p \end{bmatrix} \quad \text{为参数向量，}
+\]
+而 $\mathbf{X}$ 是一个矩阵，其元素为常数，用来表示分类解释变量的水平或连续解释变量的测量值。
+
+对于连续解释变量 $x$（例如出生体重例中的胎龄），模型包含一项 $\beta x$，其中参数 $\beta$ 表示 $x$ 变化一个单位时对应的响应变量变化量。
+
+对于分类解释变量，因子的不同水平对应不同的参数。$\mathbf{X}$ 中相应元素的取值用于为每个观测排除或纳入对应的参数；这些元素称为\term{哑变量}{dummy variables}。如果它们只取 0 和 1，则使用\term{指示变量}{indicator variable}这一术语。
+
+如果模型中有 $p$ 个参数和 $N$ 个观测，则 $\mathbf{y}$ 为 $N \times 1$ 随机向量，$\boldsymbol{\beta}$ 为 $p \times 1$ 参数向量，$\mathbf{X}$ 为 $N \times p$ 已知常数矩阵。$\mathbf{X}$ 常称为\term{设计矩阵}{design matrix}，$\mathbf{X}\boldsymbol{\beta}$ 为模型的\term{线性成分}{linear component}。下面几个例子说明定义 $\mathbf{X}$ 元素的各种方式。
+
+\subsubsection{例：两组的均值}
+
+对于慢性疾病数据，模型中的方程
+\[
+  \mathrm{E}(Y_{jk}) = \theta_j; \quad Y_{jk} \sim \mathrm{Po}(\theta_j), \; j = 1, 2
+\]
+在 $g$ 为恒等函数（即 $g(\theta_j) = \theta_j$）时，可写作式 (2.13) 的形式，其中
+\[
+  \mathbf{y} = \begin{bmatrix}
+    Y_{1,1} \\
+    Y_{1,2} \\
+    \vdots \\
+    Y_{1,26} \\
+    Y_{2,1} \\
+    \vdots \\
+    Y_{2,23}
+  \end{bmatrix},
+  \qquad
+  \boldsymbol{\beta} = \begin{bmatrix}
+    \theta_1 \\
+    \theta_2
+  \end{bmatrix}
+  \quad \text{和} \quad
+  \mathbf{X} = \begin{bmatrix}
+    1 & 0 \\
+    1 & 0 \\
+    \vdots & \vdots \\
+    1 & 0 \\
+    0 & 1 \\
+    \vdots & \vdots \\
+    0 & 1
+  \end{bmatrix},
+\]
+
+$\mathbf{X}$ 的上半部分选出对应于 $\mathrm{E}(Y_{1k})$ 的项 $\theta_1$，下半部分选出对应于 $\mathrm{E}(Y_{2k})$ 的 $\theta_2$。利用这一模型，可以估计并比较两组均值 $\theta_1$ 和 $\theta_2$。
+
+\subsubsection{例：两组的简单线性回归}
+
+对于出生体重与胎龄数据，更一般的模型为
+\[
+  \mathrm{E}(Y_{jk}) = \mu_{jk} = \alpha_j + \beta_j x_{jk}; \quad Y_{jk} \sim \mathrm{N}(\mu_{jk}, \sigma^2).
+\]
+若 $g$ 为恒等函数，则该模型可写作式 (2.13) 的形式，其中
+\[
+  \mathbf{y} = \begin{bmatrix}
+    Y_{11} \\
+    Y_{12} \\
+    \vdots \\
+    Y_{1K} \\
+    Y_{21} \\
+    \vdots \\
+    Y_{2K}
+  \end{bmatrix},
+  \qquad
+  \boldsymbol{\beta} = \begin{bmatrix}
+    \alpha_1 \\
+    \alpha_2 \\
+    \beta_1 \\
+    \beta_2
+  \end{bmatrix}
+  \quad \text{和} \quad
+  \mathbf{X} = \begin{bmatrix}
+    1 & 0 & x_{11} & 0 \\
+    1 & 0 & x_{12} & 0 \\
+    \vdots & \vdots & \vdots & \vdots \\
+    1 & 0 & x_{1K} & 0 \\
+    0 & 1 & 0 & x_{21} \\
+    \vdots & \vdots & \vdots & \vdots \\
+    0 & 1 & 0 & x_{2K}
+  \end{bmatrix}.
+\]
+
+\subsubsection{例：比较两组均值的备选形式}
+
+比较两组（$Y_{11}, \ldots, Y_{1K_1}$ 和 $Y_{21}, \ldots, Y_{2K_2}$）的均值时，线性成分有几种备选表述方式。
+\begin{enumerate}[label=(\alph*)]
+  \item $\mathrm{E}(Y_{1k}) = \beta_1$，且 $\mathrm{E}(Y_{2k}) = \beta_2$。
+
+  这就是上面例 2.4.1 采用的形式。此时 $\boldsymbol{\beta} = \begin{bmatrix} \beta_1 \\ \beta_2 \end{bmatrix}$，$\mathbf{X}$ 的各行如下
+  \begin{align*}
+    \text{第 1 组：} & \begin{bmatrix} 1 & 0 \end{bmatrix} \\
+    \text{第 2 组：} & \begin{bmatrix} 0 & 1 \end{bmatrix}.
+  \end{align*}
+
+  \item $\mathrm{E}(Y_{1k}) = \mu + \alpha_1$，且 $\mathrm{E}(Y_{2k}) = \mu + \alpha_2$。
+
+  在这种形式中，$\mu$ 表示总均值，$\alpha_1$ 和 $\alpha_2$ 为各组相对于 $\mu$ 的差异。此时 $\boldsymbol{\beta} = \begin{bmatrix} \mu \\ \alpha_1 \\ \alpha_2 \end{bmatrix}$，$\mathbf{X}$ 的各行为
+  \begin{align*}
+    \text{第 1 组：} & \begin{bmatrix} 1 & 1 & 0 \end{bmatrix} \\
+    \text{第 2 组：} & \begin{bmatrix} 1 & 0 & 1 \end{bmatrix}.
+  \end{align*}
+
+  然而，这种形式的参数过多，因为从这两组观测只能估计两个参数。因此，需要做某种修改或施加约束。
+
+  \item $\mathrm{E}(Y_{1k}) = \mu$，且 $\mathrm{E}(Y_{2k}) = \mu + \alpha$。
+
+  这里将第 1 组作为参照组，$\alpha$ 表示第 2 组的附加效应。对于这种形式，$\boldsymbol{\beta} = \begin{bmatrix} \mu \\ \alpha \end{bmatrix}$，$\mathbf{X}$ 的各行为
+  \begin{align*}
+    \text{第 1 组：} & \begin{bmatrix} 1 & 0 \end{bmatrix} \\
+    \text{第 2 组：} & \begin{bmatrix} 1 & 1 \end{bmatrix}.
+  \end{align*}
+
+  这是\term{角点参数化}{corner point parameterization}的一个例子，其中各组效应定义为相对某一参照类别（称为“角点”）的差异。
+
+  \item $\mathrm{E}(Y_{1k}) = \mu + \alpha$，且 $\mathrm{E}(Y_{2k}) = \mu - \alpha$。
+
+  这种形式对称地对待两组；$\mu$ 是总体平均效应，$\alpha$ 表示各组差异。这是\term{和为零约束}{sum-to-zero constraint}的一个例子，因为
+  \[
+    [\mathrm{E}(Y_{1k}) - \mu] + [\mathrm{E}(Y_{2k}) - \mu] = \alpha + (-\alpha) = 0.
+  \]
+  此时 $\boldsymbol{\beta} = \begin{bmatrix} \mu \\ \alpha \end{bmatrix}$，$\mathbf{X}$ 的各行为
+  \begin{align*}
+    \text{第 1 组：} & \begin{bmatrix} 1 & 1 \end{bmatrix} \\
+    \text{第 2 组：} & \begin{bmatrix} 1 & -1 \end{bmatrix}.
+  \end{align*}
+\end{enumerate}
+
+\begin{supfig}{同样两个组均值，三种参数化下参数的含义}
+\supgraphic[0.95]{ch2-param.pdf}
+用 2.2.1 节两组妇女的均值（城镇 1.423，乡村 0.913）示意。（a）每组一个参数，参数就是组均值。（c）角点参数化：$\mu$ 是参照组（第 1 组）的均值，$\alpha=-0.510$ 是第 2 组与参照组之差。（d）和为零约束：$\mu$ 是两组均值的中点，$\alpha=0.255$ 是半个组间差，两组均值之差是 $2\alpha$。三种写法描述的是同一组数据、同一个模型，只是参数的含义不同。
+\end{supfig}
+
+\subsubsection{例：有序解释变量}
+
+设 $Y_{jk}$ 表示生活质量的连续测量值。数据收集自患有轻度、中度或重度疾病的三组患者。这些组别可用有序变量的水平来描述。这可以通过定义如下模型来设定：
+\begin{align*}
+  \mathrm{E}(Y_{1k}) &= \mu \\
+  \mathrm{E}(Y_{2k}) &= \mu + \alpha_1 \\
+  \mathrm{E}(Y_{3k}) &= \mu + \alpha_1 + \alpha_2,
+\end{align*}
+于是，$\boldsymbol{\beta} = \begin{bmatrix} \mu \\ \alpha_1 \\ \alpha_2 \end{bmatrix}$，且 $\mathbf{X}$ 的各行为
+\begin{align*}
+  \text{第 1 组：} & \begin{bmatrix} 1 & 0 & 0 \end{bmatrix} \\
+  \text{第 2 组：} & \begin{bmatrix} 1 & 1 & 0 \end{bmatrix} \\
+  \text{第 3 组：} & \begin{bmatrix} 1 & 1 & 1 \end{bmatrix}.
+\end{align*}
+
+因此，$\alpha_1$ 表示第 2 组相对于第 1 组的效应，$\alpha_2$ 表示第 3 组相对于第 2 组的效应。

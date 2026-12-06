@@ -1,0 +1,119 @@
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{3.\arabic*}, leftmargin=*]
+  \item 以下关联均可由广义线性模型描述。对每一种情形，指出响应变量和解释变量，为响应变量选择一种概率分布（说明你的理由），并写出线性成分。
+    \begin{enumerate}[label=(\alph*)]
+      \item 年龄、性别、身高、日均食物摄入量和日均能量消耗对个人体重的影响。
+      \item 当采用五个不同的暴露水平且每个水平暴露 20 只小鼠时，实验小鼠暴露于细菌后发生感染的比例。
+      \item 一个家庭每周去超市的次数与家庭人数、家庭收入以及到超市的距离之间的关联。
+    \end{enumerate}
+
+  \item 如果随机变量 $Y$ 服从 \term{gamma 分布}{Gamma distribution}，其尺度参数 $\beta$ 为感兴趣的参数，且形状参数 $\alpha$ 已知，则其概率密度函数为
+    \[
+      f(y; \beta) = \frac{\beta^{\alpha}}{\Gamma(\alpha)} y^{\alpha - 1} e^{-y\beta}.
+    \]
+    证明该分布属于指数族，并求自然参数。此外，利用本章的结论求 $\mathrm{E}(Y)$ 和 $\mathrm{var}(Y)$。
+
+  \item 证明以下概率密度函数属于指数族：
+    \begin{enumerate}[label=(\alph*)]
+      \item Pareto 分布 $f(y; \theta) = \theta y^{-\theta - 1}$。
+      \item 指数分布 $f(y; \theta) = \theta e^{-y\theta}$。
+      \item 负二项分布
+        \[
+          f(y; \theta) = \binom{y + r - 1}{r - 1} \theta^r (1 - \theta)^y,
+        \]
+        其中 $r$ 已知。
+    \end{enumerate}
+
+  \item 利用式 (3.9) 和 (3.12) 验证下列结论：
+    \begin{enumerate}[label=(\alph*)]
+      \item 对于 $Y \sim \mathrm{Po}(\theta)$，$\mathrm{E}(Y) = \mathrm{var}(Y) = \theta$。
+      \item 对于 $Y \sim \mathrm{N}(\mu, \sigma^2)$，$\mathrm{E}(Y) = \mu$ 且 $\mathrm{var}(Y) = \sigma^2$。
+      \item 对于 $Y \sim \mathrm{Bin}(n, \pi)$，$\mathrm{E}(Y) = n\pi$ 且 $\mathrm{var}(Y) = n\pi(1 - \pi)$。
+    \end{enumerate}
+
+  \item
+    \begin{enumerate}[label=(\alph*)]
+      \item 对于负二项分布 $Y \sim \mathrm{NBin}(r, \theta)$，求 $\mathrm{E}(Y)$ 和 $\mathrm{var}(Y)$。
+      \item 注意到对于 Poisson 分布有 $\mathrm{E}(Y) = \mathrm{var}(Y)$，对于二项分布有 $\mathrm{E}(Y) > \mathrm{var}(Y)$，而对于负二项分布有 $\mathrm{E}(Y) < \mathrm{var}(Y)$。这些结果会如何影响你对模型的选择？
+    \end{enumerate}
+
+  \item 你认为例 3.5.3 中提出的模型对图 3.2 所示的数据是否适当？请说明理由。使用简单线性回归（并对变量作合适的变换），得到死亡率随年龄变化的模型。该模型对数据的拟合效果如何？（提示：比较各组的观测死亡人数与期望死亡人数。）
+
+  \item 考虑 $N$ 个相互独立的二分类随机变量 $Y_1, \ldots, Y_N$，满足
+    \[
+      P(Y_i = 1) = \pi_i \quad \text{且} \quad P(Y_i = 0) = 1 - \pi_i.
+    \]
+    $Y_i$ 的概率函数，即 Bernoulli 分布 $\mathrm{B}(\pi)$，可写为
+    \[
+      \pi_i^{y_i}(1 - \pi_i)^{1 - y_i},
+    \]
+    其中 $y_i = 0$ 或 $1$。
+    \begin{enumerate}[label=(\alph*)]
+      \item 证明该概率函数属于指数族分布。
+      \item 证明自然参数为
+        \[
+          \log \left(\frac{\pi_i}{1 - \pi_i}\right).
+        \]
+        该函数是\term{比值}{odds}$\pi_i / (1 - \pi_i)$ 的对数，称为 \term{logit 函数}{logit function}。
+      \item 证明 $\mathrm{E}(Y_i) = \pi_i$。
+      \item 若连接函数为
+        \[
+          g(\pi) = \log \left(\frac{\pi}{1 - \pi}\right) = \mathbf{x}^{\mathrm{T}}\boldsymbol{\beta},
+        \]
+        证明这等价于将概率 $\pi$ 建模为
+        \[
+          \pi = \frac{e^{\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta}}}{1 + e^{\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta}}}.
+        \]
+      \item 在 $\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta} = \beta_1 + \beta_2 x$ 这一特殊情形下，上式给出
+        \[
+          \pi = \frac{e^{\beta_1 + \beta_2 x}}{1 + e^{\beta_1 + \beta_2 x}},
+        \]
+        这就是 \term{logistic 函数}{logistic function}。
+
+        在此情形下，将 $\beta_1$ 和 $\beta_2$ 视为常数，画出 $\pi$ 关于 $x$ 的草图。若 $x$ 是杀虫剂的剂量，而 $\pi$ 是昆虫死亡的概率，你将如何解释这幅图？
+    \end{enumerate}
+
+  \item \term{极值（Gumbel）分布}{extreme value (Gumbel) distribution}的概率密度函数为
+    \[
+      f(y; \theta) = \frac{1}{\phi} \exp \left\{ \frac{(y - \theta)}{\phi} - \exp \left[ \frac{(y - \theta)}{\phi} \right] \right\}
+    \]
+    （其中 $\phi > 0$ 视为多余参数），它是否属于指数族？
+
+  \item 设 $Y_1, \ldots, Y_N$ 为相互独立的随机变量，各自服从 Pareto 分布，且
+    \[
+      \mathrm{E}(Y_i) = (\beta_0 + \beta_1 x_i)^2.
+    \]
+    这是一个广义线性模型吗？请说明理由。
+
+  \item 设 $Y_1, \ldots, Y_N$ 为相互独立的随机变量，满足
+    \[
+      \mathrm{E}(Y_i) = \mu_i = \beta_0 + \log(\beta_1 + \beta_2 x_i); \qquad Y_i \sim \mathrm{N}(\mu_i, \sigma^2)
+    \]
+    对所有 $i = 1, \ldots, N$ 成立。这是一个广义线性模型吗？请说明理由。
+
+  \item 对于 Pareto 分布，求得分统计量 $U$ 和信息 $\mathfrak{I} = \mathrm{var}(U)$。验证 $\mathrm{E}(U) = 0$。
+
+  \item 分布之间的更多关系见图 3.3。
+
+    \begin{figure}[htbp]
+      \centering
+      \origfig[0.8]{fig3-3.pdf} % book: Figure 3.3
+      \caption{指数族分布之间的若干关系。点线表示渐近关系，实线表示变换。}
+    \end{figure}
+    \begin{enumerate}[label=(\alph*)]
+      \item 证明指数分布 $\mathrm{Exp}(\theta)$ 是 gamma 分布 $\mathrm{G}(\alpha, \beta)$ 的特例。
+      \item 若 $X$ 服从均匀分布 $\mathrm{U}[0, 1]$，即对 $0 < x < 1$ 有 $f(x) = 1$，证明 $Y = -\theta^{-1} \log X$ 服从分布 $\mathrm{Exp}(\theta)$。
+      \item 利用矩母函数（或其他方法）证明：
+        \begin{enumerate}[label=\roman*.]
+          \item 当 $n \to \infty$ 时，$\mathrm{Bin}(n, \pi) \to \mathrm{Po}(\lambda)$。
+          \item 当 $r \to \infty$ 时，$\mathrm{NBin}(r, \theta) \to \mathrm{Po}(r(1 - \theta))$。
+        \end{enumerate}
+      \item 利用中心极限定理证明：
+        \begin{enumerate}[label=\roman*.]
+          \item 当 $\mu$ 较大时，$\mathrm{Po}(\mu) \to \mathrm{N}(\mu, \mu)$。
+          \item 当 $n$ 较大且 $n\pi$ 与 $n\pi(1 - \pi)$ 均不太小时，$\mathrm{Bin}(n, \pi) \to \mathrm{N}(n\pi, n\pi(1 - \pi))$。
+          \item 当 $\alpha$ 较大时，$\mathrm{G}(\alpha, \beta) \to \mathrm{N}(\alpha / \beta, \alpha / \beta^2)$。
+        \end{enumerate}
+    \end{enumerate}
+\end{enumerate}

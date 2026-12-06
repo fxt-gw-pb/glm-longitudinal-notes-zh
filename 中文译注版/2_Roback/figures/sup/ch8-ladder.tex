@@ -1,0 +1,22 @@
+% 第 8 章模型 A–F 的建模路线。在 supfig 框内 \input。
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  m/.style={draw=black!55,rounded corners=1.5pt,inner sep=3pt,align=center,fill=white,minimum width=3.3cm,font=\footnotesize},
+  ar/.style={-{Stealth[length=4pt]},black!70},
+  lb/.style={font=\scriptsize,align=center,text=black!70}]
+\node[m] (A) at (0,0) {\textbf{模型 A}\enspace{}无条件均值\\$\hat\sigma^2=22.5$，$\hat\sigma_u^2=5.0$\\组内相关 $\hat\rho=0.18$};
+\node[m] (B) at (6,0) {\textbf{模型 B}\enspace{}随机斜率与截距\\$\hat\sigma^2=21.8$\\伪 $R^2_{L1}=0.031$};
+\node[m] (C) at (12,0) {\textbf{模型 C}\enspace{}第 2 层加 Orch\\$\hat\sigma_u^2$：$6.33\to5.66$\\$\hat\sigma_v^2$：$0.74\to0.45$};
+\node[m] (C2) at (12,-2.6) {\textbf{模型 C2}\enspace{}随机截距\\AIC $3003\to2999$\\BIC $3037\to3025$};
+\node[m] (D) at (6,-2.6) {\textbf{模型 D}\enspace{}再加 MPQnem\\与 C 比：LRT $\chi^2=14.73$\\df $=2$，$p=0.0006$};
+\node[m] (E) at (0,-2.6) {\textbf{模型 E}\enspace{}把 NEM 中心化\\截距变为 $16.26$\\LargeEns 系数变为 $-1.23$\\其余估计不变};
+\node[m] (F) at (0,-5.2) {\textbf{模型 F}\enspace{}多个合理的\\最终模型之一：加入\\听众类型、PEM、ABS 等};
+\draw[ar] (A) -- (B) node[lb,midway,above] {第 1 层加 LargeEns\\斜率带随机项 $v_i$};
+\draw[ar] (B) -- (C) node[lb,midway,above] {第 2 层两个方程\\都加 Orch};
+\draw[ar] (C) -- (C2) node[lb,midway,right] {去掉斜率的\\误差项 $v_i$};
+\draw[ar] (C) -- (D) node[lb,pos=0.5,above,sloped] {第 2 层加 MPQnem};
+\draw[ar] (D) -- (E) node[lb,midway,above] {$\textrm{NEM}-\overline{\textrm{NEM}}$};
+\draw[ar] (E) -- (F) node[lb,midway,right] {纳入更多第 1、2 层协变量\\及跨层交互作用（solo:NEM）};
+\end{tikzpicture}}
+\end{center}

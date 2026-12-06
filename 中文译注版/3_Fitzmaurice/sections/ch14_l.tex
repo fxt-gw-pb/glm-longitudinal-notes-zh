@@ -1,0 +1,102 @@
+\subsection{计算：在 SAS 中使用 PROC GLIMMIX 拟合广义线性混合效应模型}
+
+直至最近，广义线性混合效应模型的一个潜在局限仍是其计算负担。由于边际似然没有简单的闭式解，需要使用数值积分技术。极大（边际）似然估计直到最近才在标准统计软件中得以实现，例如 SAS 中的 \texttt{PROC NLMIXED} 和 \texttt{PROC GLIMMIX}。
+
+要拟合广义线性混合效应模型，我们使用 SAS 中的 \texttt{GLIMMIX} 过程。\texttt{PROC GLIMMIX} 可用于直接最大化近似积分似然，其中对随机效应的积分通过数值求积实现。例如，要对来自两组（编码为 0 和 1）的纵向数据拟合具有随机变化截距的 logistic 回归模型，我们可以使用表 14.10 给出的示例 SAS 命令。类似地，要拟合具有随机变化截距和斜率的混合效应对数线性回归，我们可以使用表 14.11 给出的示例 SAS 命令。要拟合假定负二项变异（或相对于 Poisson 变异存在过度离散）且具有随机变化截距和斜率的混合效应对数线性回归，我们可以使用表 14.12 给出的示例 SAS 命令。最后，要对有序响应拟合具有随机变化截距和斜率的混合效应比例优势回归，我们可以使用表 14.13 给出的示例 SAS 命令。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过自适应求积拟合具有随机变化截距的混合效应 logistic 回归的示例命令} % book: Table 14.10
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=QUAD(QPOINTS=50);
+    CLASS id group;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT S;
+    RANDOM INTERCEPT / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过自适应求积拟合具有随机变化截距和斜率的混合效应对数线性回归的示例命令} % book: Table 14.11
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=QUAD(QPOINTS=50);
+    CLASS id group;
+    MODEL y=group time group*time / DIST=POISSON LINK=LOG S;
+    RANDOM INTERCEPT time / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过自适应求积拟合假定负二项方差（相对于 Poisson 方差存在过度离散）、具有随机变化截距和斜率的混合效应对数线性回归的示例命令} % book: Table 14.12
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=QUAD(QPOINTS=50);
+    CLASS id group;
+    MODEL y=group time group*time / DIST=NEGBIN LINK=LOG S;
+    RANDOM INTERCEPT time / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GLIMMIX 通过自适应求积拟合具有随机变化截距和斜率的混合效应比例优势回归的示例命令} % book: Table 14.13
+\begin{RCode}[SAS 代码]
+PROC GLIMMIX  METHOD=QUAD(QPOINTS=50);
+    CLASS id group;
+    MODEL y=group time group*time / DIST=MULT LINK=CUMLOGIT S;
+    RANDOM INTERCEPT time / SUBJECT=id TYPE=UN;
+\end{RCode}
+\end{table}
+
+SAS 中的 \texttt{PROC GLIMMIX} 是一个用于拟合广义线性混合效应模型（以及其他模型）的过程，既可采用极大似然法（通过自适应求积），也可采用计算要求较低的其他估计方法。特别地，\texttt{PROC GLIMMIX} 提供了两种估计模型参数的近似方法，称为\term{惩罚准似然}{penalized quasi-likelihood}（PQL）和\term{边际准似然}{marginal quasi-likelihood}（MQL）。本节只关注通过自适应求积实现的极大似然（ML）估计；在第 15 章末尾，我们将讨论 \texttt{PROC GLIMMIX} 中的 PQL 和 MQL 选项。
+
+\texttt{GLIMMIX} 过程功能十分丰富，其语法与 \texttt{PROC MIXED} 中的语法极为相似。例如，\texttt{PROC GLIMMIX} 包含 \texttt{RANDOM} 语句，其引入随机效应的用法与 \texttt{PROC MIXED} 类似。此处不打算全面回顾 \texttt{PROC GLIMMIX} 的主要功能，而是先给出拟合广义线性混合效应模型的一般示例命令（见表 14.10 至表 14.13），再介绍这些示例中命令语法最突出的部分。下面，我们对表 14.10 至表 14.13 中使用的各条命令语句作简要说明。
+
+\paragraph{\texttt{PROC GLIMMIX <options>;}}
+
+该语句调用 SAS 中的 \texttt{GLIMMIX} 过程。其中包含用于指定估计方法的选项，写法为 \texttt{METHOD=<options>}。默认选项为 \texttt{METHOD=RSPL}，其中 \texttt{RSPL} 表示一种\emph{惩罚准似然}（PQL）估计。惩罚准似然估计将在第 15 章讨论。\texttt{PROC GLIMMIX} 也通过 \texttt{METHOD=QUAD} 选项实现了自适应 Gauss 求积。使用 \texttt{METHOD=QUAD} 选项时，可以通过指定计算边际似然积分所用的求积点个数来提高数值近似精度。例如，\texttt{METHOD=QUAD(QPOINTS=50)} 指定为每个随机效应使用 50 个求积点，总共产生 $50^q$ 个求积点（其中 $q$ 为随机效应的个数，即 $b_i$ 的维数）。需要注意，若使用的求积点过少，似然近似可能不够准确。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于定义所有应视为分类变量或因子的变量。默认情况下，该语句采用参照组编码为每个因子生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。通过 \texttt{PROC GLIMMIX} 语句中的 \texttt{ORDER=<option>}，可以为 \texttt{CLASS} 变量指定不同的排序方式。
+
+\paragraph{\texttt{MODEL response = <effects> / <options>;}\\
+\texttt{MODEL events/trials = <effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和协变量效应。\texttt{MODEL} 语句的第二种形式采用 \texttt{events/\allowbreak trials} 语法，允许响应以两个变量之比的形式给出（例如，成功次数的计数与试验次数的计数），用于二项响应数据。线性预测子既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（未包含在 \texttt{CLASS} 语句中）。默认情况下，\texttt{PROC GLIMMIX} 会在模型中为截距包含一列 1。使用 \texttt{SOLUTION} 或 \texttt{S} 选项可输出固定效应（或协变量效应）的估计值。
+
+选项 \texttt{DIST=}\emph{keyword} 用于指定 GLMM 中给定随机效应时响应的条件分布。
+
+\texttt{LINK=}\emph{keyword} 用于指定将平均响应与线性预测子联系起来的内置连接函数。如果省略 \texttt{LINK=}\emph{keyword}，则默认连接函数为 \texttt{DIST=}\emph{keyword} 所指定的特定指数族分布对应的典则连接函数。
+
+对计数数据建模时经常需要的最后一个选项是偏移量。\texttt{OFFSET=}\emph{variable} 指定用作偏移量的变量。例如，在对计数数据建模时，人们往往更直接地关注率，此时可将计数的分母或“风险人群”（更确切地说，是分母的对数）作为偏移量纳入模型。注意，该变量不能是 \texttt{CLASS} 变量，也不应作为协变量之一列入 \texttt{MODEL} 语句中。
+
+\paragraph{\texttt{RANDOM <random-effects> / SUBJECT=subject-effect <options>;}}
+
+在广义线性混合效应模型中，\texttt{RANDOM} 语句用于定义随机效应 $b_i$ 对应设计矩阵 $Z_i$ 中的协变量。通常，这些协变量是 \texttt{MODEL} 语句所含协变量的子集。虽然 \texttt{MODEL} 语句用于定义固定效应的设计矩阵，\texttt{RANDOM} 语句用于定义随机效应的设计矩阵，但要注意，前者默认包含截距，而后者不包含。也就是说，与 \texttt{MODEL} 语句不同，\texttt{PROC GLIMMIX} 默认不在 \texttt{RANDOM} 语句中包含截距。不过，可以在 \texttt{RANDOM} 语句中将 \texttt{INTERCEPT}（或 \texttt{INT}）指定为随机效应。\texttt{RANDOM} 语句中的 \texttt{SUBJECT} 选项用于指定区分各群相关响应的变量。在 \texttt{SUBJECT} 选项中纳入一个变量（例如研究对象标识符）后，该变量取值不同的观测对视为独立；该变量取值相同的观测对则共享相同的随机效应取值。\texttt{RANDOM} 语句也用于指定随机效应协方差矩阵 $G$ 的结构。$G$ 的结构通过 \texttt{TYPE=} 选项指定。随机效应可以假定为相关（\texttt{TYPE=UN}）或不相关（\texttt{TYPE=VC}）；通常不采用协方差模式模型来刻画随机效应之间的协方差。最后，\texttt{RANDOM} 语句中的 \texttt{SOLUTION} 选项用于输出随机效应的经验贝叶斯预测值。
+
+在结束本节之前，我们指出 \texttt{PROC GLIMMIX} 能够拟合比本章所讨论的更为广泛的一类广义线性混合效应模型。为此，\texttt{PROC GLIMMIX} 在数据模型中区分了两种变异和协变异来源：(1) 由随机效应 $b_i$ 引起的变异，以及 (2) “残差”（协）变异。为了区分这两种（协）变异来源，\texttt{PROC GLIMMIX} 将 (1) 称为“G 侧”效应，将 (2) 称为“R 侧”效应。这两个非标准术语源自 \texttt{PROC MIXED} 拟合线性混合效应模型时表示随机效应协方差矩阵（记作 $G$）和“残差误差”协方差矩阵（记作 $R$）的语法。\texttt{PROC GLIMMIX} 十分灵活，允许采用“G 侧”效应与“R 侧”效应的多种组合来拟合模型。例如，在标准广义线性混合效应模型中，随机效应的引入通过纳入“G 侧”效应来实现，而“条件独立性”假定则通过对“R 侧”效应隐含假定简单结构来处理（即不相关的残差误差，这是“R 侧”效应的默认选项）。原则上，可以通过允许“R 侧”效应具有更一般的结构（例如自回归残差误差），来拟合放宽“条件独立性”假定的模型；但我们提醒，正如在线性混合效应模型中一样，当为“R 侧”效应假定更一般的结构时，可能出现微妙的模型识别问题，因为根据手头数据可能无法同时估计“G 侧”效应和更一般的“R 侧”效应。关于“G 侧”效应和“R 侧”效应的更详细说明，见第 15 章末尾。
+
+最后，关于使用 \texttt{PROC GLIMMIX} 还有一点需要提醒。我们对该过程的有限经验表明，它可能对随机效应协方差参数起始值选择不当和／或所用求积的数值精度十分敏感。切不可理所当然地认为 \texttt{PROC GLIMMIX} 中的算法必然收敛，也不应默认其已收敛至全局最大值。相反，我们建议使用者为协方差参数提供不同的初始值，和／或考虑使用网格搜索，以确保求得全局最大值。可以在 \texttt{PROC GLIMMIX} 中使用 \texttt{PARMS} 语句指定一组可行值的网格，借此获得准确的协方差参数初始值。\texttt{PARMS} 语句用于指定协方差参数或尺度参数的初始值。如果在 \texttt{PARMS} 语句中指定了多组初始值，\texttt{PROC GLIMMIX} 会先在每个网格值处计算边际似然，并选取使边际似然达到最大的网格点作为协方差参数的初始值，用于后续的边际似然最大化。当模型参数的尺度相差超过几个数量级时，很可能出现收敛和计算问题。后一问题可通过适当重新缩放各参数来规避。例如，当随机截距与随机斜率的方差相差超过几个数量级时，可以将时间变量乘以一个适当的常数，从而重新缩放斜率的方差。所用求积的数值精度总可以通过增加求积点个数来提高；当然，增加求积点个数确实会加重计算负担。
+
+\begin{supnote}[补充说明：R 中的对应写法]
+本章例子在 R 中这样拟合（完整代码见 \texttt{code/ch14\_check.R}）：
+\begin{RCode}[R 代码]
+library(GLMMadaptive)
+# 闭经：随机截距 logistic 模型，50 点自适应 Gauss-Hermite 求积
+mixed_model(y ~ time + I(time^2) + time:trt + I(time^2):trt,
+            random = ~ 1 | id, data = amen,
+            family = binomial(), nAGQ = 50)
+# 癫痫：偏移量 log(T)，随机截距与随机斜率
+mixed_model(y ~ time * trt + offset(log(T)), random = ~ time | id,
+            data = epi, family = poisson(), nAGQ = 50)
+# 负二项，G 取对角（|| 表示两个随机效应不相关）
+mixed_model(y ~ time * trt + offset(log(T)), random = ~ time || id,
+            data = epi, nAGQ = 50,
+            family = GLMMadaptive::negative.binomial())
+# 14.6 节的条件 logistic 回归
+survival::clogit(y ~ time + I(time^2) + time:trt + I(time^2):trt
+                 + strata(id), data = amen)
+\end{RCode}
+\texttt{lme4::glmer} 也能拟合前两个模型，但 \texttt{nAGQ > 1} 只能用于单个标量随机效应，\texttt{nAGQ = 1} 是 Laplace 近似。\texttt{ordinal::clmm} 可拟合混合效应比例优势模型，同样只有单个标量随机效应时才能多点求积；含随机斜率时只能用 Laplace 近似，结果与表 14.9 有明显差别。\texttt{GLMMadaptive} 的默认收敛准则比 SAS 松，要逐位复现原书，需在 \texttt{control} 中收紧 \texttt{tol1}--\texttt{tol3} 并设 \texttt{iter\_EM = 0}；先加载 \texttt{MASS} 时，\texttt{negative.binomial()} 要写包名。
+\end{supnote}

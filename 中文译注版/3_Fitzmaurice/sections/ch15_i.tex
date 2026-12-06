@@ -1,0 +1,44 @@
+\subsection{延伸阅读}
+
+Breslow（2005）对广义线性混合效应模型估计与推断近似方法的统计学文献作了简明而异常清晰的综述。
+
+\paragraph{文献评注}
+
+广义线性混合效应模型近似方法的理论基础见于 Stiratelli、Laird 和 Ware（1984）、Schall（1991）、Breslow 和 Clayton（1993）以及 Wolfinger（1993）。针对 logit-正态模型这一特例，Stiratelli、Laird 和 Ware（1984）基于经验贝叶斯思想提出了一种近似估计方法，绕开了数值积分的需要。具体而言，他们用简单展开式近似被积函数，该展开式的积分具有闭式形式，从而避免了数值积分。Stiratelli 等（1984）的论文为发展拟合广义线性混合效应模型的通用方法提供了动力，该方法称为惩罚准似然（PQL）。Schall（1991）、Breslow 和 Clayton（1993）以及 Wolfinger（1993）将 PQL 阐释为广义线性混合效应模型边际似然的 Laplace 近似，并凸显了 PQL 方法的一般性。
+
+\subsection*{习题}
+\addcontentsline{toc}{subsection}{习题}
+
+\begin{enumerate}[label=\textbf{15.\arabic*}, leftmargin=*]
+  \item 在一项比较两种用于治疗趾甲感染的口服抗真菌治疗（200 mg/天 Itraconazole 与 250 mg/天 Terbinafine）的随机、双盲、平行组、多中心研究中（De Backer 等，1998；另见 Lesaffre 和 Spiessens，2001），患者在基线（第 0 周）以及此后的第 4、8、12、24、36 和 48 周接受了甲剥离程度（甲板与甲床分离的程度）评估。甲剥离结局变量为二分类变量（“无或轻度”对比“中度或重度”）。该二分类结局在 294 名患者上进行了评估，共包含 1908 次测量。分析的主要目的是比较两种口服抗真菌治疗（Itraconazole 和 Terbinafine）在研究期间对二分类甲剥离结局概率变化的影响。
+
+  原始数据存储于外部文件：\texttt{toenail.dat}
+
+  数据集的每一行包含以下 5 个变量：
+
+  ID\quad Y\quad Treatment\quad Month\quad Visit
+
+  \emph{注}：二分类甲剥离结局变量 $Y$ 的编码为 0 $=$ 无或轻度，1 $=$ 中度或重度。分类变量 Treatment 的编码为 1 $=$ Terbinafine，0 $=$ Itraconazole。变量 Month 表示测量的确切时间（单位：月）。变量 Visit 表示随访编号（随访编号 1--7 分别对应第 0、4、8、12、24、36 和 48 周的计划随访）。
+
+  \begin{enumerate}[label=\textbf{15.1.\arabic*}, leftmargin=*]
+    \item 考虑一个具有随机变化截距的广义线性混合效应模型，用以描述患者特异的中度或重度甲剥离对数比值。使用惩罚准似然拟合一个模型，使对数比值随时间呈线性趋势，两个处理组具有共同截距但斜率不同：
+    \[
+      \mathrm{logit}\{E(Y_{ij} \mid b_i)\} = (\beta_1 + b_i) + \beta_2\,\mathrm{Month}_{ij} + \beta_3\,\mathrm{Treatment}_i \times \mathrm{Month}_{ij},
+    \]
+    其中假定在给定 $b_i$ 的条件下，$Y_{ij}$ 服从 Bernoulli 分布。假定 $b_i \sim N(0, \sigma_b^2)$。
+
+    \item $\beta_2$ 估计值的解释是什么？
+
+    \item $\beta_3$ 估计值的解释是什么？
+
+    \item 根据习题 15.1.1 的分析结果，关于处理对中度或重度甲剥离对数比值随时间变化的效应，你可以得出什么结论？给出支持你结论的结果。
+
+    \item 重复习题 15.1.1 的分析，使用基于 30 点数值求积的极大似然法（ML）拟合该模型。
+
+    \item 比较并对照使用 ML 与 PQL 拟合该模型得到的 $\beta$ 和 $\sigma_b^2$ 估计值。你能解释它们为何可能不同吗？
+
+    \item 重复习题 15.1.1 的分析，使用边际准似然（MQL）而非惩罚准似然（PQL）拟合该模型。
+
+    \item 比较并对照使用 MQL 与 PQL 拟合该模型得到的 $\beta$ 估计值，尤其是 $\beta_3$ 的估计值。你能解释这些估计值为何可能不同吗？针对你关于 MQL 与 PQL 估计值差异的解释，你能否通过对这些数据作额外分析，提供可能支持该解释的结果？
+  \end{enumerate}
+\end{enumerate}

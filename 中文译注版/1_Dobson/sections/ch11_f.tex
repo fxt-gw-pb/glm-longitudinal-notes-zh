@@ -1,0 +1,83 @@
+\subsection{多层模型}
+
+分析重复测量数据的另一种方法，是依据研究设计建立层级模型。考虑一项采用整群随机抽样的调查。设 $Y_{jk}$ 表示第 $j$ 群中第 $k$ 个研究对象的响应。例如，假定 $Y_{jk}$ 为地方行政区 $j$ 内随机抽取的第 $k$ 户家庭收入，其中地方行政区作为初级抽样单位，从某国或某州的所有地方行政区中随机抽取。如果目标是估计家庭平均收入 $\mu$，那么合适的模型可以是
+\begin{equation}
+  Y_{jk} = \mu + a_j + e_{jk}, \tag{11.13}
+\end{equation}
+其中 $a_j$ 是地区 $j$ 的效应，$e_{jk}$ 是随机误差项。由于地区是随机选取的，且地区效应并非主要关注对象，可将各项 $a_j$ 定义为独立同分布的随机变量，满足 $a_j \sim \mathrm{N}(0, \sigma_a^2)$。类似地，各项 $e_{jk}$ 为独立同分布的随机变量 $e_{jk} \sim \mathrm{N}(0, \sigma_e^2)$，且 $a_j$ 与 $e_{jk}$ 相互独立。此时，
+\begin{gather*}
+  \mathrm{E}(Y_{jk}) = \mu, \\
+  \mathrm{var}(Y_{jk}) = \mathrm{E}\left[(Y_{jk} - \mu)^2\right] = \mathrm{E}\left[(a_j + e_{jk})^2\right] = \sigma_a^2 + \sigma_e^2.
+\end{gather*}
+对于同一地区的家庭，
+\[
+  \mathrm{cov}(Y_{jk}, Y_{jm}) = \mathrm{E}\bigl[(a_j + e_{jk})(a_j + e_{jm})\bigr] = \sigma_a^2,
+\]
+而对于不同地区的家庭，
+\[
+  \mathrm{cov}(Y_{jk}, Y_{lm}) = \mathrm{E}\bigl[(a_j + e_{jk})(a_l + e_{lm})\bigr] = 0.
+\]
+若 $\mathbf{y}_j$ 为地区 $j$ 内各家庭响应组成的向量，则 $\mathbf{y}_j$ 的方差-协方差矩阵为
+\begin{align*}
+  \mathbf{V}_j &=
+  \begin{bmatrix}
+    \sigma_a^2 + \sigma_e^2 & \sigma_a^2 & \sigma_a^2 & \cdots & \sigma_a^2 \\
+    \sigma_a^2 & \sigma_a^2 + \sigma_e^2 & \sigma_a^2 & & \sigma_a^2 \\
+    \sigma_a^2 & \sigma_a^2 & \sigma_a^2 + \sigma_e^2 & & \\
+    \vdots & & & \ddots & \\
+    \sigma_a^2 & & & \sigma_a^2 & \sigma_a^2 + \sigma_e^2
+  \end{bmatrix} \\
+  &= (\sigma_a^2 + \sigma_e^2)
+  \begin{bmatrix}
+    1 & \rho & \rho & \cdots & \rho \\
+    \rho & 1 & \rho & & \rho \\
+    \rho & \rho & 1 & & \\
+    \vdots & & & \ddots & \\
+    \rho & & & \rho & 1
+  \end{bmatrix},
+\end{align*}
+其中 $\rho = \sigma_a^2 / (\sigma_a^2 + \sigma_e^2)$ 是组内相关系数，描述总方差中源于群内方差的比例。如果同一群内的响应比不同群的响应彼此相似得多，那么 $\sigma_e^2$ 远小于 $\sigma_a^2$，从而 $\rho$ 接近 1；因此，$\rho$ 是群内相似性的相对度量。矩阵 $\mathbf{V}_j$ 与式 (11.7) 相同，即为可交换矩阵。
+
+\ifshowsup\needspace{21\baselineskip}\fi
+\begin{supfig}{组内相关系数：总方差相同，分配不同}
+\supgraphic[0.9]{ch11-icc.pdf}
+模拟数据：8 个群，每群 6 个观测，两幅图的总方差 $\sigma_a^2+\sigma_e^2$ 都是 1。左图 $\rho=0.2$，群与群之间的方差 $\sigma_a^2$ 小，各群的平均（橙色短线）相差不大，不同群的点混在一起；右图 $\rho=0.8$，同一群的点挤在一起，群与群差别很大。$\rho=\sigma_a^2/(\sigma_a^2+\sigma_e^2)$ 是总方差中群间部分所占的比例（原书写作“群内方差”，见附录）；$\rho$ 越大，同一群的两个观测越相似，知道其中一个，另一个也就大致知道了。
+\end{supfig}
+
+
+在模型 (11.13) 中，参数 $\mu$ 是\term{固定效应}{fixed effect}，项 $a_j$ 是\term{随机效应}{random effect}。这是混合模型的一个例子，它同时包含固定效应和随机效应。关注的参数为 $\mu$、$\sigma_a^2$ 和 $\sigma_e^2$（进而也包括 $\rho$）。
+
+再举一例，考虑纵向数据，其中 $Y_{jk}$ 是从目标总体中随机抽取的研究对象 $j$ 在时间 $t_k$ 的测量值。针对这种情形的一个线性模型为
+\begin{equation}
+  Y_{jk} = \beta_0 + a_j + (\beta_1 + b_j) t_k + e_{jk}, \tag{11.14}
+\end{equation}
+其中 $\beta_0$ 和 $\beta_1$ 分别是总体的截距和斜率参数，$a_j$ 和 $b_j$ 是研究对象 $j$ 相对于这两个参数的特有差异，$t_k$ 表示第 $k$ 次测量的时间，$e_{jk}$ 是随机误差项。项 $a_j$、$b_j$ 和 $e_{jk}$ 可视为随机变量，满足 $a_j \sim \mathrm{N}(0, \sigma_a^2)$、$b_j \sim \mathrm{N}(0, \sigma_b^2)$、$e_{jk} \sim \mathrm{N}(0, \sigma_e^2)$，并假定它们彼此相互独立。对于该模型，
+\begin{gather*}
+  \mathrm{E}(Y_{jk}) = \beta_0 + \beta_1 t_k, \\
+  \mathrm{var}(Y_{jk}) = \mathrm{var}(a_j) + t_k^2 \mathrm{var}(b_j) + \mathrm{var}(e_{jk}) = \sigma_a^2 + t_k^2 \sigma_b^2 + \sigma_e^2,
+\end{gather*}
+对同一研究对象上的测量，有
+\[
+  \mathrm{cov}(Y_{jk}, Y_{jm}) = \sigma_a^2 + t_k t_m \sigma_b^2,
+\]
+而对不同研究对象上的测量，有
+\[
+  \mathrm{cov}(Y_{jk}, Y_{lm}) = 0.
+\]
+因此，研究对象 $j$ 的方差-协方差矩阵具有式 (11.8) 所示的形式，其中各项依赖于 $t_k$ 和 $t_m$。在模型 (11.14) 中，$\beta_0$ 和 $\beta_1$ 为固定效应，$a_j$ 和 $b_j$ 为随机效应，目标是估计 $\beta_0$、$\beta_1$、$\sigma_a^2$、$\sigma_b^2$ 和 $\sigma_e^2$。
+
+一般而言，正态响应的混合模型可以写作
+\begin{equation}
+  \mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \mathbf{Z}\mathbf{u} + \mathbf{e}, \tag{11.15}
+\end{equation}
+其中 $\boldsymbol{\beta}$ 是固定效应，$\mathbf{u}$ 和 $\mathbf{e}$ 是随机效应。矩阵 $\mathbf{X}$ 和 $\mathbf{Z}$ 是设计矩阵。假定 $\mathbf{u}$ 和 $\mathbf{e}$ 均服从正态分布。$\mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta}$ 概括了模型的非随机成分。$\mathbf{Z}\mathbf{u}$ 描述个体间随机效应，$\mathbf{e}$ 描述个体内随机效应。如果用 $\mathbf{G}$ 和 $\mathbf{R}$ 分别表示 $\mathbf{u}$ 和 $\mathbf{e}$ 的方差-协方差矩阵，则 $\mathbf{y}$ 的方差-协方差矩阵为
+\begin{equation}
+  \mathbf{V}(\mathbf{y}) = \mathbf{Z}\mathbf{G}\mathbf{Z}^{\mathrm{T}} + \mathbf{R}. \tag{11.16}
+\end{equation}
+关注的参数是 $\boldsymbol{\beta}$ 的各元素，以及 $\mathbf{G}$ 和 $\mathbf{R}$ 中的方差与协方差元素。对于正态模型，这些参数可用极大似然法或\term{残差极大似然}{residual maximum likelihood, REML}（REML）法估计。许多通用统计软件都提供了相应的计算程序。
+
+非正态数据的混合模型实现起来不那么简便，尽管它们最早由 Zeger 等（1988）阐述，此后也成为大量文献的研究主题；例如见 Twisk（2006）、Stroup（2012）以及 Molenberghs 和 Verbeke（2005）。这类模型可按如下方式设定
+\[
+  \mathrm{E}(\mathbf{y} \mid \mathbf{u}) = \boldsymbol{\mu}, \qquad \mathrm{var}(\mathbf{y} \mid \mathbf{u}) = \phi \mathbf{V}(\boldsymbol{\mu}), \qquad g(\boldsymbol{\mu}) = \mathbf{X}\boldsymbol{\beta} + \mathbf{Z}\mathbf{u},
+\]
+其中随机系数 $\mathbf{u}$ 服从某种分布 $f(\mathbf{u})$，而给定 $\mathbf{u}$ 时 $\mathbf{y}$ 的条件分布（记作 $\mathbf{y} \mid \mathbf{u}$）遵循广义线性模型的常规性质，其连接函数为 $g$。原则上，对 $\mathbf{u}$ 的分布积分即可得到 $\mathbf{y}$ 的无条件均值和方差-协方差。为使计算更易处理，通常选用特定的分布对，称为共轭分布；例如，$\mathbf{y} \mid \mathbf{u}$ 取正态分布且 $\mathbf{u}$ 取正态分布；$\mathbf{y} \mid \mathbf{u}$ 取 Poisson 分布且 $\mathbf{u}$ 取 gamma 分布；$\mathbf{y} \mid \mathbf{u}$ 取二项分布且 $\mathbf{u}$ 取 beta 分布；或者 $\mathbf{y} \mid \mathbf{u}$ 取二项分布且 $\mathbf{u}$ 取正态分布。这种方法类似于第 12--14 章讨论的贝叶斯分析。

@@ -1,0 +1,94 @@
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{4.\arabic*}, leftmargin=*]
+  \item
+    表 4.5 给出了 1984 至 1988 年澳大利亚各连续 3 个月内按诊断日期统计的艾滋病病例数。（数据引自 National Centre for HIV Epidemiology and Clinical Research，1994。）
+
+    \begin{table}[htbp]
+      \centering
+      \caption{1984 至 1988 年澳大利亚连续各季度的艾滋病病例数} % book: Table 4.5
+      \begin{tabular}{crrrr}
+        \toprule
+        & \multicolumn{4}{c}{季度} \\
+        \cmidrule(lr){2-5}
+        年份 & 1 & 2 & 3 & 4 \\
+        \midrule
+        1984 &   1 &   6 &  16 &  23 \\
+        1985 &  27 &  39 &  31 &  30 \\
+        1986 &  43 &  51 &  63 &  70 \\
+        1987 &  88 &  97 &  91 & 104 \\
+        1988 & 110 & 113 & 149 & 159 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    在疫情的这一早期阶段，病例数似乎呈指数增长。
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        绘制病例数 $y_i$ 对时间段 $i$（$i = 1, \ldots, 20$）的图。
+
+      \item
+        一种可能的模型是参数为 $\lambda_i = i^{\theta}$ 的 Poisson 分布，等价地写作
+        \[
+          \log \lambda_i = \theta \log i.
+        \]
+        绘制 $\log y_i$ 对 $\log i$ 的图以考察这一模型。
+
+      \item
+        采用 Poisson 分布、对数连接函数及如下方程对这组数据拟合广义线性模型：
+        \[
+          g(\lambda_i) = \log \lambda_i = \beta_1 + \beta_2 x_i,
+        \]
+        其中 $x_i = \log i$。首先，从基本原理出发进行拟合：求出迭代方程
+        \[
+          \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{X}\mathbf{b}^{(m)} = \mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z}
+        \]
+        所需的权重矩阵 $\mathbf{W}$ 及其他各项的表达式，并用可执行矩阵运算的软件完成计算。
+
+      \item
+        使用可执行 Poisson 回归的统计软件拟合 (c) 中所述的模型，并将结果与 (c) 所得比较。
+    \end{enumerate}
+
+  \item
+    表 4.6 给出了 17 名白血病患者自诊断起至死亡的时间 $y_i$（单位：周）以及 $\log_{10}$（初始白细胞计数）（记为 $x_i$）。（这是 Cox 和 Snell（1981）中的例 U。）
+
+    \begin{table}[htbp]
+      \centering
+      \caption{17 名白血病患者的生存时间 $y_i$（周）与 $\log_{10}(\text{初始白细胞计数})$（$x_i$）} % book: Table 4.6
+      \small
+      \setlength{\tabcolsep}{4.5pt}
+      \begin{tabular}{lrrrrrrrrr}
+        \toprule
+        $y_i$ & 65   & 156  & 100  & 134  & 16   & 108  & 121  & 4    & 39   \\
+        $x_i$ & 3.36 & 2.88 & 3.63 & 3.41 & 3.78 & 4.02 & 4.00 & 4.23 & 3.73 \\
+        \midrule
+        $y_i$ & 143  & 56   & 26   & 22   & 1    & 1    & 5    & 65   &      \\
+        $x_i$ & 3.85 & 3.97 & 4.51 & 4.54 & 5.00 & 5.00 & 4.72 & 5.00 &      \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        绘制 $y_i$ 对 $x_i$ 的图。数据是否呈现任何趋势？
+
+      \item
+        $\mathrm{E}(Y)$ 的一种可能设定为
+        \[
+          \mathrm{E}(Y_i) = \exp(\beta_1 + \beta_2 x_i),
+        \]
+        这能保证对参数和 $x$ 的所有取值，$\mathrm{E}(Y)$ 均为非负。在这种情况下，哪种连接函数合适？
+
+      \item
+        指数分布常用于描述生存时间，其概率分布为 $f(y; \theta) = \theta e^{-y\theta}$。它是形状参数 $\phi = 1$ 时 gamma 分布的特例（见习题 3.12(a)）。证明 $\mathrm{E}(Y) = 1/\theta$ 且 $\mathrm{var}(Y) = 1/\theta^2$。
+
+      \item
+        使用适当的统计软件，结合 (b) 中给出的 $\mathrm{E}(Y_i)$ 方程与指数分布拟合模型。
+
+      \item
+        对于 (d) 中拟合的模型，比较观测值 $y_i$ 与拟合值 $\widehat{y}_i = \exp(\widehat{\beta}_1 + \widehat{\beta}_2 x_i)$，并用标准化残差 $r_i = (y_i - \widehat{y}_i)/\widehat{y}_i$ 考察模型的适当性。（注：用 $\widehat{y}_i$ 作为 $r_i$ 的分母，是因为它是 $Y_i$ 标准差的估计值——见上文 (c)。）
+    \end{enumerate}
+
+  \item
+    设 $Y_1, \ldots, Y_N$ 为来自正态分布 $Y_i \sim \mathrm{N}(\log \beta, \sigma^2)$ 的随机样本，其中 $\sigma^2$ 已知。从基本原理出发求 $\beta$ 的极大似然估计量，并在此情形下验证式 (4.18) 和 (4.25)。
+\end{enumerate}

@@ -1,0 +1,205 @@
+\subsubsection{例：出生体重与胎龄}
+
+表 2.3 给出了某医院出生的男婴和女婴各 12 名的出生体重（克）与估计胎龄（周）。两个性别的平均胎龄几乎相同，但男婴的平均出生体重高于女婴。这些数据展示在图 2.2 的散点图中。出生体重随胎龄增加呈线性上升趋势，且在相同胎龄下，女婴的体重往往低于男婴。关注的问题是，出生体重随胎龄增长的速率在男婴和女婴之间是否相同。
+
+\begin{table}[htbp]
+  \centering
+  \caption{男婴与女婴的出生体重（克）和胎龄（周）} % book: Table 2.3
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{男婴} & \multicolumn{2}{c}{女婴} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & 胎龄 & 出生体重 & 胎龄 & 出生体重 \\
+    \midrule
+    & 40 & 2968 & 40 & 3317 \\
+    & 38 & 2795 & 36 & 2729 \\
+    & 40 & 3163 & 40 & 2935 \\
+    & 35 & 2925 & 38 & 2754 \\
+    & 36 & 2625 & 42 & 3210 \\
+    & 37 & 2847 & 39 & 2817 \\
+    & 41 & 3292 & 40 & 3126 \\
+    & 40 & 3473 & 37 & 2539 \\
+    & 37 & 2628 & 36 & 2412 \\
+    & 38 & 3176 & 38 & 2991 \\
+    & 40 & 3421 & 39 & 2875 \\
+    & 38 & 2975 & 40 & 3231 \\
+    \midrule
+    均值 & 38.33 & 3024.00 & 38.75 & 2911.33 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig2-2.pdf} % book: Figure 2.2
+  \caption{男婴（空心圆）与女婴（实心圆）的出生体重对胎龄图；数据见表 2.3。}
+\end{figure}
+
+设 $Y_{jk}$ 为表示第 $j$ 组中第 $k$ 名婴儿出生体重的随机变量，其中 $j = 1$ 表示男婴，$j = 2$ 表示女婴，$k = 1, \ldots, 12$。假设所有 $Y_{jk}$ 相互独立且服从正态分布，均值 $\mu_{jk} = \mathrm{E}(Y_{jk})$ 可因婴儿而异，方差 $\sigma^2$ 对所有婴儿相同。
+
+关联出生体重与胎龄的一个较为一般的模型为
+\[
+  \mathrm{E}(Y_{jk}) = \mu_{jk} = \alpha_j + \beta_j x_{jk},
+\]
+其中 $x_{jk}$ 是第 $j$ 组中第 $k$ 名婴儿的胎龄。截距参数 $\alpha_1$ 与 $\alpha_2$ 很可能不同，因为平均而言男婴比女婴重。斜率参数 $\beta_1$ 与 $\beta_2$ 表示胎龄每增加一周时出生体重的平均增量。关注的问题可以表述为检验原假设 $\mathrm{H}_0 : \beta_1 = \beta_2 = \beta$（即生长速率相等，因而两条直线平行），备择假设为 $\mathrm{H}_1 : \beta_1 \neq \beta_2$。
+
+我们可以通过拟合两个模型，针对 $\mathrm{H}_1$ 检验 $\mathrm{H}_0$：
+\begin{align}
+  \mathrm{E}(Y_{jk}) &= \mu_{jk} = \alpha_j + \beta x_{jk}; \quad Y_{jk} \sim \mathrm{N}(\mu_{jk}, \sigma^2), \tag{2.6} \\
+  \mathrm{E}(Y_{jk}) &= \mu_{jk} = \alpha_j + \beta_j x_{jk}; \quad Y_{jk} \sim \mathrm{N}(\mu_{jk}, \sigma^2). \tag{2.7}
+\end{align}
+
+$Y_{jk}$ 的概率密度函数为
+\[
+  f(y_{jk}; \mu_{jk}) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left[-\frac{1}{2\sigma^2}(y_{jk} - \mu_{jk})^2\right].
+\]
+
+我们从拟合更一般的模型 (2.7) 开始。对数似然函数为
+\begin{align*}
+  l_1(\alpha_1, \alpha_2, \beta_1, \beta_2; \mathbf{y}) &= \sum_{j=1}^{J}\sum_{k=1}^{K}\left[-\frac{1}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}(y_{jk} - \mu_{jk})^2\right] \\
+  &= -\frac{1}{2}JK\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum_{j=1}^{J}\sum_{k=1}^{K}(y_{jk} - \alpha_j - \beta_j x_{jk})^2,
+\end{align*}
+本例中 $J = 2$，$K = 12$。求 $\alpha_1, \alpha_2, \beta_1$ 和 $\beta_2$ 的极大似然估计值时，参数 $\sigma^2$ 视为已知常数或\term{多余参数}{nuisance parameter}，不予估计。
+
+极大似然估计值是如下联立方程组的解：
+\begin{align}
+  \frac{\partial l_1}{\partial \alpha_j} &= \frac{1}{\sigma^2}\sum_k (y_{jk} - \alpha_j - \beta_j x_{jk}) = 0, \notag \\
+  \frac{\partial l_1}{\partial \beta_j} &= \frac{1}{\sigma^2}\sum_k x_{jk}(y_{jk} - \alpha_j - \beta_j x_{jk}) = 0, \tag{2.8}
+\end{align}
+其中 $j = 1$ 或 $2$。
+
+除极大似然估计外，另一种方法是最小二乘估计。对模型 (2.7)，该方法需要最小化表达式
+\begin{equation}
+  S_1 = \sum_{j=1}^{J}\sum_{k=1}^{K}(y_{jk} - \mu_{jk})^2 = \sum_{j=1}^{J}\sum_{k=1}^{K}(y_{jk} - \alpha_j - \beta_j x_{jk})^2. \tag{2.9}
+\end{equation}
+最小二乘估计值是如下方程组的解：
+\begin{align}
+  \frac{\partial S_1}{\partial \alpha_j} &= -2\sum_{k=1}^{K}(y_{jk} - \alpha_j - \beta_j x_{jk}) = 0, \notag \\
+  \frac{\partial S_1}{\partial \beta_j} &= -2\sum_{k=1}^{K} x_{jk}(y_{jk} - \alpha_j - \beta_j x_{jk}) = 0. \tag{2.10}
+\end{align}
+式 (2.8) 与式 (2.10) 中待解的方程组相同，因此最大化 $l_1$ 等价于最小化 $S_1$。在本例的其余部分，我们将采用最小二乘法。
+
+估计方程 (2.10) 可以化简为
+\begin{align*}
+  \sum_{k=1}^{K} y_{jk} - K\alpha_j - \beta_j \sum_{k=1}^{K} x_{jk} &= 0, \\
+  \sum_{k=1}^{K} x_{jk} y_{jk} - \alpha_j \sum_{k=1}^{K} x_{jk} - \beta_j \sum_{k=1}^{K} x_{jk}^2 &= 0,
+\end{align*}
+其中 $j = 1$ 或 $2$。这称为\term{正规方程}{normal equations}。其解为
+\begin{align*}
+  b_j &= \frac{K\sum_k x_{jk} y_{jk} - (\sum_k x_{jk})(\sum_k y_{jk})}{K\sum_k x_{jk}^2 - (\sum_k x_{jk})^2}, \\
+  a_j &= \bar{y}_j - b_j \bar{x}_j,
+\end{align*}
+其中对 $j = 1$ 或 $2$，$a_j$ 是 $\alpha_j$ 的估计值，$b_j$ 是 $\beta_j$ 的估计值。考察式 (2.9) 的二阶导数，可以验证方程 (2.10) 的解确实对应 $S_1$ 的最小值。对特定数据集，将 $\alpha_j$ 与 $\beta_j$ 的估计值以及 $y_{jk}$ 与 $x_{jk}$ 的数据值代入式 (2.9)，即可算得 $S_1$ 最小值的数值。
+
+为针对更一般的备择假设 $\mathrm{H}_1$ 检验 $\mathrm{H}_0 : \beta_1 = \beta_2 = \beta$，重复上述对模型 (2.7) 的估计步骤，但改用式 (2.6) 中的表达式表示 $\mu_{jk}$。此时需要估计三个参数，即 $\alpha_1, \alpha_2$ 和 $\beta$，而不是四个。待最小化的最小二乘表达式为
+\begin{equation}
+  S_0 = \sum_{j=1}^{J}\sum_{k=1}^{K}(y_{jk} - \alpha_j - \beta x_{jk})^2. \tag{2.11}
+\end{equation}
+
+由式 (2.11)，最小二乘估计值是如下联立方程组的解：
+\begin{align}
+  \frac{\partial S_0}{\partial \alpha_j} &= -2\sum_{k=1}^{K}(y_{jk} - \alpha_j - \beta x_{jk}) = 0, \notag \\
+  \frac{\partial S_0}{\partial \beta} &= -2\sum_{j=1}^{J}\sum_{k=1}^{K} x_{jk}(y_{jk} - \alpha_j - \beta x_{jk}) = 0, \tag{2.12}
+\end{align}
+其中 $j = 1$ 和 $2$。其解为
+\begin{align*}
+  b &= \frac{K\sum_j\sum_k x_{jk} y_{jk} - \sum_j(\sum_k x_{jk}\sum_k y_{jk})}{K\sum_j\sum_k x_{jk}^2 - \sum_j(\sum_k x_{jk})^2}, \\
+  a_j &= \bar{y}_j - b\bar{x}_j.
+\end{align*}
+这些估计值以及 $S_0$ 的最小值均可由数据计算得到。
+
+对出生体重与胎龄这一例子，数据汇总见表 2.4，最小二乘估计值以及 $S_0$ 和 $S_1$ 的最小值见表 2.5。拟合值 $\widehat{y}_{jk}$ 见表 2.6。模型 (2.6) 的拟合值 $\widehat{y}_{jk} = a_j + bx_{jk}$ 由表 2.5 上半部分的估计值算得。模型 (2.7) 的拟合值 $\widehat{y}_{jk} = a_j + b_j x_{jk}$ 由表 2.5 下半部分的估计值算得。每个观测值的残差为 $y_{jk} - \widehat{y}_{jk}$。可以计算残差的标准差 $s$，并用以求得近似标准化残差 $(y_{jk} - \widehat{y}_{jk})/s$。图 2.3 和图 2.4 分别展示了模型 (2.6) 和模型 (2.7) 的如下图形：标准化残差对拟合值的图、标准化残差对胎龄的图，以及正态概率图。这类图形在 2.3.4 节讨论。这些图表明：
+\begin{enumerate}
+  \item 标准化残差相对于拟合值和解释变量（胎龄）均未呈现系统性模式。
+  \item 标准化残差近似服从正态分布（因为最下方图中的点靠近点线）。
+  \item 两个模型之间几乎没有差异。
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 2.3 中出生体重与胎龄数据的汇总（对 $k = 1, \ldots, K$ 求和，其中 $K = 12$）} % book: Table 2.4
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    & 男婴（$j = 1$） & 女婴（$j = 2$） \\
+    \midrule
+    $\sum x$ & 460 & 465 \\
+    $\sum y$ & 36288 & 34936 \\
+    $\sum x^2$ & 17672 & 18055 \\
+    $\sum y^2$ & 110623496 & 102575468 \\
+    $\sum xy$ & 1395370 & 1358497 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 2.3 中出生体重与胎龄数据的分析} % book: Table 2.5
+  \small
+  \begin{tabular}{cccc}
+    \toprule
+    模型 & 斜率 & 截距 & 最小平方和 \\
+    \midrule
+    (2.6) & $b = 120.894$ & $a_1 = -1610.283$ & $\widehat{S}_0 = 658770.8$ \\
+          &               & $a_2 = -1773.322$ & \\
+    \addlinespace[4pt]
+    (2.7) & $b_1 = 111.983$ & $a_1 = -1268.672$ & $\widehat{S}_1 = 652424.5$ \\
+          & $b_2 = 130.400$ & $a_2 = -2141.667$ & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 2.3 数据的观测值以及模型 (2.6) 与模型 (2.7) 下的拟合值} % book: Table 2.6
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    性别 & 胎龄 & 出生体重 & 模型 (2.6) 下的拟合值 & 模型 (2.7) 下的拟合值 \\
+    \midrule
+    男婴 & 40 & 2968 & 3225.5 & 3210.6 \\
+         & 38 & 2795 & 2983.7 & 2986.7 \\
+         & 40 & 3163 & 3225.5 & 3210.6 \\
+         & 35 & 2925 & 2621.0 & 2650.7 \\
+         & 36 & 2625 & 2741.9 & 2762.7 \\
+         & 37 & 2847 & 2862.8 & 2874.7 \\
+         & 41 & 3292 & 3346.4 & 3322.6 \\
+         & 40 & 3473 & 3225.5 & 3210.6 \\
+         & 37 & 2628 & 2862.8 & 2874.7 \\
+         & 38 & 3176 & 2983.7 & 2986.7 \\
+         & 40 & 3421 & 3225.5 & 3210.6 \\
+         & 38 & 2975 & 2983.7 & 2986.7 \\
+    \addlinespace[6pt]
+    女婴 & 40 & 3317 & 3062.5 & 3074.3 \\
+         & 36 & 2729 & 2578.9 & 2552.7 \\
+         & 40 & 2935 & 3062.5 & 3074.3 \\
+         & 38 & 2754 & 2820.7 & 2813.5 \\
+         & 42 & 3210 & 3304.2 & 3335.1 \\
+         & 39 & 2817 & 2941.6 & 2943.9 \\
+         & 40 & 3126 & 3062.5 & 3074.3 \\
+         & 37 & 2539 & 2699.8 & 2683.1 \\
+         & 36 & 2412 & 2578.9 & 2552.7 \\
+         & 38 & 2991 & 2820.7 & 2813.5 \\
+         & 39 & 2875 & 2941.6 & 2943.9 \\
+         & 40 & 3231 & 3062.5 & 3074.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.42]{fig2-3.pdf} % book: Figure 2.3
+  \caption{表 2.3 出生体重与胎龄数据在模型 (2.6) 下的标准化残差图；在最上方和中间两幅图中，空心圆对应男婴数据，实心圆对应女婴数据。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.42]{fig2-4.pdf} % book: Figure 2.4
+  \caption{表 2.3 出生体重与胎龄数据在模型 (2.7) 下的标准化残差图；在最上方和中间两幅图中，空心圆对应男婴数据，实心圆对应女婴数据。}
+\end{figure}
+
+\begin{supfig}{模型 (2.6) 与模型 (2.7) 的拟合直线}
+\supgraphic[0.95]{ch2-bw-fits.pdf}
+（a）模型 (2.6)：两条直线平行，只是截距不同（男孩高约 163 克）。（b）模型 (2.7)：两条直线各有斜率，女孩一条略陡。两种画法下直线离数据点的远近几乎一样，残差平方和 $\widehat{S}_0$ 只比 $\widehat{S}_1$ 大约 1\%。下一段用 $F$ 检验来判断这点差别是否值得多用一个参数。表 2.5 的截距是负数，是因为截距是直线延长到胎龄 0 周时的值，远在数据范围之外，本身没有实际意义。
+\end{supfig}

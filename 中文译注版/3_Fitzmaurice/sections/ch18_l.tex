@@ -1,0 +1,93 @@
+\subsection{计算：在 SAS 中实现逆概率加权（IPW）方法}
+
+原则上，逆概率加权（IPW）方法的应用相当直接，因为大多数统计过程都允许纳入抽样权重。具体而言，该方法可分两步实现。第一步需要针对每个时点留在研究中的概率（或相反，脱落概率）拟合合适的模型（例如 logistic 回归），以计算逆概率权重。第二步需使用标准的纵向数据分析过程拟合模型，其中每次观测按第一步估计出的逆概率加权。下面我们给出示例 SAS 命令，用于估计逆概率权重，并复现 18.4 节所述避孕女性临床试验闭经数据的加权 GEE 分析。避孕女性临床试验中三位研究对象的数据列于表 18.11。
+
+\begin{table}[htbp]
+  \centering
+  \caption{避孕女性临床试验中三位研究对象的数据} % book: Table 18.11
+  \small
+  \begin{tabular}{rccccc}
+    \toprule
+    \texttt{id} & \texttt{dose} & \texttt{time} & \texttt{y} & \texttt{prevy} & \texttt{r} \\
+    \midrule
+    21  & 0 & 0 & 0 & . & 1 \\
+    21  & 0 & 1 & . & 0 & 0 \\
+    \addlinespace[4pt]
+    329 & 1 & 0 & 1 & . & 1 \\
+    329 & 1 & 1 & 0 & 1 & 1 \\
+    329 & 1 & 2 & . & 0 & 0 \\
+    \addlinespace[4pt]
+    962 & 0 & 0 & 0 & . & 1 \\
+    962 & 0 & 1 & 1 & 0 & 1 \\
+    962 & 0 & 2 & 1 & 1 & 1 \\
+    962 & 0 & 3 & 1 & 1 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表 18.12 中的第一组 SAS 命令用于读入“长格式”数据集，每个测量时点对应单独一条记录。该数据集包含变量 \texttt{r}：若观测到结局（\texttt{y}），则 \texttt{r} $= 1$；若因脱落而缺失，则 \texttt{r} $= 0$。在本例中，基线（\texttt{time} $= 0$）没有缺失数据。数据集还包含变量 \texttt{prevy}，表示上一个时点的结局取值；按定义，\texttt{prevy} 在基线（\texttt{time} $= 0$）缺失，但在所有基线后时点（直至并包括脱落时刻）均有观测。后一变量用于逆概率权重模型。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中基于 logistic 回归（用 PROC GENMOD 拟合）计算留在研究中的累积概率的示例命令} % book: Table 18.12
+\begin{RCode}[SAS 代码]
+DATA contracep;
+    INFILE 'contracep.dat';
+    INPUT id dose time y prevy r;
+
+PROC SORT DATA=contracep;
+    BY id time;
+
+PROC GENMOD DESCENDING;
+    CLASS time (PARAM=REF REF="1");
+    MODEL r = time dose prevy dose*prevy / DIST=BIN;
+    WHERE time NE 0;
+    OUTPUT OUT=predict P=probs;
+
+PROC SORT DATA=predict;
+    BY id time;
+
+DATA wgt (KEEP=id time cumprobs probs);
+    SET predict;
+    BY id time;
+    RETAIN cumprobs;
+    IF FIRST.id then cumprobs=probs;
+    ELSE cumprobs=cumprobs*probs;
+\end{RCode}
+\end{table}
+
+表 18.12 中的下一组 SAS 命令使用 \texttt{PROC GENMOD}，对每个时点留在研究中的概率拟合 logistic 回归模型。该 logistic 回归基于“堆叠”数据集，每位个体为分析提供一系列二分类“结局”（\texttt{r}）。每个二分类“结局”在本章前几节中记为 $R_{ij}$，是表示给定时点是否观测到响应的指示变量，从第二个时点起（因为本例中基线没有缺失数据，所有研究对象均有 $R_{i1} = 1$），直至发生脱落的时点或最后一次计划测量时点。\texttt{PROC GENMOD} 中的 \texttt{WHERE} 语句将分析限定于基线后时点；\texttt{DESCENDING} 选项确保 logistic 回归对 \texttt{r} $= 1$ 的概率建模。\texttt{OUTPUT} 语句创建一个名为 \texttt{predict} 的新 SAS 数据集，其中包含各时点的估计概率（\texttt{probs}）。原始 SAS 数据集（此处名为 \texttt{contracep}）和包含估计概率的 SAS 数据集（此处名为 \texttt{predict}）都必须先按研究对象编号（\texttt{id}）排序，再在研究对象 \texttt{id} 内部按测量时点（\texttt{time}）排序，这一点很重要。
+
+表 18.12 中的最后一组 SAS 命令用于计算每个时点留在研究中的\emph{累积}概率。这需要较为精细地运用 \texttt{DATA} 步，同时使用 \texttt{BY} 和 \texttt{RETAIN} 语句。一般而言，在 \texttt{DATA} 步中使用 \texttt{BY} 语句会创建两个临时变量（所谓的自动变量）：\texttt{FIRST.}\emph{variable} 和 \texttt{LAST.}\emph{variable}（对应 \texttt{BY} 语句中列出的任意 \emph{variable}）。在表 18.12 中，\texttt{FIRST.id} 在 \texttt{id} 内的第一条观测上取值为 1，在 \texttt{id} 内的其余所有观测上取值为 0（类似地，\texttt{LAST.id} 在 \texttt{id} 内的最后一条观测上取值为 1，在 \texttt{id} 内的其余所有观测上取值为 0）。此处 \texttt{RETAIN} 语句用于“记住”上一条观测中某个变量的取值。借助 \texttt{RETAIN} 语句的这一用法，可以简便地计算出每位研究对象在各个时点的累积概率（\texttt{cumprobs}）。
+
+最后，表 18.13 中的这组 SAS 命令用于：(1) 将包含累积概率的 SAS 数据集（\texttt{wgt}）与原始 SAS 数据集（\texttt{contracep}）合并；(2) 创建逆概率权重 \texttt{ipw}（由于基线没有缺失数据，在基线令 \texttt{ipw} $= 1$）；(3) 使用 \texttt{PROC GENMOD} 通过 IPW-GEE 拟合边际 logistic 回归模型。\texttt{PROC GENMOD} 中的 \texttt{WEIGHT} 语句用估计出的逆概率权重 \texttt{ipw} 对每次观测加权。为确保权重在 \texttt{PROC GENMOD} 中得到正确应用，必须对响应之间的个体内关联采用“工作独立”假定（\texttt{TYPE=IND}）。由于采用了“工作独立”假定，标准误基于“三明治”方差估计量。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中计算逆概率权重并使用 PROC GENMOD 通过 IPW-GEE 拟合边际 logistic 回归模型的示例命令} % book: Table 18.13
+\begin{RCode}[SAS 代码]
+DATA combine;
+    MERGE contracep wgt;
+    BY id time;
+    IF (time=0) THEN ipw=1;
+    ELSE ipw=1/cumprobs;
+
+PROC GENMOD DESCENDING DATA=combine;
+    WEIGHT ipw;
+    CLASS id;
+    MODEL y = dose time time*time dose*time dose*time*time / DIST=BIN;
+    REPEATED SUBJECT=ID / TYPE=IND;
+\end{RCode}
+\end{table}
+
+\subsection{延伸阅读}
+
+关于多重插补的一般性综述，可见 Rubin（1996）、Rubin 和 Schenker（1991）、Schafer（1999）以及 Horton 和 Lipsitz（2001）。关于在纵向研究中使用多重插补处理不完整数据的全面概述，可见 Molenberghs 和 Kenward（2007）的第 9 章和第 13 章，以及 Molenberghs 和 Verbeke（2005）的第 28 章。关于“链式方程”插补的详细说明，可见 Raghunathan 等（2001）和 van Buuren（2007）；另见 van Buuren 等（2006）关于该方法稳健性的研究。
+
+逆概率加权方法源于抽样调查文献；用于纵向模型的 IPW 方法由 Robins 等（1995）在一篇具有里程碑意义的统计学论文中提出。Preisser、Lohman 和 Rathouz（2002）的文章针对纵向研究中的脱落问题，对这一主题作了简明而很有益的总结；另见 Molenberghs 和 Kenward（2007）的第 10 章和第 13 章。
+
+最后，缺失数据也可能因死亡而产生。因死亡导致的失访与其他原因导致的脱落存在本质区别，在纵向数据分析中通常需要采用截然不同的处理方式；关于这一主题很有益的讨论，见 Dufouil 等（2004）。
+
+\paragraph{文献评注}
+
+多重插补由 Rubin（1978）作为处理缺失数据的一般方法提出；关于这一主题的专著论述，见 Rubin（1987）。逆概率加权方法最早由 Horvitz 和 Thompson（1952）在抽样调查文献中提出。Robins 等（1995）发展了逆概率加权（IPW）估计方程方法，用于处理纵向研究中的缺失数据。关于 IPW 方法论背后理论的更详细阐述，见 Tsiatis（2006）的著作。Reilly 和 Pepe（1997）讨论了插补与逆概率加权方法之间的联系。最后，Javaras 和 Fitzmaurice（2009）讨论了处理外来协变量的分析方法，这些外来协变量可能预测缺失，并且也与所关注的协变量和结局相关。

@@ -1,0 +1,153 @@
+\subsection{习题}
+
+\begin{enumerate}[label=\textbf{11.\arabic*}, leftmargin=*]
+  \item
+    测量心脏左心室容积对心脏生理学研究和心脏病患者的临床管理十分重要。间接测量该容积 $y$ 的一种方法涉及称为\emph{并联电导容积}的测量值 $x$。Boltwood 等（1989）在不同“负荷”条件下对狗进行了研究，发现 $y$ 与 $x$ 之间存在近似线性关联。Glantz 和 Slinker（1990）报告了这些结果，见表 11.9。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{五只狗在八种不同负荷条件下的左心室容积与并联电导容积测量值：数据来自 Boltwood 等（1989）} % book: Table 11.9
+      \begin{tabular}{ccrrrrrrrr}
+        \toprule
+        & & \multicolumn{8}{c}{条件} \\
+        \cmidrule(lr){3-10}
+        狗 & & \multicolumn{1}{c}{1} & \multicolumn{1}{c}{2} & \multicolumn{1}{c}{3} & \multicolumn{1}{c}{4} & \multicolumn{1}{c}{5} & \multicolumn{1}{c}{6} & \multicolumn{1}{c}{7} & \multicolumn{1}{c}{8} \\
+        \midrule
+        1 & $y$ &  81.7 &  84.3 &  72.8 &  71.7 &  76.7 &  75.8 &  77.3 &  86.3 \\
+          & $x$ &  54.3 &  62.0 &  62.3 &  47.3 &  53.6 &  38.0 &  54.2 &  54.0 \\
+        2 & $y$ & 105.0 & 113.6 & 108.7 &  83.9 &  89.0 &  86.1 &  88.7 & 117.6 \\
+          & $x$ &  81.5 &  80.8 &  74.5 &  71.9 &  79.5 &  73.0 &  74.7 &  88.6 \\
+        3 & $y$ &  95.5 &  95.7 &  84.0 &  85.8 &  98.8 & 106.2 & 106.4 & 115.0 \\
+          & $x$ &  65.0 &  68.3 &  67.9 &  61.0 &  66.0 &  81.8 &  71.4 &  96.0 \\
+        4 & $y$ & 113.1 & 116.5 & 100.8 & 101.5 & 120.8 &  95.0 &  91.9 &  94.0 \\
+          & $x$ &  87.5 &  93.6 &  70.4 &  66.1 & 101.4 &  57.0 &  82.5 &  80.9 \\
+        5 & $y$ &  99.5 &  99.2 & 106.1 &  85.2 & 106.3 &  84.6 &  92.1 & 101.2 \\
+          & $x$ &  79.4 &  82.5 &  87.9 &  66.4 &  68.4 &  59.5 &  58.5 &  69.2 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        对这些数据进行探索性分析。
+
+      \item
+        设 $(Y_{jk}, x_{jk})$ 表示第 $j$ 只狗的第 $k$ 次测量值（$j = 1, \ldots, 5$；$k = 1, \ldots, 8$）。拟合线性模型
+        \[
+          \mathrm{E}(Y_{jk}) = \mu = \alpha + \beta x_{jk}, \qquad Y \sim \mathrm{N}(\mu, \sigma^2),
+        \]
+        假定随机变量 $Y_{jk}$ 相互独立（即忽略同一只狗上的重复测量）。将这种合并分析得到的截距 $\alpha$、斜率 $\beta$ 估计值及其标准误，与采用数据缩减方法得到的结果比较。
+
+      \item
+        拟合一个合适的随机效应模型。
+
+      \item
+        使用 GEE 拟合一个聚集模型。
+
+      \item
+        比较各种方法得到的结果。你认为哪一种（或哪几种）方法最为合适？为什么？
+    \end{enumerate}
+
+  \item
+    假设 $(Y_{jk}, x_{jk})$ 是第 $j$ 个群中第 $k$ 个研究对象的观测值（其中 $j = 1, \ldots, J$；$k = 1, \ldots, K$），目标是拟合一个“过原点回归”模型
+    \[
+      \mathrm{E}(Y_{jk}) = \beta x_{jk},
+    \]
+    其中同一群中各 $Y$ 的方差-协方差矩阵为
+    \[
+      \mathbf{V}_j = \sigma^2 \begin{bmatrix}
+        1 & \rho & \cdots & \rho \\
+        \rho & 1 & & \rho \\
+        \vdots & & \ddots & \vdots \\
+        \rho & \rho & \cdots & 1
+      \end{bmatrix}
+    \]
+    且不同群中的 $Y$ 相互独立。
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        由 11.3 节可知，若各 $Y$ 服从正态分布，则
+        \[
+          \widehat{\boldsymbol{\beta}} = \Bigl(\sum_{j=1}^{J} \mathbf{x}_j^{\mathrm{T}} \mathbf{V}_j^{-1} \mathbf{x}_j\Bigr)^{-1} \Bigl(\sum_{j=1}^{J} \mathbf{x}_j^{\mathrm{T}} \mathbf{V}_j^{-1} \mathbf{y}_j\Bigr) \quad \text{且} \quad \mathrm{var}(\widehat{\boldsymbol{\beta}}) = \Bigl(\sum_{j=1}^{J} \mathbf{x}_j^{\mathrm{T}} \mathbf{V}_j^{-1} \mathbf{x}_j\Bigr)^{-1},
+        \]
+        其中 $\mathbf{x}_j^{\mathrm{T}} = [x_{j1}, \ldots, x_{jK}]$。推导出 $\beta$ 的估计值 $b$ 是无偏的。
+
+      \item
+        由于
+        \[
+          \mathbf{V}_j^{-1} = c \begin{bmatrix}
+            1 & \phi & \cdots & \phi \\
+            \phi & 1 & & \phi \\
+            \vdots & & \ddots & \vdots \\
+            \phi & \phi & \cdots & 1
+          \end{bmatrix},
+        \]
+        其中
+        \[
+          c = \frac{1}{\sigma^2[1 + (K - 1)\phi\rho]} \quad \text{且} \quad \phi = \frac{-\rho}{1 + (K - 2)\rho},
+        \]
+        证明
+        \[
+          \mathrm{var}(b) = \frac{\sigma^2[1 + (K - 1)\phi\rho]}{\sum_j \bigl\{\sum_k x_{jk}^2 + \phi\bigl[(\sum_k x_{jk})^2 - \sum_k x_{jk}^2\bigr]\bigr\}}.
+        \]
+
+      \item
+        若忽略聚集性，证明 $\beta$ 的估计值 $b^*$ 满足 $\mathrm{var}(b^*) = \sigma^2 / \sum_j \sum_k x_{jk}^2$。
+
+      \item
+        若 $\rho = 0$，证明 $\mathrm{var}(b) = \mathrm{var}(b^*)$，这与群内无相关时的预期一致。
+
+      \item
+        若 $\rho = 1$，则 $\mathbf{V}_j / \sigma^2$ 是全 1 矩阵，因而其逆不存在。但最大相关的情形等价于每个群仅有一个元素。若 $K = 1$，证明在此情形下 $\mathrm{var}(b) = \mathrm{var}(b^*)$。
+
+      \item
+        若研究设计使得对所有群均有 $\sum_k x_{jk} = 0$ 且 $\sum_k x_{jk}^2$ 相同，令 $W = \sum_j \sum_k x_{jk}^2$，证明
+        \[
+          \mathrm{var}(b) = \frac{\sigma^2[1 + (K - 1)\phi\rho]}{W(1 - \phi)}.
+        \]
+
+      \item
+        采用这一记号，有 $\mathrm{var}(b^*) = \sigma^2 / W$；由此证明
+        \[
+          \frac{\mathrm{var}(b)}{\mathrm{var}(b^*)} = \frac{[1 + (K - 1)\phi\rho]}{1 - \phi} = 1 - \rho.
+        \]
+        推导出在该模型中若忽略聚集性，会对斜率估计值的估计标准误产生何种影响。
+    \end{enumerate}
+
+  \item
+    关于研究对象双耳或双眼的数据是聚集性的经典例子——同一研究对象的双耳或双眼不太可能相互独立。表 11.10 中的数据记录了双耳均患急性中耳炎的儿童对两种治疗（编码为 CEF 和 AMO）的响应（数据来自 Rosner，1989）。
+
+    \begin{table}[htbp]
+      \centering
+      \caption{按抗生素治疗与儿童年龄列表整理的 14 天时急性中耳炎痊愈耳数。数据来自 Rosner（1989）。} % book: Table 11.10
+      \begin{tabular}{lrrrr@{\quad}rrrr}
+        \toprule
+        & \multicolumn{4}{c}{CEF} & \multicolumn{4}{c}{AMO} \\
+        \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+        & \multicolumn{4}{c}{痊愈耳数} & \multicolumn{4}{c}{痊愈耳数} \\
+        年龄 & \multicolumn{1}{c}{0} & \multicolumn{1}{c}{1} & \multicolumn{1}{c}{2} & \multicolumn{1}{c}{合计} & \multicolumn{1}{c}{0} & \multicolumn{1}{c}{1} & \multicolumn{1}{c}{2} & \multicolumn{1}{c}{合计} \\
+        \midrule
+        $< 2$   &  8 & 2 &  8 & 18 & 11 & 2 &  2 & 15 \\
+        2--5    &  6 & 6 & 10 & 22 &  3 & 1 &  5 &  9 \\
+        $\ge 6$ &  0 & 1 &  3 &  4 &  1 & 0 &  6 &  7 \\
+        \midrule
+        合计    & 14 & 9 & 21 & 44 & 15 & 3 & 13 & 31 \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+
+    \begin{enumerate}[label=(\alph*)]
+      \item
+        忽略每名儿童内部的聚集性，进行探索性分析以比较治疗方案与儿童年龄对治疗成功的影响。
+
+      \item
+        设 $Y_{ijkl}$ 表示治疗组 $j$、年龄组 $i$ 中第 $k$ 名儿童第 $l$ 只耳的响应。各 $Y_{ijkl}$ 为二分类变量，可能取值为 1（表示治愈）和 0（表示未治愈）。一种可能的模型为
+        \[
+          \log\left(\frac{\pi_{ijkl}}{1 - \pi_{ijkl}}\right) = \beta_0 + \beta_1 \mathrm{age} + \beta_2 \mathrm{treatment} + b_k,
+        \]
+        其中 $b_k$ 表示第 $k$ 名儿童的随机效应，$\beta_0$、$\beta_1$ 和 $\beta_2$ 为固定参数。拟合该模型（以及可能的其他相关模型）以比较这两种治疗。这些模型的拟合效果如何？关于这两种治疗你能得出什么结论？
+
+      \item
+        另一种与 Rosner 所提方法类似的途径是采用名义 logistic 回归，以每名儿童治愈 0、1 或 2 只耳作为响应类别。拟合此类模型，并将结果与 (b) 中的结果比较。考虑所作假定、计算简便性和解释简便性，哪一种方法更可取？
+    \end{enumerate}
+\end{enumerate}

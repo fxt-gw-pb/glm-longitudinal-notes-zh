@@ -1,0 +1,147 @@
+\section{模型拟合}
+
+\subsection{引言}
+
+本书所述的模型拟合过程包含四个步骤：
+\begin{enumerate}
+  \item 模型设定——模型分两部分设定：关联响应变量与解释变量的方程，以及响应变量的概率分布。
+  \item 估计模型参数。
+  \item 检查模型的适当性——模型对数据的拟合或概括程度如何。
+  \item 推断——在经典或频率学派推断中，这包括计算置信区间、检验关于模型参数的假设，以及解释结果。
+\end{enumerate}
+
+本章先通过两个小例子说明这些步骤，接着讨论若干一般原则。最后几节介绍后续章节所需的记号以及解释变量的编码。
+
+\subsection{例子}
+
+\subsubsection{慢性疾病}
+
+澳大利亚女性健康纵向研究（Lee 等，2005）的数据表明，与附近医疗服务种类更丰富的女性相比，居住在乡村地区的女性往往较少向全科医生（家庭医生）问诊。目前尚不清楚，这是因为她们更健康，还是因为医生短缺、就诊费用较高和就医路途较远等结构性因素阻碍了全科医生（GP）服务的利用。表 2.1 列出了澳大利亚新南威尔士州两组女性样本报告的慢性疾病数（例如高血压或关节炎），她们分别居住在大型乡村市镇（城镇组）和更偏远的乡村地区（乡村组）。这些女性年龄均为 70--75 岁，社会经济地位相同，且在 1996 年 GP 就诊次数不超过 3 次。感兴趣的问题是：两组中 GP 服务利用水平相近的女性，以慢性疾病数所反映的需求是否相同？
+
+\begin{table}[htbp]
+  \centering
+  \caption{全科医生服务利用情况相近的 26 名城镇女性与 23 名乡村女性的慢性疾病数} % book: Table 2.1
+  \small
+  \begin{tabular}{l}
+    \toprule
+    \multicolumn{1}{c}{城镇} \\
+    0\enspace 1\enspace 1\enspace 0\enspace 2\enspace 3\enspace 0\enspace 1\enspace 1\enspace 1\enspace 1\enspace 2\enspace 0\enspace 1\enspace 3\enspace 0\enspace 1\enspace 2\enspace 1\enspace 3\enspace 3\enspace 4\enspace 1\enspace 3\enspace 2\enspace 0 \\
+    $n = 26$，均值 $= 1.423$，标准差 $= 1.172$，方差 $= 1.374$ \\
+    \midrule
+    \multicolumn{1}{c}{乡村} \\
+    2\enspace 0\enspace 3\enspace 0\enspace 0\enspace 1\enspace 1\enspace 1\enspace 1\enspace 0\enspace 0\enspace 2\enspace 2\enspace 0\enspace 1\enspace 2\enspace 0\enspace 0\enspace 1\enspace 1\enspace 1\enspace 0\enspace 2 \\
+    $n = 23$，均值 $= 0.913$，标准差 $= 0.900$，方差 $= 0.810$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由于这些数据是计数数据，且各组内的样本均值与方差相近，用 Poisson 分布对它们建模是合理的。设随机变量 $Y_{jk}$ 表示第 $j$ 组中第 $k$ 名女性的疾病数，其中 $j = 1$ 表示城镇组，$j = 2$ 表示乡村组，$k = 1, \ldots, K_j$，且 $K_1 = 26$，$K_2 = 23$。假设所有 $Y_{jk}$ 相互独立，且服从参数为 $\theta_j$ 的 Poisson 分布，其中 $\theta_j$ 表示期望疾病数。
+
+感兴趣的问题可以表述为检验原假设 $\mathrm{H}_0: \theta_1 = \theta_2 = \theta$ 与备择假设 $\mathrm{H}_1: \theta_1 \neq \theta_2$。检验 $\mathrm{H}_0$ 的模型拟合方法是拟合两个模型，一个假定 $\mathrm{H}_0$ 为真，即
+\begin{equation}
+  \mathrm{E}(Y_{jk}) = \theta; \quad Y_{jk} \sim \mathrm{Po}(\theta), \tag{2.1}
+\end{equation}
+另一个假定 $\mathrm{H}_0$ 不为真，于是
+\begin{equation}
+  \mathrm{E}(Y_{jk}) = \theta_j; \quad Y_{jk} \sim \mathrm{Po}(\theta_j), \tag{2.2}
+\end{equation}
+其中 $j = 1$ 或 $2$。检验 $\mathrm{H}_0$ 与 $\mathrm{H}_1$，需要比较模型 (2.1) 和 (2.2) 对数据的拟合效果。如果两者拟合得大致相当，便几乎没有理由拒绝 $\mathrm{H}_0$。然而，如果模型 (2.2) 明显更好，则应拒绝 $\mathrm{H}_0$ 而支持 $\mathrm{H}_1$。
+
+若 $\mathrm{H}_0$ 为真，则 $Y_{jk}$ 的对数似然函数为
+\begin{equation}
+  l_0 = l(\theta; \mathbf{y}) = \sum_{j=1}^{J} \sum_{k=1}^{K_j} (y_{jk} \log \theta - \theta - \log y_{jk}!), \tag{2.3}
+\end{equation}
+这里 $J = 2$。如 1.6.2 节的例子所示，可得极大似然估计值为
+\[
+  \widehat{\theta} = \sum\sum y_{jk} / N,
+\]
+其中 $N = \sum_j K_j$。对这组数据，该估计值为 $\widehat{\theta} = 1.184$；将这一 $\widehat{\theta}$ 值与数据值 $y_{jk}$ 代入式 (2.3)，得到对数似然函数的最大值为 $\widehat{l}_0 = -68.3868$。
+
+若 $\mathrm{H}_1$ 为真，则对数似然函数为
+\begin{align}
+  l_1 = l(\theta_1, \theta_2; \mathbf{y}) &= \sum_{k=1}^{K_1} (y_{1k} \log \theta_1 - \theta_1 - \log y_{1k}!) \notag \\
+  &\quad + \sum_{k=1}^{K_2} (y_{2k} \log \theta_2 - \theta_2 - \log y_{2k}!). \tag{2.4}
+\end{align}
+（式 (2.3) 和 (2.4) 中 $l_0$ 与 $l_1$ 的下标分别用于强调它们与假设 $\mathrm{H}_0$ 和 $\mathrm{H}_1$ 的联系。）由式 (2.4) 可得极大似然估计值为 $\widehat{\theta}_j = \sum_k y_{jk} / K_j$（$j = 1$ 或 $2$）。在本例中，$\widehat{\theta}_1 = 1.423$，$\widehat{\theta}_2 = 0.913$；将这些估计值与数据代入式 (2.4)，得到对数似然函数的最大值为 $\widehat{l}_1 = -67.0230$。
+
+对数似然函数 $l_1$ 的最大值总是大于或等于 $l_0$ 的最大值，因为多拟合了一个参数。要判断这一差异是否具有统计显著性，我们需要知道对数似然函数的抽样分布。第 4 章将讨论这一内容。
+
+\begin{supfig}{为什么 $\hat l_1$ 总是不小于 $\hat l_0$}
+\supgraphic[0.95]{ch2-chronic-contour.pdf}
+（a）模型 (2.2) 的对数似然 $l_1(\theta_1,\theta_2)$ 画成等高线，数字是相对于最高点的差。无约束时最高点在 $(1.423,0.913)$（红点）；模型 (2.1) 要求 $\theta_1=\theta_2$，只能在蓝色直线上找最高点，得到 $(1.184,1.184)$（蓝方块）。（b）沿这条直线看，最高处 $\hat l_0=-68.3868$，比整个平面的最高处 $\hat l_1=-67.0230$ 低 1.3639。直线上的点都在平面里，所以 $\hat l_0$ 不可能超过 $\hat l_1$。差距是否“大到足以拒绝 $\mathrm{H}_0$”，第 4 章再讨论。
+\end{supfig}
+
+
+若 $Y \sim \mathrm{Po}(\theta)$，则 $\mathrm{E}(Y) = \mathrm{var}(Y) = \theta$。$\mathrm{E}(Y)$ 的估计值 $\widehat{\theta}$ 称为 $Y$ 的\term{拟合值}{fitted value}。差值 $Y - \widehat{\theta}$ 称为\term{残差}{residual}（残差也可有其他定义，见 2.3.4 节）。许多检验模型适当性的方法都以残差为基础。残差通常通过除以其标准误加以标准化。对 Poisson 分布而言，近似标准化残差为
+
+\begin{supfig}{两个模型给出的 Poisson 概率与观测频率}
+\supgraphic[0.95]{ch2-chronic-fit.pdf}
+蓝柱是表 2.1 中各取值的观测比例。方块是模型 (2.1) 的拟合概率（两组共用 $\hat\theta=1.184$），圆点是模型 (2.2) 的拟合概率（每组各用自己的均值）。模型 (2.2) 在城镇组略微右移、在乡村组略微左移，但两个模型与观测值的差别都不大。
+\end{supfig}
+\[
+  r = \frac{Y - \widehat{\theta}}{\sqrt{\widehat{\theta}}}.
+\]
+
+模型 (2.1) 和 (2.2) 的标准化残差见表 2.2 和图 2.1。检查各个残差有助于评估模型的某些特征，例如响应变量所用概率分布是否恰当，或是否应纳入特定解释变量。例如，表 2.2 和图 2.1 中的残差呈现一定偏态，这在 Poisson 分布下是意料之中的。
+
+\begin{table}[htbp]
+  \centering
+  \caption{慢性疾病数据（表 2.1）的观测值及由模型 (2.1) 和 (2.2) 估计值得到的标准化残差} % book: Table 2.2
+  \small
+  \begin{tabular}{cccc}
+    \toprule
+    $Y$ 的取值 & 频数 & 模型 (2.1) 的标准化残差； & 模型 (2.2) 的标准化残差； \\
+    & & $\widehat{\theta} = 1.184$ & $\widehat{\theta}_1 = 1.423$ 与 $\widehat{\theta}_2 = 0.913$ \\
+    \midrule
+    \multicolumn{4}{c}{城镇} \\
+    \midrule
+    0 &  6 & $-1.088$ & $-1.193$ \\
+    1 & 10 & $-0.169$ & $-0.355$ \\
+    2 &  4 &  $0.750$ &  $0.484$ \\
+    3 &  5 &  $1.669$ &  $1.322$ \\
+    4 &  1 &  $2.589$ &  $2.160$ \\
+    \midrule
+    \multicolumn{4}{c}{乡村} \\
+    \midrule
+    0 &  9 & $-1.088$ & $-0.956$ \\
+    1 &  8 & $-0.169$ &  $0.091$ \\
+    2 &  5 &  $0.750$ &  $1.138$ \\
+    3 &  1 &  $1.669$ &  $2.184$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig2-1.pdf} % book: Figure 2.1
+  \caption{表 2.2 中慢性疾病数据在模型 (2.1) 和 (2.2) 下的残差图}
+\end{figure}
+
+也可以将残差综合起来，生成衡量模型整体适当性的汇总统计量。例如，对于由独立随机变量 $Y_i$ 表示的 Poisson 数据，只要期望值 $\theta_i$ 不太小，标准化残差 $r_i = (Y_i - \widehat{\theta}_i) / \sqrt{\widehat{\theta}_i}$ 就近似服从标准正态分布 $\mathrm{N}(0, 1)$，尽管它们通常并不相互独立。一种直观的论证是，近似有 $r_i \sim \mathrm{N}(0, 1)$，于是 $r_i^2 \sim \chi^2(1)$，从而
+\begin{equation}
+  \sum r_i^2 = \sum \frac{(Y_i - \widehat{\theta}_i)^2}{\widehat{\theta}_i} \sim \chi^2(m). \tag{2.5}
+\end{equation}
+事实上，可以证明在大样本下，式 (2.5) 是一个很好的近似，其中 $m$ 等于观测数减去为计算拟合值 $\widehat{\theta}_i$ 而估计的参数个数（例如见 Agresti，2013，第 479 页）。
+表达式 (2.5) 实际上就是计数数据常用的卡方拟合优度统计量，通常写作
+\[
+  X^2 = \sum \frac{(o_i - e_i)^2}{e_i} \sim \chi^2(m),
+\]
+其中 $o_i$ 表示观测频数，$e_i$ 表示相应的期望频数。在本例中，$o_i = Y_i$，$e_i = \widehat{\theta}_i$，且 $\sum r_i^2 = X^2$。
+
+对于慢性疾病数据，在模型 (2.1) 下有
+\[
+  \sum r_i^2 = 6 \times (-1.088)^2 + 10 \times (-0.169)^2 + \ldots + 1 \times 1.669^2 = 46.759.
+\]
+这一数值与 $\sum r_i^2$ 是自由度为 $m = 23 + 26 - 1 = 48$ 的中心卡方分布的一个观测值相一致。（回顾 1.4.2 节，若 $X^2 \sim \chi^2(m)$，则 $\mathrm{E}(X^2) = m$，注意到计算值 $X^2 = \sum r_i^2 = 46.759$ 接近期望值 48。）
+
+类似地，在模型 (2.2) 下有
+\[
+  \sum r_i^2 = 6 \times (-1.193)^2 + \ldots + 1 \times 2.184^2 = 43.659,
+\]
+这与自由度为 $m = 49 - 2 = 47$ 的中心卡方分布相一致。模型 (2.1) 和 (2.2) 所得 $\sum r_i^2$ 的差值很小：$46.759 - 43.659 = 3.10$。这表明，含有两个参数的模型 (2.2) 对数据的刻画未必比更简单的模型 (2.1) 好多少。如果是这样，数据便为原假设 $\mathrm{H}_0: \theta_1 = \theta_2$ 提供了支持证据。关于该假设更正式的检验将在第 4 章讨论。
+
+\begin{rcheck}
+用 R 复算（\texttt{code/ch2\_check.R}，数据取自 \texttt{dobson} 程序包）：表 2.1 的均值、标准差和方差，$\hat\theta=1.184$、$\hat l_0=-68.3868$、$\hat\theta_1=1.423$、$\hat\theta_2=0.913$、$\hat l_1=-67.0230$，表 2.2 的全部标准化残差，以及两个 $\sum r_i^2$（46.759、43.659）都与原书一致。两个 $\sum r_i^2$ 是用未舍入的残差算的；直接用表 2.2 中三位小数的残差相乘相加，会在第二位小数上略有出入。
+\end{rcheck}
+
+下一个例子用连续数据说明模型拟合过程的各个步骤。

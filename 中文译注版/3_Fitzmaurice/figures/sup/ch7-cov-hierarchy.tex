@@ -1,0 +1,45 @@
+% 第 7 章 7.4–7.5 节：协方差模式模型之间的嵌套关系（n = 5 个时点时的参数个数）。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}\definecolor{okorange}{HTML}{E69F00}
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!8,inner sep=3pt,align=flush center,text width=2.5cm},
+  ar/.style={-{Stealth[length=4pt]},black!55},
+  no/.style={okverm,densely dashed,thick},
+  el/.style={font=\scriptsize,text=black!65,fill=white,inner sep=1pt},
+  hd/.style={font=\small\bfseries,align=flush center}]
+\node[hd] at (-5.4,8.4) {方差各时点不同};
+\node[hd] at (0,8.4) {方差恒定，按时点序号};
+\node[hd] at (5.8,8.4) {按实际时刻（可不等间隔）};
+% 顶
+\node[box=black] (un) at (0,7.2) {非结构化\\ \footnotesize 15 个参数};
+% 第二层
+\node[box=okblue] (ht) at (-5.4,4.9) {异质 Toeplitz\\ \footnotesize 9 个参数};
+\node[box=okgreen] (tp) at (0,4.9) {Toeplitz\\ \footnotesize 5 个参数};
+\node[box=okorange] (hy) at (5.4,4.9) {组合模型\\ \footnotesize 复合对称 + 指数\\ \footnotesize 4 个参数};
+% 第三层
+\node[box=okblue] (hc) at (-7.0,2.7) {异质复合对称\\ \footnotesize 6 个参数};
+\node[box=okblue] (ha) at (-4.0,2.7) {异质 AR(1)\\ \footnotesize 6 个参数};
+\node[box=okorange] (ex) at (6.6,2.7) {指数\\ \footnotesize 2 个参数};
+% 第四层：方差恒定的两参数模式
+\node[box=okgreen] (ar1) at (-2.3,1.3) {AR(1)\\ \footnotesize 2 个参数};
+\node[box=okgreen] (bd) at (0,2.7) {带状 Toeplitz\\ \footnotesize 带宽 2，2 个参数};
+\node[box=okgreen] (cs) at (2.3,1.3) {复合对称\\ \footnotesize 2 个参数};
+% 嵌套：箭头从特例指向更一般的模型
+\draw[ar] (ht) -- (un);
+\draw[ar] (tp) -- (un);
+\draw[ar] (hy) -- (un);
+\draw[ar] (tp) -- node[el,above=2pt,align=center] {每个时点\\各估一个方差} (ht);
+\draw[ar] (hc) -- (ht);
+\draw[ar] (ha) -- (ht);
+\draw[ar] (ar1) -- (tp);
+\draw[ar] (bd) -- (tp);
+\draw[ar] (cs) -- (tp);
+\draw[ar] (cs) -- (hy);
+\draw[ar] (ex) -- (hy);
+% 不嵌套
+\draw[no] (ar1.south) to[out=-35,in=-145] node[el,below=1pt,text=okverm] {互不嵌套} (cs.south);
+\draw[no] (ar1.south west) to[out=-60,in=-95,looseness=0.9] node[el,below=1pt,text=okverm,pos=0.55] {互不嵌套（时点不等间隔时）：用 AIC 比较} (ex.south);
+\node[font=\scriptsize,text=black!65,align=flush left,anchor=north west] at (-8.4,0.9) {箭头：特例 $\to$ 更一般的模型，\\可用 REML 似然比检验，\\自由度 = 参数个数之差\\（零假设落在边界上时\\ 见 7.5 节的混合卡方分布）};
+\end{tikzpicture}}
+\end{center}

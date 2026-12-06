@@ -1,0 +1,99 @@
+\subsection{计算：在 SAS 中使用 PROC GENMOD 实现广义估计方程}
+
+要采用广义估计方程方法拟合边际模型，我们可以使用 SAS 中 \texttt{PROC GENMOD} 过程针对重复测量数据的增强选项。尽管 \texttt{PROC GENMOD} 主要用于对单个响应拟合广义线性模型，但在 \texttt{PROC GENMOD} 中使用 \texttt{REPEATED} 语句即可采用 GEE 方法对相关响应拟合边际模型。在第 15 章 15.6 节中，我们将介绍 SAS 中的另一个过程 \texttt{PROC GLIMMIX} 如何同样采用 GEE 方法拟合边际模型。
+
+例如，要对来自两组的纵向数据拟合边际 logistic 回归模型，并以对数比值比设定个体内关联，我们可以使用表 13.13 给出的示例 SAS 命令。类似地，要对来自两组的纵向数据拟合边际对数线性回归模型，并以相关设定个体内关联，我们可以使用表 13.14 给出的示例 SAS 命令。要对纵向有序数据拟合边际比例优势模型，并对个体内关联假定“工作独立”，我们可以使用表 13.15 给出的示例 SAS 命令。要基于残差累积和，评估均值的边际模型中时间趋势函数形式的适当性，我们可以使用表 13.16 给出的示例 SAS 命令。接下来，我们介绍在 SAS 的 \texttt{PROC GENMOD} 中采用 GEE 方法对纵向数据拟合边际模型所需命令语法中最突出的部分。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 进行边际 logistic 回归（以对数比值比设定个体内关联）的示例命令} % book: Table 13.13
+\begin{RCode}[SAS 代码]
+PROC GENMOD DESCENDING;
+    CLASS id group time;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT;
+    REPEATED SUBJECT=id / WITHINSUBJECT=time LOGOR=FULLCLUST;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 进行边际对数线性回归（以相关设定个体内关联）的示例命令} % book: Table 13.14
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS  id  group time;
+    MODEL  y=group  time  group*time / DIST=POISSON  LINK=LOG;
+    REPEATED  SUBJECT=id / WITHINSUBJECT=time  TYPE=UN;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 进行边际比例优势回归（对个体内关联假定“工作独立”）的示例命令} % book: Table 13.15
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS id group;
+    MODEL y=group time group*time / DIST=MULT LINK=CUMLOGIT;
+    REPEATED SUBJECT=id / TYPE=IND;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 基于残差累积和评估时间趋势函数形式（对个体内关联假定“工作独立”）的示例命令} % book: Table 13.16
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS id group;
+    MODEL y=group time group*time / DIST=BINOMIAL LINK=LOGIT;
+    REPEATED SUBJECT=id / TYPE=IND;
+    ASSESS VAR(time) / RESAMPLES = 10000 SEED=7435865;
+\end{RCode}
+\end{table}
+
+\paragraph{\texttt{PROC GENMOD <options>;}}
+
+该语句调用 SAS 中的 \texttt{GENMOD} 过程。它也可以包含一个选项，用于指定所建模的响应变量水平。默认情况下，对较低的响应水平建模。对于编码为 (0, 1) 的二分类响应，所建模的是 $Y = 0$ 的概率。对于编码为 $(1, 2, \ldots, K)$ 的有序响应，响应类别按从低到高排序，所建模的是较低响应水平的概率。使用 \texttt{DESCENDING} 选项会反转响应水平的默认排序，从而对最高的响应水平建模（即对于编码为 0 和 1 的二分类数据，对 $Y = 1$ 的概率建模）。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于定义所有应视为分类变量或因子的变量。默认情况下，该语句采用参照组编码为每个因子生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。通过 \texttt{PROC GENMOD} 语句中的 \texttt{ORDER=<option>}，可以为 \texttt{CLASS} 变量指定不同的排序方式。
+
+\paragraph{\texttt{MODEL response = <effects> / <options>;}\\
+\texttt{MODEL events/trials = <effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和协变量效应。\texttt{MODEL} 语句的第二种形式采用 \texttt{events/\allowbreak trials} 语法，允许响应以两个变量之比的形式给出（例如，成功次数的计数与试验次数的计数），用于二项响应数据。线性预测子既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（未包含在 \texttt{CLASS} 语句中）。默认情况下，\texttt{PROC GENMOD} 会在模型中为截距包含一列 1。
+
+在采用 GEE 方法拟合边际模型时，通常用于指定单个单变量响应分布的选项所起的作用略有不同。选项 \texttt{DIST=}\emph{keyword} 并不为相关响应向量指定分布，而是指定恰好与特定指数族分布相对应的默认典则连接函数和方差函数。例如，选项 \texttt{DIST=POISSON} 并不指定响应向量（甚至其各个分量）服从 Poisson 分布；相反，它指定响应向量的均值通过对数连接函数（Poisson 分布的典则连接）与协变量相联系，且响应的均值与方差满足 $\mathrm{Var}(Y) = E(Y) = \mu$（即方差函数为 $v(\mu) = \mu$）。
+
+注意，\texttt{PROC GENMOD} 还提供了多种用于纳入离散参数 $\phi$ 的选项。然而，这里假定尺度参数 $\phi$ 是时不变的。对尺度参数的这一限制是 GEE 方法这种实现方式的局限：当响应变量为连续变量，且重复测量的方差在整个研究期间并非恒定时（例如，基线测量的方差往往明显小于基线后测量的方差），这一限制使其在分析纵向数据时缺乏吸引力。
+
+\texttt{LINK=}\emph{keyword} 用于指定将平均响应与线性预测子联系起来的内置连接函数。如果省略 \texttt{LINK=}\emph{keyword}，则默认连接函数为 \texttt{DIST=}\emph{keyword} 所指定的特定指数族分布对应的典则连接函数。
+
+对计数数据建模时经常需要的最后一个选项是偏移量。\texttt{OFFSET=}\emph{variable} 指定用作偏移量的变量。例如，在对计数数据建模时，人们往往更直接地关注率，此时可将计数的分母或“风险人群”作为偏移量纳入模型。注意，该变量不能是 \texttt{CLASS} 变量，也不应作为协变量之一列入 \texttt{MODEL} 语句中。
+
+\paragraph{\texttt{REPEATED SUBJECT=subject-effect / <options>;}}
+
+\texttt{REPEATED} 语句用于区分通过极大似然法对单个单变量响应拟合广义线性模型，以及采用 GEE 方法对相关响应向量拟合边际模型。\texttt{REPEATED} 语句用于指定重复测量之间个体内关联的假定结构。
+
+具体而言，\texttt{REPEATED} 语句定义了一个决定个体内观测聚集方式的变量。这是通过在 \texttt{SUBJECT=}\emph{subject-effect} 中纳入区分各群相关响应的研究对象标识符实现的；该项并非可选，\texttt{REPEATED} 语句中必须包含 \emph{subject-effect}，且该变量必须列于 \texttt{CLASS} 语句中。纳入研究对象标识符后，该变量取值相同的观测对视为相关（因来自同一研究对象），而取值不同的观测对视为独立。
+
+\texttt{REPEATED} 语句中一个很有用的选项是 \texttt{WITHINSUBJECT=}\emph{within-subject effect}。通过该选项可以纳入一个表示“重复效应”的变量，用于标识研究对象内部各次重复测量的顺序。在纵向数据的语境下，“重复效应”标识各个测量时点。虽然并非总是必须包含该变量，但当重复测量向量的长度不一，和／或并非所有研究对象的响应向量都按相同顺序排列时，省略该变量可能会带来意想不到的后果。为避免任何潜在问题，应尽可能在 \texttt{REPEATED} 语句中包含该变量，以确保恰当估计个体内关联。
+
+尽管 \texttt{PROC GENMOD} 中的 \texttt{REPEATED} 语句与 \texttt{PROC MIXED} 中的 \texttt{REPEATED} 语句具有相似的功能，但 \emph{subject-effect} 和 \emph{within subject-effect} 在 \texttt{REPEATED} 语句中出现的顺序恰好相反（其中的原因或许只有 SAS Institute 的开发人员最清楚）。默认情况下，\texttt{PROC GENMOD} 会生成一张包含回归参数估计值、标准误和 $Z$ 统计量的表格。这些标准误和 $Z$ 统计量基于 13.2 节所述的 $\mathrm{Cov}(\widehat{\beta})$ 的经验或“三明治”估计量。在 \texttt{REPEATED} 语句中加入 \texttt{MODELSE} 选项，则会按 $\mathrm{Cov}(\widehat{\beta})$ 的“基于模型”估计量生成相应表格。
+
+最后，还有两个附加选项用于指定关于重复测量之间工作相关矩阵或对数比值比（仅限二分类响应）结构的假定。\texttt{TYPE=}\emph{correlation-structure} 用于指定工作相关结构。\texttt{PROC GENMOD} 提供了多种内置相关结构，包括非结构化（\texttt{UN}）、$m$-相依（\texttt{MDEP(}$m$\texttt{)}，其中 $m$ 为相依阶数）、一阶自回归（\texttt{AR}），以及可交换（类似于“复合对称”）或等相关（\texttt{EXCH/CS}）。对于采用多项分布的有序响应，\texttt{PROC GENMOD} 目前仅支持“工作独立”假定（\texttt{IND}）；事实上，将 GEE 方法推广到有序响应的主要挑战之一在于，有序响应的“工作协方差”（除“工作独立”外）一般需要设定并估计大量多余参数。
+
+仅针对二分类响应，可以使用 \texttt{LOGOR=}\emph{log odds ratio structure} 选项，以对数比值比的形式指定响应之间的个体内关联结构。例如，在表 13.13 中，\texttt{LOGOR=FULLCLUST} 选项为所有响应对分别估计各自的对数比值比，这类似于“非结构化”比值比模式。\texttt{PROC GENMOD} 还允许为对数比值比设定非常灵活的回归结构。注意，应当指定 \texttt{TYPE=}\emph{correlation-structure} 或 \texttt{LOGOR=}\emph{log odds ratio structure} 选项中的某一个，但不能同时指定两者。默认情况下，假定采用工作独立结构。
+
+\paragraph{\texttt{ASSESS VAR=effect | LINK / <options>;}}
+
+\texttt{ASSESS} 语句计算并绘制基于残差聚合量的统计量。可供选择的聚合量有三种：残差累积和、残差移动和以及 lowess 平滑残差；默认为残差累积和。要生成分析，必须指定 \texttt{VAR=}\emph{effect} 或 \texttt{LINK} 之一。\texttt{VAR=}\emph{effect} 要求针对该效应所标识的变量进行分析，以评估该协变量的函数形式。该效应必须在 \texttt{MODEL} 语句中指定，且必须为连续变量。\texttt{LINK} 要求针对线性预测子进行分析，以评估连接函数。
+
+\texttt{ASSESS} 语句中的 \texttt{WINDOW} 和 \texttt{LOESS} 选项分别要求基于残差移动和与 lowess 平滑残差进行模型评估。
+
+\texttt{ASSESS} 语句中一个重要的选项是 \texttt{RESAMPLES<=number>}，用于指定计算上确界检验 P 值所用的路径条数（默认为 1,000 条模拟路径）。另一个有用的选项是 \texttt{SEED=number}，用于为正态随机数生成器指定种子，该生成器用于创建残差聚合量的模拟实现值，以供绘图和估计 P 值。指定种子可让你在之后再次运行该过程时复现完全相同的图形和 P 值。
+
+需要注意，\texttt{PROC GENMOD} 生成的初始输出是假定所有观测相互独立时的广义线性模型标准输出。由此得到的回归系数估计值用作广义估计方程算法的初始值。然而，这里提醒读者应当忽略这一初始输出。特别是，其中报告的对数似然值以及各种基于似然的拟合优度统计量，均不应视为 GEE 输出的一部分。
+
+\begin{supnote}[补充说明：R 中的对应写法]
+二分类、计数或连续响应的 GEE，常用 \texttt{geepack::geeglm(y \textasciitilde{} ..., id = id, waves = time, family = poisson, corstr = "exchangeable")}，\texttt{corstr} 可取 \texttt{"independence"}、\texttt{"exchangeable"}、\texttt{"ar1"}、\texttt{"unstructured"}，\texttt{summary()} 报告的是三明治标准误；数据要先按研究对象排好序。geepack 的 $\widehat{\phi}$、$\widehat{\alpha}$ 分母不减 $p$，结果与 SAS 略有出入（见麻风例子的 R 复算）。geepack 不提供 ALR（\texttt{LOGOR=}）；\texttt{geepack::ordgee} 也用对数比值比度量关联，但估计方程不同，结果与原书不一致。本章的 R 复算为此自己实现了 ALR 与工作独立的有序 GEE（\texttt{code/ch1213\_alr.R}、\texttt{code/ch1213\_check.R}），结果与原书逐位一致。
+\end{supnote}

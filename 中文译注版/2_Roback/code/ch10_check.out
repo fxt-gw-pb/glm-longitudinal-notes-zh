@@ -1,0 +1,271 @@
+宽格式植株数 437 
+无身高数据 154 ；四次齐全 248 
+pat
+0001 0011 0111 1000 1100 1110 1111 
+   1    4    8   10    8    4  248 
+第 13 天无数据、之后齐全（晚萌发） 13 ；第 13 天有数据、第 28 天前死亡 22 
+长格式非缺失观测 1063 
+
+  C   L 
+650 413 
+
+CULT  REM  STP 
+ 276  297  490 
+
+  N   Y 
+562 501 
+铅叶植株 107 ；花盆 32 
+按株： 107 株；截距均值 1.518 SD 0.659 ；斜率均值 0.1141 SD 0.0591 ；R2>=0.8 比例 0.845 
+（lmList 的 R2：两点拟合 R2=1 也计入） 0.846 
+按盆： 32 盆；截距均值 1.504 SD 0.464 ；斜率均值 0.1072 SD 0.0501 ；斜率为 NA 的盆 67 
+盆内株间 SD（截距、斜率） 0.489 0.039 ；盆间 SD 0.478 0.052 
+
+========== Model A ==========
+ Groups   Name        Variance Std.Dev.
+ plant    (Intercept) 0.278176 0.52742 
+ pot      (Intercept) 0.048719 0.22072 
+ Residual             0.727823 0.85313 
+            Estimate Std. Error  t value
+(Intercept)  2.38808    0.07887 30.28054
+AIC = 1156.77  BIC = 1172.86  logLik = -574.38  REMLcrit = 1148.77 
+组内相关：同盆不同株 0.046 ；同株 0.31 ；方差比例 L1/L2/L3 0.69 0.264 0.046 
+
+========== Model B ==========
+ Groups   Name        Variance  Std.Dev. Corr   
+ plant    (Intercept) 0.2991444 0.546941        
+          time13      0.0011941 0.034556 0.280  
+ pot      (Intercept) 0.0442235 0.210294        
+          time13      0.0012610 0.035510 -0.610 
+ Residual             0.0821592 0.286634        
+            Estimate Std. Error  t value
+(Intercept)  1.53770    0.07030 21.87215
+time13       0.11212    0.00792 14.14811
+AIC = 615.19  BIC = 651.4  logLik = -298.59  REMLcrit = 597.19 
+       grp        var1   var2         vcov       sdcor
+1    plant (Intercept)   <NA>  0.299144374  0.54694092
+2    plant      time13   <NA>  0.001194114  0.03455595
+3    plant (Intercept) time13  0.005299632  0.28040286
+4      pot (Intercept)   <NA>  0.044223453  0.21029373
+5      pot      time13   <NA>  0.001260967  0.03551010
+6      pot (Intercept) time13 -0.004557430 -0.61029782
+7 Residual        <NA>   <NA>  0.082159167  0.28663420
+伪 R2_L1（A->B） 0.887 
+boundary (singular) fit: see help('isSingular')
+
+========== Model C ==========
+ Groups   Name        Variance   Std.Dev. Corr   
+ plant    (Intercept) 0.29802104 0.545913        
+          time13      0.00120813 0.034758 0.284  
+ pot      (Intercept) 0.05314236 0.230526        
+          time13      0.00013173 0.011477 -1.000 
+ Residual             0.08207737 0.286491        
+            Estimate Std. Error  t value
+(Intercept)  1.50289    0.12700 11.83407
+time13       0.10107    0.00829 12.18889
+strl        -0.07655    0.15136 -0.50572
+cult         0.13002    0.18272  0.71156
+rem          0.13839    0.17619  0.78544
+time13:strl  0.05892    0.01028  5.72996
+time13:cult -0.02976    0.01226 -2.42727
+time13:rem  -0.03586    0.01198 -2.99383
+AIC = 623.24  BIC = 683.59  logLik = -296.62  REMLcrit = 593.24 
+
+--- anova(B, C)（ML 重拟合）
+refitting model(s) with ML (instead of REML)
+Data: leaddata
+Models:
+model.b: hgt ~ time13 + (time13 | plant) + (time13 | pot)
+model.c: hgt ~ time13 + strl + cult + rem + (time13 | plant) + (time13 | pot) + time13:strl + time13:cult + time13:rem
+        npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    
+model.b    9 603.76 639.97 -292.88    585.76                         
+model.c   15 583.55 643.90 -276.78    553.55 32.202  6  1.493e-05 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+========== Model C 去掉第三层相关 ==========
+ Groups   Name        Variance   Std.Dev. Corr  
+ plant    (Intercept) 0.29411350 0.542322       
+          time13      0.00120629 0.034732 0.220 
+ pot      (Intercept) 0.05916449 0.243238       
+ pot.1    time13      0.00013749 0.011726       
+ Residual             0.08217242 0.286657       
+            Estimate Std. Error  t value
+(Intercept)  1.51209    0.12965 11.66296
+time13       0.10158    0.00836 12.15007
+strl        -0.08743    0.15407 -0.56748
+cult         0.13235    0.18563  0.71298
+rem          0.10661    0.17931  0.59457
+time13:strl  0.05869    0.01038  5.65340
+time13:cult -0.03065    0.01234 -2.48451
+time13:rem  -0.03810    0.01210 -3.15006
+AIC = 623.18  BIC = 679.51  logLik = -297.59  REMLcrit = 595.18 
+
+========== Model C.1（modelcl0） ==========
+ Groups   Name        Variance  Std.Dev. Corr  
+ plant    (Intercept) 0.2947198 0.542881       
+          time13      0.0013266 0.036422 0.194 
+ pot      (Intercept) 0.0576370 0.240077       
+ Residual             0.0822223 0.286744       
+            Estimate Std. Error  t value
+(Intercept)  1.51222    0.12900 11.72278
+time13       0.10109    0.00745 13.56466
+strl        -0.08752    0.15343 -0.57041
+cult         0.13288    0.18488  0.71875
+rem          0.10654    0.17859  0.59657
+time13:strl  0.05926    0.00949  6.24362
+time13:cult -0.03082    0.01135 -2.71512
+time13:rem  -0.03624    0.01110 -3.26483
+AIC = 621.66  BIC = 673.96  logLik = -297.83  REMLcrit = 595.66 
+
+--- anova(C.1, C)
+refitting model(s) with ML (instead of REML)
+Data: leaddata
+Models:
+model.c0: hgt ~ time13 + strl + cult + rem + (time13 | plant) + (1 | pot) + time13:strl + time13:cult + time13:rem
+model.c: hgt ~ time13 + strl + cult + rem + (time13 | plant) + (time13 | pot) + time13:strl + time13:cult + time13:rem
+         npar    AIC    BIC  logLik -2*log(L) Chisq Df Pr(>Chisq)
+model.c0   13 581.64 633.95 -277.82    555.64                    
+model.c    15 583.55 643.90 -276.78    553.55 2.089  2     0.3519
+boundary (singular) fit: see help('isSingular')
+
+--- 一组模拟数据的 LRT（set.seed(3333)）
+Data: leaddata
+Models:
+m1: hgt ~ time13 + strl + cult + rem + (time13 | plant) + (1 | pot) + time13:strl + time13:cult + time13:rem
+m2: hgt ~ time13 + strl + cult + rem + (time13 | plant) + (time13 | pot) + time13:strl + time13:cult + time13:rem
+   npar    AIC    BIC  logLik -2*log(L) Chisq Df Pr(>Chisq)
+m1   13 582.98 635.28 -278.49    556.98                    
+m2   15 585.48 645.83 -277.74    555.48 1.501  2     0.4721
+
+--- 存档 bRLRT
+Data: leaddata
+Parametric bootstrap with 1000 samples.
+Models:
+m0: hgt ~ time13 + strl + cult + rem + time13:strl + time13:cult + 
+m0:     time13:rem + (time13 | plant) + (1 | pot)
+mA: hgt ~ time13 + strl + cult + rem + time13:strl + time13:cult + 
+mA:     time13:rem + (time13 | plant) + (time13 | pot)
+   Df    AIC    BIC  logLik deviance Chisq Chi Df Pr_boot(>Chisq)
+m0 13 581.64 633.95 -277.82   555.64                             
+mA 15 583.55 643.90 -276.78   553.55 2.089      2           0.088
+自助法 P = 0.088 ；chi2(2) P = 0.3519 ；零分布中 LRT≈0 的比例 0.174 
+零分布分位数
+  50%   90%   95%   99% 
+0.218 1.897 2.928 5.702 
+chi2(2) 分位数 1.386 4.605 5.991 9.21 
+
+========== Model D ==========
+ Groups   Name        Variance  Std.Dev. Corr  
+ plant    (Intercept) 0.2927430 0.541057       
+          time13      0.0012763 0.035725 0.200 
+ pot      (Intercept) 0.0704934 0.265506       
+ Residual             0.0821395 0.286600       
+                 Estimate Std. Error  t value
+(Intercept)       1.53124    0.15387  9.95140
+time13            0.09492    0.00812 11.69152
+strl             -0.12650    0.22263 -0.56820
+cult             -0.06179    0.32988 -0.18732
+rem               0.12428    0.23955  0.51882
+time13:strl       0.07279    0.01201  6.06325
+time13:cult      -0.02262    0.02084 -1.08582
+time13:rem       -0.02047    0.01317 -1.55519
+strl:cult         0.27611    0.40705  0.67832
+strl:rem         -0.07142    0.37801 -0.18894
+time13:strl:cult -0.01608    0.02481 -0.64812
+time13:strl:rem  -0.05199    0.02395 -2.17064
+AIC = 635.78  BIC = 704.18  logLik = -300.89  REMLcrit = 601.78 
+
+========== Model F ==========
+ Groups   Name        Variance  Std.Dev. Corr  
+ plant    (Intercept) 0.2940218 0.54224        
+          time13      0.0014251 0.03775  0.155 
+ pot      (Intercept) 0.0486964 0.22067        
+ Residual             0.0820482 0.28644        
+                Estimate Std. Error  t value
+(Intercept)      1.52909    0.07133 21.43651
+time13           0.09137    0.00774 11.79783
+time13:strl      0.05967    0.01037  5.75147
+time13:rem      -0.01649    0.01324 -1.24563
+time13:strl:rem -0.03939    0.02385 -1.65174
+AIC = 614.1  BIC = 654.34  logLik = -297.05  REMLcrit = 594.1 
+
+--- anova(F, D)
+refitting model(s) with ML (instead of REML)
+Data: leaddata
+Models:
+model.f: hgt ~ time13 + time13:strl + time13:rem + time13:strl:rem + (time13 | plant) + (1 | pot)
+model.d: hgt ~ time13 + strl + cult + rem + time13:strl + time13:cult + time13:rem + strl:cult + strl:rem + time13:strl:cult + time13:strl:rem + (time13 | plant) + (1 | pot)
+        npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+model.f   10 581.20 621.43 -280.60    561.20                     
+model.d   17 584.05 652.45 -275.02    550.05 11.148  7     0.1323
+
+--- 存档 bRLRT2
+Data: leaddata
+Parametric bootstrap with 1000 samples.
+Models:
+m0: hgt ~ time13 + time13:strl + time13:rem + time13:strl:rem + (time13 | 
+m0:     plant) + (1 | pot)
+mA: hgt ~ time13 + strl + cult + rem + time13:strl + time13:cult + 
+mA:     time13:rem + strl:cult + strl:rem + time13:strl:cult + time13:strl:rem + 
+mA:     (time13 | plant) + (1 | pot)
+   Df    AIC    BIC  logLik deviance  Chisq Chi Df Pr_boot(>Chisq)
+m0 10 581.20 621.43 -280.60   561.20                              
+mA 17 584.05 652.45 -275.02   550.05 11.148      7           0.201
+自助法 P = 0.201 ；chi2(7) P = 0.1323 
+
+========== Model E ==========
+ Groups   Name        Variance  Std.Dev. Corr  
+ plant    (Intercept) 0.2944002 0.542587       
+          time13      0.0015899 0.039874 0.138 
+ pot      (Intercept) 0.0471138 0.217057       
+ Residual             0.0819901 0.286339       
+            Estimate Std. Error  t value
+(Intercept)  1.52877    0.07096 21.54309
+time13       0.08568    0.00652 13.13359
+time13:strl  0.05864    0.00936  6.26293
+AIC = 606.49  BIC = 638.67  logLik = -295.24  REMLcrit = 590.49 
+
+--- anova(E, F)
+refitting model(s) with ML (instead of REML)
+Data: leaddata
+Models:
+model.e: hgt ~ time13 + time13:strl + (time13 | plant) + (1 | pot)
+model.f: hgt ~ time13 + time13:strl + time13:rem + time13:strl:rem + (time13 | plant) + (1 | pot)
+        npar   AIC    BIC logLik -2*log(L) Chisq Df Pr(>Chisq)   
+model.e    8 586.6 618.78 -285.3     570.6                       
+model.f   10 581.2 621.43 -280.6     561.2 9.401  2   0.009091 **
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+模型 F 各组生长率
+STP,未灭菌   STP,灭菌 REM,未灭菌   REM,灭菌 
+    0.0914     0.1510     0.0749     0.0952 
+
+各时间点 SD 0.652 0.703 0.828 1 
+同株相关
+      [,1]  [,2]  [,3]  [,4]
+[1,] 1.000 0.757 0.649 0.543
+[2,] 0.757 1.000 0.820 0.771
+[3,] 0.649 0.820 1.000 0.882
+[4,] 0.543 0.771 0.882 1.000
+同盆不同株相关
+       [,1]  [,2]   [,3]   [,4]
+[1,]  0.104 0.047 -0.003 -0.037
+[2,]  0.047 0.061  0.067  0.068
+[3,] -0.003 0.067  0.115  0.144
+[4,] -0.037 0.068  0.144  0.191
+
+去掉第三层斜率后：SD 0.652 0.713 0.807 0.924 
+同株相关
+      [,1]  [,2]  [,3]  [,4]
+[1,] 1.000 0.795 0.753 0.702
+[2,] 0.795 1.000 0.839 0.818
+[3,] 0.753 0.839 1.000 0.879
+[4,] 0.702 0.818 0.879 1.000
+同盆不同株相关
+      [,1]  [,2]  [,3]  [,4]
+[1,] 0.104 0.095 0.084 0.073
+[2,] 0.095 0.087 0.077 0.067
+[3,] 0.084 0.077 0.068 0.059
+[4,] 0.073 0.067 0.059 0.052
+盆间斜率 SD 未取整 0.05161702 

@@ -1,0 +1,114 @@
+\subsubsection{引导题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{护树管。}St.\ Olaf 学院的一个学生研究团队参与了生物学家 Kathy Shea 博士的工作，研究一个关于周边土地上森林营造的丰富数据集（Eisinger 等，2011）。在一些地点或\emph{样带}，树上套了护树管，而在另一些地点则没有。研究重点在于树木生长是否受到护树管的影响。数据目前以长格式存储在 \texttt{treetube.csv} 中。每一行代表某一棵树在某一年的数据。关键变量包括：
+  \begin{itemize}
+    \item \texttt{TRANSECT}：该树所在样带的 ID
+    \item \texttt{TUBEX}：若树套有护树管取 1，否则取 0
+    \item \texttt{ID}：该树的唯一 ID
+    \item \texttt{SPECIES}：树种
+    \item \texttt{YEAR}：观测年份
+    \item \texttt{HEIGHT}：树高（米）
+  \end{itemize}
+
+  \begin{enumerate}[label=(\alph*)]
+    \item 进行基本的探索性数据分析。例如，哪些变量与树高相关？
+
+    \item 探索缺失数据的模式。可以考虑考察不同样带之间的模式。如果你发现了任何缺失数据模式，这可能会如何影响你的建模？
+
+    \item 我们希望为树高拟合一个三层模型。第 3 层的观测单位是什么？第 2 层的呢？第 1 层的呢？我们的第 3 层变量是什么？第 2 层变量是什么？第 1 层变量是什么？
+
+    \item 绘制意大利面图，分别展示有护树管和无护树管的树木其树高如何随时间变化。你注意到了什么？
+
+    \item 拟合模型 A，即针对树高的三层无条件均值模型。分别写出第 3 层、第 2 层和第 1 层的模型，以及复合模型。
+
+    \item 创建一个新变量 \texttt{TIME}，表示自 1990 年以来的年数。用该变量拟合模型 B，即针对树高的无条件增长模型。写出第 3 层、第 2 层和第 1 层的模型。第 2 层随机效应的相关是多少？这意味着什么？（10.5 节可能会有所帮助。）
+
+    \item 针对 (f) 的结果，拟合一个新的无条件增长模型（模型 C），令 $\rho_{uv} = 0$ 且 $\rho_{\tilde{u}\tilde{v}} = 0$（第 2 层和第 3 层的随机效应均不相关）。写出第 2 层和第 3 层的模型。
+
+    \item 如果我们想比较模型 B 和模型 C，使用似然比检验并不合适。这是为什么？
+
+    \item 使用参数自助法比较模型 B 和模型 C。该检验支持哪个模型？
+
+    \item 无论你在 (i) 中的答案如何，后续分析都将以模型 C 为基础。在此前提下，通过加入 \texttt{TUBEX} 与 \texttt{TIME} 之间的交互作用（模型 D），检验树木生长速率是否受护树管影响这一假设。解释该交互作用的拟合估计值。
+
+    \item 进行似然比检验以比较模型 C 和模型 D。结合本研究背景解释这一检验的结果。
+  \end{enumerate}
+
+  \item \textbf{肯塔基州数学成绩。}数据收集自肯塔基州参加加利福尼亚基本教育技能测验的 48,058 名八年级学生（Bickel，2007）。这些学生就读于 132 个不同学区的 235 所不同初中，收集到的下列变量见 \texttt{kentucky.csv}：
+  \begin{itemize}
+    \item \texttt{dis\_id}：学区标识符
+    \item \texttt{sch\_id}：学校标识符
+    \item \texttt{stud\_nm}：学生标识符
+    \item \texttt{female}：女性编码为 1，男性编码为 0
+    \item \texttt{nonwhite}：白人编码为 0，其他编码为 1
+    \item \texttt{readn}：加利福尼亚基本技能测验阅读成绩
+    \item \texttt{mathn}：加利福尼亚基本技能测验数学成绩
+    \item \texttt{sch\_size}：学校层面规模（中心化后的自然对数）
+    \item \texttt{sch\_ses}：学校层面 SES（社会经济地位，已中心化）
+    \item \texttt{dis\_size}：学区层面规模（中心化后的自然对数）
+    \item \texttt{dis\_ses}：学区层面 SES（社会经济地位，已中心化）
+  \end{itemize}
+
+  主要研究问题是：肯塔基州八年级学生的数学成绩是否因性别或族群而异，以及性别差距是否因族群而异，或者族群差距是否因性别而异。研究者希望确保对学校和学区层面的重要协变量（例如学校／学区规模和社会经济地位）进行调整。
+
+  \begin{enumerate}[label=(\alph*)]
+    \item 进行简短的探索性数据分析。哪些变量与 \texttt{mathn} 的关系最强？请用汇总统计量和图形加以说明。（提示：你的图形应能适应数据中庞大的观测数，你的汇总统计量也需要处理偶发的缺失值。）
+
+    \item （模型 A）运行一个三层无条件均值模型，并报告数学成绩的变异中可由各层解释的百分比。
+
+    \item （模型 B）在第 1 层加入 \texttt{female}、\texttt{nonwhite} 及其交互作用。
+    \begin{itemize}
+      \item 写出完整的三层模型。需要估计多少个参数？
+      \item 运行该模型（请耐心等待——可能需要几分钟！）。报告并解释一个相关的伪 $R^2$ 值。是否有证据（基于 $t$ 值）表明存在显著的交互作用？用通俗的语言说，根据这一交互作用检验你能得出什么结论？
+    \end{itemize}
+
+    \item （模型 C）从模型 B 中去掉 \texttt{female} 与 \texttt{nonwhite} 的交互作用，并加入 \texttt{sch\_ses}，其中 \texttt{sch\_ses} 是所有第 2 层方程的预测变量。需要估计多少个参数？请将你的计数拆分为：第 1 层方差成分 $+$ 第 2 层方差成分 $+$ 固定效应 $+$ 第 3 层方差成分。（除非你想做，否则无需写出或运行该模型。）
+
+    \item （模型 D）从模型 C 中去掉 \texttt{nonwhite}，并加入 \texttt{dis\_size}，其中 \texttt{dis\_size} 是所有第 3 层方程的预测变量。
+    \begin{itemize}
+      \item 写出完整的三层模型。同时写出复合模型。需要估计多少个参数？
+      \item 运行该模型（请耐心等待！），然后仅在第 3 层的截距方程中保留误差项，重新运行该模型。采用这种误差结构会产生什么影响？这是否会改变关于固定效应的任何结论？这两个模型你会选择哪一个？为什么？
+      \item （选做）基于仅在第 3 层截距方程含误差项的模型 D，求以下 5 种情形的预测数学成绩，以此探索 \texttt{female}、\texttt{sch\_ses} 与 \texttt{dis\_size} 之间三因子交互作用的性质。评述你观察到的趋势。
+      \begin{itemize}
+        \item 女性与男性：\texttt{sch\_ses} 和 \texttt{dis\_size} 取均值
+        \item 女性与男性：\texttt{sch\_ses} 取 Q1，\texttt{dis\_size} 取 Q1
+        \item 女性与男性：\texttt{sch\_ses} 取 Q1，\texttt{dis\_size} 取 Q3
+        \item 女性与男性：\texttt{sch\_ses} 取 Q3，\texttt{dis\_size} 取 Q1
+        \item 女性与男性：\texttt{sch\_ses} 取 Q3，\texttt{dis\_size} 取 Q3
+      \end{itemize}
+      \item （选做）绘制两幅散点图，以说明 \texttt{female}、\texttt{sch\_ses} 与 \texttt{dis\_size} 之间的三因子交互作用。
+    \end{itemize}
+  \end{enumerate}
+\end{enumerate}
+
+\subsubsection{开放题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{种子萌发：松果菊。}使用松果菊代替灰毛紫穗槐，重复本章的探索性数据分析和模型拟合。
+
+  \item \textbf{Mudamalai 叶片生长。}植物生长受多种环境因素影响，其中包括光照和水分供应。2008 年 10 月在印度 Mudamalai 野生动物保护区开展的一项研究，旨在“拓展对南印度尼尔吉里山脉中特定树种与气候带的具体认识，并增进对植物生长与其环境之间动态关系的整体认识”（Pray，2009）。
+
+  研究者从 45 棵不同的树上收集了 1,960 片叶子（3 个气候带中，每个气候带各有 3 个树种，每个树种各 5 棵树）。在每棵树内，从 3 个层（高、中、低）中各随机选取 3 根树枝，并从每根树枝上随机选取 5 片叶子。分析选取了三种不同的描述性气候带——干旱刺灌林、干旱落叶林和湿润落叶林——并分析了三个树种——\emph{Cassia fistula}（腊肠树）、\emph{Anogeissus latifolia}（阔叶榆绿木）和 \emph{Diospyros montana}（山地柿）。每棵树测量了树高和树围，每根树枝测量了枝长。每片叶子的测量指标包括叶长、叶宽、表面积（每个树种仔细测定 25 片叶子，其余叶片则以叶长和叶宽为预测变量通过线性回归确定）、叶柄长（叶茎的长度）、叶柄宽以及被啃食百分比（目测估计每片叶子被植食动物咬掉或吃掉的百分比）。此外，还使用复式显微镜检查每棵树每一层叶片的指甲油印模，测量了气孔密度（共 135 次测量）。
+
+  以下是 \texttt{mudamalai.csv} 中可用变量的说明：
+  \begin{itemize}
+    \item \texttt{Species}：树种（\emph{Cassia fistula}、\emph{Anogeissus latifolia} 或 \emph{Diospyros montana}）
+    \item \texttt{Zone}：气候带（干旱刺灌林、干旱落叶林或湿润落叶林）
+    \item \texttt{Tree}：气候带内的树木编号（1--5）
+    \item \texttt{Tree.height}：树高（m）
+    \item \texttt{Tree.girth}：树围（cm）
+    \item \texttt{Strata}：树枝距地面的高度层（高、中或低）
+    \item \texttt{Branch}：树和层内的树枝编号（1--3）
+    \item \texttt{Branch.length}：枝长（cm）
+    \item \texttt{Length}：叶长（cm）
+    \item \texttt{Width}：叶宽（cm）
+    \item \texttt{Area}：叶片表面积（$\mathrm{cm}^2$）
+    \item \texttt{Pedial.length}：叶柄长（mm）
+    \item \texttt{Pedial.width}：叶柄宽（mm）
+    \item \texttt{Herbivory}：叶片被植食动物咬掉或吃掉的百分比
+    \item \texttt{Stomata}：叶片上允许气体交换的特化开孔密度
+  \end{itemize}
+
+  生物学研究者希望确定“这些树木在不同地区生长和存活的最优物理特征”，以推进保护工作。请构建一个多层模型来回答研究者的问题，以叶面积作为关注的响应变量。论证你的最终模型，并解释模型得出的固定效应和方差成分估计值。
+\end{enumerate}

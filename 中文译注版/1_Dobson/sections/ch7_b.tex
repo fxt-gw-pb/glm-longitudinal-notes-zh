@@ -1,0 +1,73 @@
+\subsection{剂量-反应模型}
+
+历史上，类似回归的模型在二项数据中最早的应用之一是针对生物测定结果（Finney，1973）。响应是“成功”的比例或百分比；例如，在不同剂量水平的有毒物质作用下死亡的实验动物比例。这类数据有时称为\term{质反应}{quantal responses}。其目的是将“成功”的概率 $\pi$ 描述为剂量 $x$ 的函数；例如，$g(\pi) = \beta_1 + \beta_2 x$。
+
+如果耐受分布 $f(s)$ 是区间 $[c_1, c_2]$ 上的均匀分布
+\[
+  f(s) = \begin{cases}
+    \dfrac{1}{c_2 - c_1} & \text{若 } c_1 \leqslant s \leqslant c_2 \\
+    0 & \text{其他}
+  \end{cases},
+\]
+则 $\pi$ 为累积概率
+\[
+  \pi = \int_{c_1}^{x} f(s)\,ds = \frac{x - c_1}{c_2 - c_1} \qquad \text{对 } c_1 \leqslant x \leqslant c_2
+\]
+（见图 7.1）。该方程具有 $\pi = \beta_1 + \beta_2 x$ 的形式，其中
+\[
+  \beta_1 = \frac{-c_1}{c_2 - c_1} \quad \text{和} \quad \beta_2 = \frac{1}{c_2 - c_1}.
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.6]{fig7-1.pdf} % book: Figure 7.1
+  \caption{均匀分布：$f(s)$ 与 $\pi$}
+\end{figure}
+
+这一\term{线性模型}{linear model}等价于以恒等函数作为连接函数 $g$，并对 $x$、$\beta_1$ 和 $\beta_2$ 施加对应于 $c_1 \le x \le c_2$ 的条件。这些附加条件意味着，广义线性模型中用于估计 $\beta_1$ 和 $\beta_2$ 的标准方法无法直接应用。在实践中，该模型应用并不广泛。
+
+最初用于生物测定数据的模型之一称为 \term{probit 模型}{probit model}。它以正态分布作为耐受分布（见图 7.2）：
+\begin{align*}
+  \pi &= \frac{1}{\sigma\sqrt{2\pi}} \int_{-\infty}^{x} \exp\left[-\frac{1}{2}\left(\frac{s - \mu}{\sigma}\right)^2\right]\,ds \\
+      &= \Phi\left(\frac{x - \mu}{\sigma}\right),
+\end{align*}
+其中 $\Phi$ 表示标准正态分布 $\mathrm{N}(0, 1)$ 的累积概率函数。因此，
+\[
+  \Phi^{-1}(\pi) = \beta_1 + \beta_2 x
+\]
+其中 $\beta_1 = -\mu/\sigma$ 且 $\beta_2 = 1/\sigma$，连接函数 $g$ 为正态累积概率函数的反函数 $\Phi^{-1}$。probit 模型用于生物科学和社会科学的多个领域，模型在这些领域中具有自然的解释；例如，$x = \mu$ 称为\term{半数致死剂量}{median lethal dose}LD(50)，因为它对应于预期会使半数动物死亡的剂量。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig7-2.pdf} % book: Figure 7.2
+  \caption{正态分布：$f(s)$ 与 $\pi$}
+\end{figure}
+
+另一种模型给出的数值结果与 probit 模型非常相近，但在计算上略为简便，这就是 \term{logistic 模型}{logistic model}或 \term{logit 模型}{logit model}。其耐受分布为
+\[
+  f(s) = \frac{\beta_2 \exp(\beta_1 + \beta_2 s)}{[1 + \exp(\beta_1 + \beta_2 s)]^2},
+\]
+因此
+\[
+  \pi = \int_{-\infty}^{x} f(s)\,ds = \frac{\exp(\beta_1 + \beta_2 x)}{1 + \exp(\beta_1 + \beta_2 x)}.
+\]
+由此得到连接函数
+\[
+  \log\left(\frac{\pi}{1 - \pi}\right) = \beta_1 + \beta_2 x.
+\]
+$\log[\pi/(1 - \pi)]$ 这一项有时称为 \term{logit 函数}{logit function}，它可以自然地解释为比值的对数（见习题 7.2）。logistic 模型广泛用于二项数据，并在许多统计软件中均有实现。函数 $f(s)$ 和 $\pi(x)$ 的形状与 probit 模型（图 7.2）相似，只是在分布的尾部有所不同（见 Cox 和 Snell，1989）。
+
+另有几种模型也用于剂量-反应数据。例如，如果以\term{极值分布}{extreme value distribution}
+\[
+  f(s) = \beta_2 \exp[(\beta_1 + \beta_2 s) - \exp(\beta_1 + \beta_2 s)]
+\]
+作为耐受分布，则
+\[
+  \pi = 1 - \exp[-\exp(\beta_1 + \beta_2 x)],
+\]
+从而 $\log[-\log(1 - \pi)] = \beta_1 + \beta_2 x$。这一连接 $\log[-\log(1 - \pi)]$ 称为\term{互补双对数函数}{complementary log-log function}。当 $\pi$ 取值接近 0.5 时，该模型与 logistic 模型和 probit 模型相似；但当 $\pi$ 接近 0 或 1 时，则与它们有所不同。下面的例子将说明这些模型。
+
+\begin{supfig}{三种耐受分布与三种连接}
+\supgraphic[0.98]{ch7-tolerance.pdf}
+设想每只动物有自己的耐受量 $s$，剂量 $x$ 达到 $s$ 就死亡，于是死亡概率 $\pi=\int_{-\infty}^{x}f(s)\,ds$ 就是耐受分布的累积分布函数。图中把正态、logistic、极值三种耐受分布都调成均值 0、标准差 1，只比较形状。（a）logistic 分布比正态分布峰更尖、尾部略厚；极值分布不对称，左尾长、右侧陡。（b）累积起来就是 $\pi(x)$，三条曲线在中间一段相差不大；（c）放大左尾，$\pi$ 接近 0 时差别最明显。连接函数正是 $\pi(x)$ 的反函数：正态对应 probit，logistic 对应 logit，极值对应互补双对数。
+\end{supfig}

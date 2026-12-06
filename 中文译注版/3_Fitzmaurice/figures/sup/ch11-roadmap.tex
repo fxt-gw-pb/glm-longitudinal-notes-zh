@@ -1,0 +1,29 @@
+% 第 11 章 11.1 节：第 11 章在全书中的位置——响应类型 × 观测结构，以及第三部分的两条路线。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}\definecolor{okorange}{HTML}{E69F00}
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!8,inner sep=3pt,align=flush center,text width=4.3cm},
+  sbox/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!8,inner sep=3pt,align=flush center,text width=2.6cm},
+  hd/.style={font=\small\bfseries,align=flush center},
+  ar/.style={-{Stealth[length=4pt]},black!55},
+  el/.style={font=\scriptsize,text=black!65,fill=white,inner sep=1pt,align=flush center}]
+\node[hd] at (0,3.0) {连续响应\\ \footnotesize\mdseries 恒等连接};
+\node[hd] at (7.2,3.0) {离散响应：二分类、计数、有序\\ \footnotesize\mdseries 非线性连接 $g(\mu)$};
+\node[hd,rotate=90] at (-3.4,1.0) {独立观测};
+\node[hd,rotate=90] at (-3.4,-2.6) {纵向数据};
+% 上排
+\node[box=black] (lm) at (0,1.0) {线性回归、方差分析\\ \footnotesize 每人一个响应};
+\node[box=okblue,very thick] (glm) at (7.2,1.0) {广义线性模型（第 11 章）\\ \footnotesize logistic 回归、对数线性回归、\\ 比例优势模型、过度离散};
+% 下排
+\node[box=okgreen] (p2) at (0,-2.6) {第二部分（第 3--10 章）\\ \footnotesize 响应剖面、参数曲线、\\ 协方差模式、线性混合效应模型};
+\node[sbox=okverm] (gee) at (5.6,-2.6) {边际模型\\ 广义估计方程\\ \footnotesize 第 12--13 章};
+\node[sbox=okorange] (glmm) at (8.8,-2.6) {广义线性\\ 混合效应模型\\ \footnotesize 第 14--15 章};
+% 箭头
+\draw[ar] (lm) -- node[el,above=2pt] {指数族分布\\ + 连接函数} (glm);
+\draw[ar] (lm) -- node[el,right=2pt] {加上同一个体\\ 多次测量的相关} (p2);
+\draw[ar] (glm.south) -- ++(0,-0.6) -| (gee.north);
+\draw[ar] (glm.south) -- ++(0,-0.6) -| (glmm.north);
+\node[el,anchor=north] at (7.2,-3.55) {$g(\cdot)$ 非线性，两类模型的回归系数含义不同（第 16 章）};
+\end{tikzpicture}}
+\end{center}

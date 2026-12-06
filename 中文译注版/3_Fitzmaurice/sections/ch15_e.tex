@@ -1,0 +1,79 @@
+\paragraph{避孕女性临床试验}
+
+下一个例子来自 Machin 等（1988）报告的一项避孕女性纵向临床试验。在这项试验中，女性在随机化当天接受一次 100 mg 或 150 mg 的 depot-medroxyprogesterone acetate（DMPA）注射，此后每隔 90 天追加一次注射，共追加三次。第四次注射 90 天后进行末次随访。整个研究期间，每位女性均填写月经日记，记录任何阴道出血模式异常。研究利用这些日记数据判定女性是否发生闭经，即在规定天数内无月经出血。
+
+共有 1151 名女性完成了月经日记；根据每位女性在连续四个为期三个月的区间内是否发生闭经，利用日记数据为每人生成一个二分类序列。这项临床试验的一个特点是存在大量脱落。超过三分之一的女性在试验结束前脱落：17\% 仅接受一次 DMPA 注射后脱落，13\% 仅接受两次注射后脱落，7\% 在接受三次注射后脱落。关注的结局是一个二分类响应，指示女性在连续四个为期三个月的区间内是否发生闭经。此处分析的目标是确定整个研究期间（12 个月）闭经风险的个体特异变化，以及 DMPA 剂量对女性闭经风险变化的影响。
+
+令第 $i$ 名女性在第 $j$ 个注射区间（$j = 1, \ldots, 4$）发生闭经时 $Y_{ij} = 1$，否则 $Y_{ij} = 0$，我们考虑如下关于 $Y_{ij}$ 的混合效应 logistic 回归模型：
+\begin{align*}
+  \mathrm{logit}\{E(Y_{ij} \mid b_i)\} &= \beta_1 + \beta_2\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Time}_{ij}^2 + \beta_4\,\mathrm{Dose}_i \times \mathrm{Time}_{ij} \\
+  &\quad + \beta_5\,\mathrm{Dose}_i \times \mathrm{Time}_{ij}^2 + b_i,
+\end{align*}
+其中，对连续四个 90 天注射区间取 $\mathrm{Time} = 1, 2, 3, 4$；若随机分配至 150 mg DMPA 组则 $\mathrm{Dose} = 1$，否则 $\mathrm{Dose} = 0$。由于采用了随机化，我们假定两个剂量组的基线风险（$\mathrm{Time} = 0$ 时）相同，并从模型中省略了剂量的主效应。假定在给定 $b_i$ 的条件下，$Y_{ij}$ 相互独立且服从 Bernoulli 分布，方差为 $\mathrm{Var}(Y_{ij} \mid b_i) = E(Y_{ij} \mid b_i)\{1 - E(Y_{ij} \mid b_i)\}$，且 $\phi = 1$。最后，我们假定单个随机效应 $b_i$ 服从均值为零、方差为 $\sigma_b^2$ 的一元正态分布，即 $b_i \sim N(0, \sigma_b^2)$。
+
+该模型回归参数的 PQL 估计值列于表 15.6。这些结果提供证据表明，在试验的 12 个月内，个体特异的闭经对数比值随时间升高，且闭经风险的个体特异变化依赖于 DMPA 剂量。例如，对于分配至低剂量 DMPA 组的女性，闭经对数比值近似线性上升：第 3 个月增加 0.75（即 $0.7735 - 0.0267$），第 6 个月增加 1.44（即 $2 \times 0.7735 - 4 \times 0.0267$），第 9 个月增加 2.08（即 $3 \times 0.7735 - 9 \times 0.0267$），第 12 个月增加 2.67（即 $4 \times 0.7735 - 16 \times 0.0267$）。这些风险升高在第 3、6、9 和 12 个月分别对应于 2.1（即 $e^{0.75}$）、4.2（即 $e^{1.44}$）、8.0（即 $e^{2.08}$）和 14.4（即 $e^{2.67}$）的比值比。注意，这些固定效应估计值在绝对值上明显小于表 14.2 中报告的“真实”ML 估计值。对于随机效应的方差，估计值之间的差异更为突出。ML 估计值约为 5.1，而 PQL 估计值约为 1.8；前者几乎是后者的 3 倍。这凸显了当响应为二分类且重复测量次数相对较少时，PQL 估计值可能存在多么严重的偏倚。在这种情形下，不应推荐使用 PQL 方法，基于 PQL 估计值所作的推断也不可信。
+
+
+\begin{table}[htbp]
+  \centering
+  \caption{闭经数据含随机变化截距的混合效应 logistic 回归模型的 PQL 估计值与标准误} % book: Table 15.6
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & $-2.5859$ & 0.2298 & $-11.25$ \\
+    $\mathrm{Time}$ & 0.7735 & 0.2178 & 3.55 \\
+    $\mathrm{Time}^2$ & $-0.0267$ & 0.0449 & $-0.59$ \\
+    $\mathrm{Dose} \times \mathrm{Time}$ & 0.3666 & 0.1416 & 2.59 \\
+    $\mathrm{Dose} \times \mathrm{Time}^2$ & $-0.0725$ & 0.0385 & $-1.88$ \\
+    \addlinespace
+    $\sigma_b^2$ & 1.8488 & 0.1693 & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：PQL 估计假定 $\phi$ 固定为 1。
+\end{table}
+
+最后，仅出于说明目的，我们还使用 MQL 方法拟合了同一模型。这一分析的结果列于表 15.7。一般而言，相对于 PQL 方法得到的相应估计值，固定效应和方差成分的估计值（在绝对值上）都向零衰减。然而，我们提醒读者，PQL 方法给出的是条件对数比值模型中回归参数的估计值（尽管是有偏估计值）：
+\begin{align*}
+  \mathrm{logit}\{E(Y_{ij} \mid b_i)\} &= \beta_1 + \beta_2\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Time}_{ij}^2 + \beta_4\,\mathrm{Dose}_i \times \mathrm{Time}_{ij} \\
+  &\quad + \beta_5\,\mathrm{Dose}_i \times \mathrm{Time}_{ij}^2 + b_i.
+\end{align*}
+相比之下，MQL 方法给出的是如下边际对数比值模型中回归参数的完全有效的估计值：
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{闭经概率曲线：四种方法}
+\supgraphic[0.95]{ch15-amen-curves.pdf}
+(a) $b_i=0$ 的妇女。PQL（表 15.6）的 $\widehat{\sigma}_b^2=1.85$，远小于 ML（表 14.2）的 5.06，系数也被拉向零，曲线比 ML 的平坦。(b) 总体平均。GEE（表 14.4）与 MQL（表 15.7）几乎重合；把 ML 的个体曲线对 $b_i\sim N(0,5.06)$ 求平均（点线）也与它们一致，观测比例（圆圈）落在曲线附近。两幅图的差别是推断目标的差别，不是估计误差。
+\end{supfig}
+\begin{align*}
+  \mathrm{logit}\{E(Y_{ij})\} &= \beta_1 + \beta_2\,\mathrm{Time}_{ij} + \beta_3\,\mathrm{Time}_{ij}^2 + \beta_4\,\mathrm{Dose}_i \times \mathrm{Time}_{ij} \\
+  &\quad + \beta_5\,\mathrm{Dose}_i \times \mathrm{Time}_{ij}^2.
+\end{align*}
+
+
+\begin{table}[htbp]
+  \centering
+  \caption{闭经数据含随机变化截距的混合效应 logistic 回归模型的 MQL 估计值与标准误} % book: Table 15.7
+  \small
+  \setlength{\tabcolsep}{12pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    变量 & 估计值 & 标准误 & $Z$ \\
+    \midrule
+    截距 & $-2.2163$ & 0.1770 & $-12.52$ \\
+    $\mathrm{Time}$ & 0.6851 & 0.1598 & 4.29 \\
+    $\mathrm{Time}^2$ & $-0.0314$ & 0.0322 & $-0.97$ \\
+    $\mathrm{Dose} \times \mathrm{Time}$ & 0.3080 & 0.1115 & 2.76 \\
+    $\mathrm{Dose} \times \mathrm{Time}^2$ & $-0.0611$ & 0.0290 & $-2.11$ \\
+    \addlinespace
+    $\sigma_b^2$ & 1.2608 & 0.1184 & \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：MQL 估计假定 $\phi$ 固定为 1；标准误基于经验方差估计量。
+\end{table}
+
+\begin{rcheck}[R 复算：闭经数据（表 15.6--15.7）]
+用 \texttt{ala2e} 的 \texttt{amenorrhea} 数据（1151 人、3616 次观测）。只有随机截距，自写了按个体分组求和的快速版本，再用通用的 \texttt{glmm\_pl} 核对。表 15.6（PQL，迭代 11 次）和表 15.7（MQL）的估计值、标准误及 $\widehat{\sigma}_b^2=1.8488$（0.1693）、1.2608（0.1184）都与原书逐位一致。低剂量组 3、6、9、12 个月的对数比值增量 0.75、1.44、2.08、2.67 和比值比 2.1、4.2、8.0、14.4 都能复现。ML 的 $\widehat{\sigma}_b^2=5.06$ 是 PQL 的 2.74 倍。可交换工作相关的 GEE 给出 $-2.237$、0.697、$-0.033$、0.328、$-0.064$，与 MQL 接近。
+\end{rcheck}

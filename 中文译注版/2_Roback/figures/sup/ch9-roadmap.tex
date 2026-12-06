@@ -1,0 +1,21 @@
+% 第 9 章的模型序列与比较方法。在 supfig 框内 \input。
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=3.5pt,align=flush center,text width=4.1cm,fill=white},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=flush left,text=black!75}]
+\node[md] (A) at (0,0) {\textbf{模型 A}：无条件均值\\ 只有随机截距 $u_i$};
+\node[md] (B) at (0,-2.3) {\textbf{模型 B}：无条件增长\\ 第 1 层加入 Year08};
+\node[md] (C) at (0,-4.6) {\textbf{模型 C}\\ 第 2 层加入 Charter};
+\node[md] (D) at (0,-6.9) {\textbf{模型 D}\\ 再加入免费午餐比例};
+\node[md,dashed] (Q) at (7.4,-2.3) {9.5.3 节：其他时间趋势\\ 二次、分段线性};
+\node[md] (F0) at (7.4,-4.6) {\textbf{模型 F0}\\ 去掉 $v_i$，只留随机截距};
+\node[md] (F) at (7.4,-6.9) {\textbf{模型 F}（最终）\\ 再加入 urban、特殊教育比例};
+\draw[ar] (A) -- (B) node[lb,midway,right,xshift=2pt] {伪 $R^2$：$\sigma^2$ 降 17\%};
+\draw[ar] (B) -- (C) node[lb,midway,right,xshift=2pt] {伪 $R^2$：$\sigma_u^2$、$\sigma_v^2$};
+\draw[ar] (C) -- (D) node[lb,midway,right,xshift=2pt] {嵌套：LRT（ML）\\ $\chi^2=341.5$，df $=2$};
+\draw[ar,dashed] (B) -- (Q) node[lb,midway,above] {比较 AIC、BIC};
+\draw[ar] (D) -- (F) node[lb,midway,below,align=flush center] {不嵌套：\\ 比较 AIC、BIC};
+\draw[ar] (F) -- (F0) node[lb,midway,left,xshift=-2pt,align=flush right] {方差成分在边界上：\\ 参数自助法（9.6.4 节）};
+\end{tikzpicture}
+\end{center}

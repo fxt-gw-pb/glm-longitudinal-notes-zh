@@ -1,0 +1,17 @@
+% 本章几个模型之间的关系。在 supfig 框内 \input。
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,text width=4.6cm,fill=white},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=left,text=black!75}]
+\node[md] (m0) at (0,0) {\textbf{模型 0}：$p_B=0.5$（无未知参数）};
+\node[md] (m1) at (0,-1.8) {\textbf{模型 1}：性别无条件模型\\ $p_B$（1 个参数）};
+\node[md] (m2) at (0,-4.1) {\textbf{模型 2}：性别条件模型\\ $p_{B|N},\ p_{B|\text{B Bias}},\ p_{B|\text{G Bias}}$（3 个参数）};
+\draw[ar] (m0) -- (m1) node[lb,midway,right,xshift=3pt] {嵌套：LRT，自由度 $1-0=1$};
+\draw[ar] (m1) -- (m2) node[lb,midway,right,xshift=3pt] {嵌套：LRT，自由度 $3-1=2$\\（NLSY：LRT $=9.24$，P 值 $=0.0099$）};
+\node[md,text width=3.6cm] (wb) at (8.5,-0.6) {\textbf{模型 3}：等待男孩模型\\ $p_B,\ p_{S|B1},\ p_{S|N}$};
+\node[md,text width=3.6cm] (wg) at (8.5,-3.2) {等待女孩模型\\ $p_B,\ p_{S|G1},\ p_{S|N}$};
+\draw[{Stealth[length=4pt]}-{Stealth[length=4pt]},black!70,thick,dashed] (wb) -- (wg)
+  node[lb,midway,right,xshift=3pt] {不嵌套：\\比较 AIC、BIC\\（越小越好）};
+\end{tikzpicture}
+\end{center}

@@ -1,0 +1,29 @@
+% 第 13.5 节：两个时点的时变协变量，外部与内部两种情形。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgrey}{HTML}{555555}
+\begin{center}
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  v/.style={draw=okgrey,thick,circle,minimum size=9mm,inner sep=0pt,fill=white},
+  ar/.style={-{Stealth[length=5pt]},thick,okgrey},
+  lb/.style={font=\footnotesize,align=center,text=black!75}]
+% ---- (a) 外部协变量 ----
+\begin{scope}
+\node[lb] at (1.8,2.75) {(a) 外部协变量：$Y_{i1}$ 不影响 $X_{i2}$};
+\node[v] (x1) at (0,1.7) {$X_{i1}$}; \node[v] (x2) at (3.6,1.7) {$X_{i2}$};
+\node[v] (y1) at (0,0) {$Y_{i1}$};   \node[v] (y2) at (3.6,0) {$Y_{i2}$};
+\draw[ar] (x1) -- (x2); \draw[ar] (x1) -- (y1); \draw[ar] (x2) -- (y2); \draw[ar] (x1) -- (y2);
+\draw[ar,dashed] (y1) -- node[lb,below] {同一人前后相关} (y2);
+\end{scope}
+% ---- (b) 内部协变量 ----
+\begin{scope}[xshift=6.6cm]
+\node[lb] at (1.8,2.75) {(b) 内部协变量：$Y_{i1}$ 反过来影响 $X_{i2}$};
+\node[v] (x1) at (0,1.7) {$X_{i1}$}; \node[v] (x2) at (3.6,1.7) {$X_{i2}$};
+\node[v,draw=okverm,very thick] (y1) at (0,0) {$Y_{i1}$};   \node[v] (y2) at (3.6,0) {$Y_{i2}$};
+\draw[ar] (x1) -- (x2); \draw[ar] (x2) -- (y2); \draw[ar] (x1) -- (y2);
+\draw[ar,okblue,very thick] (x1) -- node[lb,left,text=okblue] {中间\\变量} (y1);
+\draw[ar,okverm,very thick] (y1) -- (x2);
+\draw[ar,dashed,very thick,okverm] (y1) -- node[lb,below,text=okverm] {同一人前后相关} (y2);
+\node[lb,text width=6.2cm] at (1.8,-1.05) {\textcolor{okverm}{红}：$X_{i2}\leftarrow Y_{i1}\to Y_{i2}$，$Y_{i1}$ 是混杂因素\\ \textcolor{okblue}{蓝}：$X_{i1}\to Y_{i1}\to Y_{i2}$，$Y_{i1}$ 又是中间变量};
+\end{scope}
+\end{tikzpicture}}
+\end{center}

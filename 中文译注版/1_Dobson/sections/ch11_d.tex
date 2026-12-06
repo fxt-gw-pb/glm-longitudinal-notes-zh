@@ -1,0 +1,149 @@
+\subsection{正态数据的重复测量模型}
+
+设有 $N$ 个研究单位或研究对象，研究对象 $i$ 有 $n_i$ 次测量（例如，第 $i$ 个人的 $n_i$ 次纵向观测，或第 $i$ 个群的 $n_i$ 个观测）。记 $\mathbf{y}_i$ 为研究对象 $i$ 的响应向量，记 $\mathbf{y}$ 为全部研究对象的响应向量
+\[
+  \mathbf{y} =
+  \begin{bmatrix}
+    \mathbf{y}_1 \\
+    \vdots \\
+    \mathbf{y}_N
+  \end{bmatrix},
+  \qquad \text{因此 } \mathbf{y} \text{ 的长度为 } \sum_{i=1}^{N} n_i.
+\]
+
+$\mathbf{y}$ 的正态线性模型为
+\begin{equation}
+  \mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta} = \boldsymbol{\mu}; \qquad \mathbf{y} \sim \mathrm{MVN}(\boldsymbol{\mu}, \mathbf{V}), \tag{11.3}
+\end{equation}
+其中
+\[
+  \mathbf{X} =
+  \begin{bmatrix}
+    \mathbf{X}_1 \\
+    \mathbf{X}_2 \\
+    \vdots \\
+    \mathbf{X}_N
+  \end{bmatrix}, \qquad
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_p
+  \end{bmatrix},
+\]
+$\mathbf{X}_i$ 是研究对象 $i$ 的 $n_i \times p$ 设计矩阵，$\boldsymbol{\beta}$ 是长度为 $p$ 的参数向量。研究对象 $i$ 各测量值的方差-协方差矩阵为
+\[
+  \mathbf{V}_i =
+  \begin{bmatrix}
+    \sigma_{i11} & \sigma_{i12} & \cdots & \sigma_{i1n_i} \\
+    \sigma_{i21} & \ddots & & \vdots \\
+    \vdots & & \ddots & \\
+    \sigma_{in_i1} & & & \sigma_{in_i n_i}
+  \end{bmatrix},
+\]
+而整体方差-协方差矩阵具有分块对角形式
+\[
+  \mathbf{V} =
+  \begin{bmatrix}
+    \mathbf{V}_1 & \mathbf{O} & & \mathbf{O} \\
+    \mathbf{O} & \mathbf{V}_2 & & \mathbf{O} \\
+    & & \ddots & \\
+    \mathbf{O} & \mathbf{O} & & \mathbf{V}_N
+  \end{bmatrix},
+\]
+前提是不同研究对象的响应相互独立（其中 $\mathbf{O}$ 表示零矩阵）。通常假定矩阵 $\mathbf{V}_i$ 对所有研究对象具有相同的形式。
+
+如果 $\mathbf{V}$ 的元素为已知常数，则可由模型 (11.3) 的似然函数或用最小二乘法来估计 $\boldsymbol{\beta}$。求解得分方程
+\begin{equation}
+  \mathbf{U}(\boldsymbol{\beta}) = \frac{\partial l}{\partial \boldsymbol{\beta}} = \mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} (\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \mathbf{V}_i^{-1} (\mathbf{y}_i - \mathbf{X}_i \boldsymbol{\beta}) = \mathbf{0} \tag{11.4}
+\end{equation}
+即可得到极大似然估计量，其中 $l$ 为对数似然函数。其解为
+\begin{equation}
+  \widehat{\boldsymbol{\beta}} = (\mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{X})^{-1} \mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{y} = \Bigl(\sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \mathbf{V}_i^{-1} \mathbf{X}_i\Bigr)^{-1} \Bigl(\sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \mathbf{V}_i^{-1} \mathbf{y}_i\Bigr) \tag{11.5}
+\end{equation}
+且有
+\begin{equation}
+  \mathrm{var}(\widehat{\boldsymbol{\beta}}) = (\mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{X})^{-1} = \Bigl(\sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \mathbf{V}_i^{-1} \mathbf{X}_i\Bigr)^{-1} \tag{11.6}
+\end{equation}
+并且 $\widehat{\boldsymbol{\beta}}$ 渐近服从正态分布（见第 6 章）。
+
+在实践中，$\mathbf{V}$ 通常未知，必须通过迭代过程由数据估计。具体做法是先取一个初始 $\mathbf{V}$（例如单位矩阵），计算估计值 $\widehat{\boldsymbol{\beta}}$，进而得到线性预测子 $\widehat{\boldsymbol{\mu}} = \mathbf{X}\widehat{\boldsymbol{\beta}}$ 和残差 $\mathbf{r} = \mathbf{y} - \widehat{\boldsymbol{\mu}}$。利用残差的方差和协方差计算 $\widehat{\mathbf{V}}$，再将其代入式 (11.5) 得到新的估计值 $\widehat{\boldsymbol{\beta}}$。该过程在估计 $\widehat{\boldsymbol{\beta}}$ 与估计 $\widehat{\mathbf{V}}$ 之间交替进行，直至收敛。
+
+若在式 (11.6) 中用估计值 $\widehat{\mathbf{V}}$ 替代 $\mathbf{V}$，则 $\widehat{\boldsymbol{\beta}}$ 的方差很可能会被低估。因此，更可取的替代方案是
+\[
+  \mathbf{V}_s(\widehat{\boldsymbol{\beta}}) = \mathfrak{I}^{-1} \mathbf{C} \mathfrak{I}^{-1},
+\]
+其中
+\[
+  \mathfrak{I} = \mathbf{X}^{\mathrm{T}} \widehat{\mathbf{V}}^{-1} \mathbf{X} = \sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} \mathbf{X}_i
+\]
+而
+\[
+  \mathbf{C} = \sum_{i=1}^{N} \mathbf{X}_i^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} (\mathbf{y}_i - \mathbf{X}_i \widehat{\boldsymbol{\beta}}) (\mathbf{y}_i - \mathbf{X}_i \widehat{\boldsymbol{\beta}})^{\mathrm{T}} \widehat{\mathbf{V}}_i^{-1} \mathbf{X}_i,
+\]
+其中 $\widehat{\mathbf{V}}_i$ 表示 $\widehat{\mathbf{V}}$ 的第 $i$ 个子矩阵。$\mathbf{V}_s(\widehat{\boldsymbol{\beta}})$ 称为\term{信息三明治估计量}{information sandwich estimator}，因为 $\mathfrak{I}$ 是信息矩阵（见第 5 章）。它有时也称为 \term{Huber 估计量}{Huber estimator}。当 $\mathbf{V}$ 未知时，它是 $\mathrm{var}(\widehat{\boldsymbol{\beta}})$ 的相合估计量，且对 $\mathbf{V}$ 的设定错误具有稳健性。
+
+\begin{supnote}
+为什么叫“三明治”：两边的“面包”$\mathfrak{I}^{-1}$ 是按模型假定的 $\widehat{\mathbf{V}}$ 算出来的；中间的“馅”$\mathbf{C}$ 用的是实际残差 $(\mathbf{y}_i-\mathbf{X}_i\widehat{\boldsymbol{\beta}})(\mathbf{y}_i-\mathbf{X}_i\widehat{\boldsymbol{\beta}})^{\mathrm{T}}$，反映数据真实的变异和相关。如果 $\widehat{\mathbf{V}}$ 正好设对了，$\mathbf{C}$ 约等于 $\mathfrak{I}$，$\mathbf{V}_s$ 就约等于式 (11.6) 的 $\mathfrak{I}^{-1}$；如果设错了，$\mathbf{C}$ 用残差把它纠正过来。代价是 $\mathbf{C}$ 要靠足够多的研究对象才估得准（11.6 节末也提到这一点）。
+\end{supnote}
+
+
+矩阵 $\mathbf{V}_i$ 有几种常见形式。
+\begin{enumerate}
+  \item 所有非对角元素均相等，即
+  \begin{equation}
+    \mathbf{V}_i = \sigma^2
+    \begin{bmatrix}
+      1 & \rho & \cdots & \rho \\
+      \rho & 1 & & \rho \\
+      \vdots & & \ddots & \vdots \\
+      \rho & \rho & \cdots & 1
+    \end{bmatrix}. \tag{11.7}
+  \end{equation}
+  这适用于聚集数据，此时可以合理假定所有测量值彼此同等相关，例如同一初级抽样单位内的元素，如居住在同一地区的人。其中的 $\rho$ 称为\term{组内相关系数}{intra-class correlation coefficient}。式 (11.7) 中的\term{可交换}{exchangeable}矩阵称为\term{等相关}{equicorrelation}矩阵或\term{球形}{spherical}矩阵。如果非对角项 $\rho$ 可以写成 $\sigma_a^2 / (\sigma_a^2 + \sigma_b^2)$ 的形式，则称该矩阵具有\term{复合对称性}{compound symmetry}。这一方差-协方差矩阵所需的参数个数为 $P = 2$，一个对应方差（$\sigma^2$），另一个对应相关（$\rho$）。
+
+  \item 非对角项随观测间的“距离”增大而减小；例如，若所有向量 $\mathbf{y}_i$ 具有相同长度 $n$ 且
+  \begin{equation}
+    \mathbf{V}_i = \sigma^2
+    \begin{bmatrix}
+      1 & \rho_{12} & \cdots & \rho_{1n} \\
+      \rho_{21} & 1 & & \rho_{2n} \\
+      \vdots & & \ddots & \vdots \\
+      \rho_{n1} & \rho_{n2} & \cdots & 1
+    \end{bmatrix}, \tag{11.8}
+  \end{equation}
+  其中 $\rho_{jk}$ 取决于观测 $j$ 与观测 $k$ 之间的“距离”。例子包括：对时刻 $t_j$ 和 $t_k$ 的测量值取 $\rho_{jk} = |t_j - t_k|$（只要经适当定义使其满足 $-1 \le \rho_{jk} \le 1$），或取 $\rho_{jk} = \exp(-|j - k|)$。一种常用形式是取 $\rho^{|j-k|}$ 的一阶\term{自回归模型}{autoregressive model}，其中 $|\rho| < 1$，从而
+  \begin{equation}
+    \mathbf{V}_i = \sigma^2
+    \begin{bmatrix}
+      1 & \rho & \rho^2 & \cdots & \rho^{n-1} \\
+      \rho & 1 & \rho & & \rho^{n-2} \\
+      \rho^2 & \rho & 1 & & \vdots \\
+      \vdots & & & \ddots & \\
+      \rho^{n-1} & \cdots & & \rho & 1
+    \end{bmatrix}. \tag{11.9}
+  \end{equation}
+  这一方差-协方差矩阵所需的参数个数为 $P = 2$。
+
+  \item 所有相关项均可不同
+  \begin{equation}
+    \mathbf{V}_i = \sigma^2
+    \begin{bmatrix}
+      1 & \rho_{12} & \cdots & \rho_{1n} \\
+      \rho_{21} & 1 & & \rho_{2n} \\
+      \vdots & & \ddots & \vdots \\
+      \rho_{n1} & \rho_{n2} & \cdots & 1
+    \end{bmatrix}. \tag{11.10}
+  \end{equation}
+  这种\term{非结构化相关矩阵}{unstructured correlation matrix}不对测量值之间的相关作任何假定，但所有向量 $\mathbf{y}_i$ 必须具有相同的长度 $n$。只有在矩阵 $\mathbf{V}_i$ 相对于研究对象数量不大时，这种形式才具有实用性，因为多余参数 $\rho_{jk}$ 的个数为 $P = n(n - 1)/2$，它随 $n$ 呈二次增长，可能导致迭代估计过程出现收敛问题。有时，采用非结构化相关矩阵拟合模型，并查看估计值 $\widehat{\rho}_{jk}$ 是否呈现某种规律以提示更简单的模型，会很有用。
+\end{enumerate}
+
+\ifshowsup\needspace{13\baselineskip}\fi
+\begin{supfig}{四种 $\mathbf{V}_i$ 的相关部分}
+\supgraphic[0.98]{ch11-corrstruct.pdf}
+以 11.6 节卒中例子的 8 周为例，画出 $\mathbf{V}_i/\sigma^2$ 的 $8\times8$ 相关矩阵，颜色越亮相关越强。可交换（式 11.7）的非对角元素都一样，取表 11.7 GEE 的估计 $\widehat{\rho}=0.831$；一阶自回归（式 11.9）离对角线越远越暗，取 $\widehat{\rho}=0.960$；非结构化（式 11.10）每一格各自估计，这里用表 11.2 的样本相关系数示意，共 $8\times7/2=28$ 个参数。再加上方差 $\sigma^2$，就是表 11.8 中的 $P$：1、2、2、29。
+\end{supfig}
+
+赤池信息准则可用于选择最佳的方差-协方差矩阵（Barnett 等，2010）。具体做法是尝试一系列不同的方差-协方差矩阵，从最简单的朴素独立矩阵到最复杂的非结构化矩阵。这些模型必须使用相同的设计矩阵，从而使回归参数个数 $p$ 保持固定，而多余参数个数 $P$ 发生变化。
+
+当假定数据服从正态分布时，常使用\term{重复测量方差分析}{repeated measures analysis of variance}这一术语。大多数通用统计软件都能完成相应计算，不过有时相关结构仅假定为可交换或非结构化，而无法对以测量间隔时间为函数的相关建模。有时将重复测量视为多元数据的特例——例如，不区分同一班级儿童的身高（即聚集数据）、不同年龄测得的儿童身高（即纵向数据），以及儿童的身高、体重和围度（多元数据）。对于观测的时间顺序至关重要的纵向数据，这种做法并不恰当。Verbeke 和 Molenberghs（2000）详细阐述了分析正态分布重复测量数据的\term{多元方法}{multivariate approach}，而 Senn 等（2000）则说明了这些方法不适用于纵向数据。

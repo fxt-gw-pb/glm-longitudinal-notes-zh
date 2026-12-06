@@ -1,0 +1,217 @@
+\subsection{二次型}
+
+\begin{enumerate}
+  \item \term{二次型}{quadratic form}是指每一项次数均为 2 的多项式表达式。因此，$y_1^2 + y_2^2$ 和 $2y_1^2 + y_2^2 + 3y_1 y_2$ 是关于 $y_1$ 和 $y_2$ 的二次型，而 $y_1^2 + y_2^2 + 2y_1$ 或 $y_1^2 + 3y_2^2 + 2$ 则不是。
+
+  \item 设 $\mathbf{A}$ 为对称矩阵
+  \[
+    \begin{bmatrix}
+      a_{11} & a_{12} & \cdots & a_{1n} \\
+      a_{21} & a_{22} & \cdots & a_{2n} \\
+      \vdots &        & \ddots & \vdots \\
+      a_{n1} & a_{n2} & \cdots & a_{nn}
+    \end{bmatrix},
+  \]
+  其中 $a_{ij} = a_{ji}$；则表达式 $\mathbf{y}^{\mathrm{T}}\mathbf{A}\mathbf{y} = \sum_i \sum_j a_{ij} y_i y_j$ 是关于 $y_i$ 的二次型。表达式 $(\mathbf{y} - \boldsymbol{\mu})^{\mathrm{T}}\mathbf{V}^{-1}(\mathbf{y} - \boldsymbol{\mu})$ 是关于 $(y_i - \mu_i)$ 的二次型，但不是关于 $y_i$ 的二次型。
+
+  \item 若对任意元素不全为零的 $\mathbf{y}$ 均有 $\mathbf{y}^{\mathrm{T}}\mathbf{A}\mathbf{y} > 0$，则称二次型 $\mathbf{y}^{\mathrm{T}}\mathbf{A}\mathbf{y}$ 和矩阵 $\mathbf{A}$ 是\term{正定}{positive definite}的。正定的充要条件是所有行列式 $|A_1| = a_{11}$、$|A_2| = \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix}$、$|A_3| = \begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix}$、$\dots$ 以及 $|A_n| = \det \mathbf{A}$ 均为正。若矩阵正定，则它可逆，并且存在平方根矩阵 $\mathbf{A}^*$ 使得 $\mathbf{A}^*\mathbf{A}^* = \mathbf{A}$。这些性质有助于推导若干与估计及估计量概率分布有关的理论结果。
+
+  \item 矩阵 $\mathbf{A}$ 的秩也称为二次型 $Q = \mathbf{y}^{\mathrm{T}}\mathbf{A}\mathbf{y}$ 的自由度。
+
+  \item 设 $Y_1, \dots, Y_n$ 为相互独立的随机变量，各自服从正态分布 $\mathrm{N}(0, \sigma^2)$。令 $Q = \sum_{i=1}^n Y_i^2$，并设 $Q_1, \dots, Q_k$ 为关于 $Y_i$ 的二次型，满足
+  \[
+    Q = Q_1 + \dots + Q_k,
+  \]
+  其中 $Q_i$ 的自由度为 $m_i$（$i = 1, \dots, k$）。则 $Q_1, \dots, Q_k$ 为相互独立的随机变量，且 $Q_1/\sigma^2 \sim \chi^2(m_1)$，$Q_2/\sigma^2 \sim \chi^2(m_2)$，$\dots$，以及 $Q_k/\sigma^2 \sim \chi^2(m_k)$，当且仅当
+  \[
+    m_1 + m_2 + \dots + m_k = n.
+  \]
+  这就是 Cochran 定理。类似结论对非中心分布同样成立。更多细节见 Forbes 等（2010）。
+
+  \item Cochran 定理的一个推论是，两个独立随机变量 $X_1^2 \sim \chi^2(m)$ 与 $X_2^2 \sim \chi^2(k)$ 之差也服从卡方分布
+  \[
+    X^2 = X_1^2 - X_2^2 \sim \chi^2(m - k)
+  \]
+  前提是 $X^2 \ge 0$ 且 $m > k$。
+  \begin{supnote}
+  这个推论的条件需要说得更准确：若 $X_1^2=X_2^2+X^2$，其中 $X_1^2\sim\chi^2(m)$、$X_2^2\sim\chi^2(k)$，且 $X_2^2$ 与 $X^2$ 相互独立，则 $X^2\sim\chi^2(m-k)$。
+  如果 $X_1^2$ 与 $X_2^2$ 本身相互独立，它们的差可能取负值，并不服从卡方分布。后面比较嵌套模型（例如第 5 章的偏差之差）用到的正是前一种情形。
+  \end{supnote}
+\end{enumerate}
+
+\subsection{估计}
+
+\subsubsection{极大似然估计}
+
+设 $\mathbf{y} = [Y_1, \dots, Y_n]^{\mathrm{T}}$ 表示随机向量，$Y_i$ 的联合概率密度函数为
+\[
+  f(\mathbf{y}; \boldsymbol{\theta})
+\]
+它依赖于参数向量 $\boldsymbol{\theta} = [\theta_1, \dots, \theta_p]^{\mathrm{T}}$。
+
+\term{似然函数}{likelihood function}$L(\boldsymbol{\theta}; \mathbf{y})$ 在代数形式上与联合概率密度函数 $f(\mathbf{y}; \boldsymbol{\theta})$ 相同，但记号的改变反映了关注点的转移：从固定 $\boldsymbol{\theta}$ 而关注随机变量 $\mathbf{y}$，转为固定 $\mathbf{y}$ 而关注参数 $\boldsymbol{\theta}$。由于 $L$ 由随机向量 $\mathbf{y}$ 定义，它本身也是随机变量。记 $\Omega$ 为参数向量 $\boldsymbol{\theta}$ 所有可能取值的集合，称 $\Omega$ 为\term{参数空间}{parameter space}。$\theta$ 的\term{极大似然估计量}{maximum likelihood estimator}是使似然函数达到最大的值 $\widehat{\boldsymbol{\theta}}$，即
+\[
+  L(\widehat{\boldsymbol{\theta}}; \mathbf{y}) \ge L(\boldsymbol{\theta}; \mathbf{y}) \qquad \text{对 }\Omega\text{ 中的所有 }\boldsymbol{\theta}.
+\]
+
+等价地，由于对数函数单调，$\widehat{\boldsymbol{\theta}}$ 也是使\term{对数似然函数}{log-likelihood function}$l(\boldsymbol{\theta}; \mathbf{y}) = \log L(\boldsymbol{\theta}; \mathbf{y})$ 达到最大的值。因此，
+\[
+  l(\widehat{\boldsymbol{\theta}}; \mathbf{y}) \ge l(\boldsymbol{\theta}; \mathbf{y}) \qquad \text{对 }\Omega\text{ 中的所有 }\boldsymbol{\theta}.
+\]
+处理对数似然函数往往比处理似然函数本身更容易。
+
+估计量 $\widehat{\boldsymbol{\theta}}$ 通常由对数似然函数对 $\boldsymbol{\theta}$ 的各元素 $\theta_j$ 求导并求解联立方程组得到：
+\begin{equation}
+  \frac{\partial l(\boldsymbol{\theta}; \mathbf{y})}{\partial \theta_j} = 0 \qquad \text{对 } j = 1, \dots, p. \tag{1.9}
+\end{equation}
+
+必须检查这些解确实对应 $l(\boldsymbol{\theta}; \mathbf{y})$ 的极大值，方法是验证二阶导数矩阵
+\[
+  \frac{\partial^2 l(\boldsymbol{\theta}; \mathbf{y})}{\partial \theta_j \partial \theta_k}
+\]
+在 $\boldsymbol{\theta} = \widehat{\boldsymbol{\theta}}$ 处为负定。例如，若 $\boldsymbol{\theta}$ 仅含一个元素 $\theta$，则需要检查
+\[
+  \left[ \frac{\partial^2 l(\theta, y)}{\partial \theta^2} \right]_{\theta = \widehat{\theta}} < 0.
+\]
+
+还需要检查在参数空间 $\Omega$ 边界上是否存在使 $l(\boldsymbol{\theta}; \mathbf{y})$ 取得局部极大值的 $\boldsymbol{\theta}$。找出所有局部极大值后，对应其中最大者的 $\widehat{\boldsymbol{\theta}}$ 即为极大似然估计量。（本书讨论的大多数模型只有一个极大值，且对应方程组 $\partial l/\partial \theta_j = 0$，$j = 1, \dots, p$ 的解。）
+
+极大似然估计量有一条重要性质：若 $g(\boldsymbol{\theta})$ 为参数 $\boldsymbol{\theta}$ 的任意函数，则 $g(\boldsymbol{\theta})$ 的极大似然估计量为 $g(\widehat{\boldsymbol{\theta}})$。这由 $\widehat{\boldsymbol{\theta}}$ 的定义得出，有时称为极大似然估计量的\term{不变性}{invariance property}。由此可得，我们可以先选用便于极大似然估计的参数函数，再利用不变性求得所需参数的极大似然估计值。
+
+原则上，只要能用数值方法求得 $\widehat{\boldsymbol{\theta}}$，就不必求似然函数或对数似然函数的导数，也不必求解方程 (1.9)。在实际应用中，数值近似对广义线性模型非常重要。
+
+极大似然估计量的其他性质还包括相合性、充分性、渐近有效性和渐近正态性。这些性质在 Cox 和 Hinkley（1974）或 Forbes 等（2010）等著作中有讨论。
+
+\subsubsection{例：Poisson 分布}
+
+设 $Y_1, \dots, Y_n$ 为相互独立的随机变量，各自服从 Poisson 分布
+\[
+  f(y_i; \theta) = \frac{\theta^{y_i} e^{-\theta}}{y_i!}, \qquad y_i = 0, 1, 2, \dots
+\]
+且具有相同的参数 $\theta$。它们的联合分布为
+\begin{align*}
+  f(y_1, \dots, y_n; \theta) = \prod_{i=1}^n f(y_i; \theta)
+    &= \frac{\theta^{y_1} e^{-\theta}}{y_1!} \times \frac{\theta^{y_2} e^{-\theta}}{y_2!} \times \cdots \times \frac{\theta^{y_n} e^{-\theta}}{y_n!} \\
+    &= \frac{\theta^{\sum y_i} e^{-n\theta}}{y_1! y_2! \dots y_n!}.
+\end{align*}
+这同时也是似然函数 $L(\theta; y_1, \dots, y_n)$。使用对数似然函数更为简便：
+\[
+  l(\theta; y_1, \dots, y_n) = \log L(\theta; y_1, \dots, y_n) = \Bigl(\sum y_i\Bigr)\log\theta - n\theta - \sum(\log y_i!).
+\]
+为求极大似然估计值 $\widehat{\theta}$，利用
+\[
+  \frac{dl}{d\theta} = \frac{1}{\theta}\sum y_i - n.
+\]
+令其等于零，解得
+\[
+  \widehat{\theta} = \sum y_i / n = \bar{y}.
+\]
+由于 $d^2 l / d\theta^2 = -\sum y_i / \theta^2 < 0$，$l$ 在 $\theta = \widehat{\theta}$ 处取得最大值，从而证实 $\bar{y}$ 是极大似然估计值。
+
+\subsubsection{最小二乘估计}
+
+设 $Y_1, \dots, Y_n$ 为相互独立的随机变量，其期望值分别为 $\mu_1, \dots, \mu_n$。假设 $\mu_i$ 是我们要估计的参数向量 $\boldsymbol{\beta} = [\beta_1, \dots, \beta_p]^{\mathrm{T}}$（$p < n$）的函数。因此，
+\[
+  E(Y_i) = \mu_i(\boldsymbol{\beta}).
+\]
+
+\term{最小二乘法}{method of least squares}最简单的形式是寻找估计量 $\widehat{\boldsymbol{\beta}}$，使 $Y_i$ 与其期望值之差的平方和达到最小：
+\[
+  S = \sum [Y_i - \mu_i(\boldsymbol{\beta})]^2.
+\]
+
+$\widehat{\boldsymbol{\beta}}$ 通常由 $S$ 对 $\boldsymbol{\beta}$ 的各元素 $\beta_j$ 求导并求解联立方程组得到：
+\[
+  \frac{\partial S}{\partial \beta_j} = 0, \qquad j = 1, \dots, p.
+\]
+
+当然，必须检查这些解对应极小值（即二阶导数矩阵正定），并从这些解以及参数空间边界上的任何局部极小值中确定全局最小值。
+
+现在假设 $Y_i$ 的方差 $\sigma_i^2$ 不全相等。此时，最小化差值的加权平方和可能更为合适：
+\[
+  S = \sum w_i [Y_i - \mu_i(\boldsymbol{\beta})]^2,
+\]
+其中权重为 $w_i = (\sigma_i^2)^{-1}$。这样，可靠性较低的观测值（即方差较大的 $Y_i$）对估计值的影响就会较小。
+
+更一般地，设 $\mathbf{y} = [Y_1, \dots, Y_n]^{\mathrm{T}}$ 为随机向量，其均值向量为 $\boldsymbol{\mu} = [\mu_1, \dots, \mu_n]^{\mathrm{T}}$，方差-协方差矩阵为 $\mathbf{V}$。则\term{加权最小二乘估计量}{weighted least squares estimator}通过最小化下式得到：
+\[
+  S = (\mathbf{y} - \boldsymbol{\mu})^{\mathrm{T}}\mathbf{V}^{-1}(\mathbf{y} - \boldsymbol{\mu}).
+\]
+
+\subsubsection{关于估计的说明}
+
+\begin{enumerate}
+  \item 极大似然法与最小二乘法的一个重要区别在于：使用最小二乘法时，除了设定响应变量 $Y_i$ 的期望值（以及可能的方差-协方差结构）外，无需对 $Y_i$ 的分布作其他假设。相比之下，要得到极大似然估计量，我们需要指定 $Y_i$ 的联合概率分布。
+
+  \item 在许多情形下，极大似然估计量与最小二乘估计量相同。
+
+  \item 要获得使似然函数或对数似然函数最大化、或使平方和最小化的参数估计值，常常需要借助数值方法而非微积分。下面的例子说明了这一做法。
+\end{enumerate}
+
+\subsubsection{例：热带气旋}
+
+表 1.2 给出了澳大利亚东北部 1956--7 季节（第 1 季）至 1968--9 季节（第 13 季）的热带气旋次数；在此期间，气旋的定义与追踪条件相对一致（Dobson 和 Stewart，1974）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{连续 13 个季节的热带气旋次数} % book: Table 1.2
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lrrrrrrrrrrrrr}
+    \toprule
+    季节 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 \\
+    \midrule
+    气旋次数 & 6 & 5 & 4 & 6 & 6 & 3 & 12 & 7 & 4 & 2 & 6 & 7 & 4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+设 $Y_i$ 表示第 $i$ 个季节的气旋次数，其中 $i = 1, \dots, 13$。假设 $Y_i$ 为相互独立的随机变量，服从参数为 $\theta$ 的 Poisson 分布。由例 1.6.2 可得 $\widehat{\theta} = \bar{y} = 72/13 = 5.538$。另一种做法是用数值方法寻找使对数似然函数最大的 $\theta$ 值。由 $y_i$ 贡献的对数似然函数分量为
+\[
+  l_i = y_i \log \theta - \theta - \log y_i!.
+\]
+对数似然函数是这些项之和：
+\[
+  l = \sum_{i=1}^{13} l_i = \sum_{i=1}^{13} (y_i \log \theta - \theta - \log y_i!).
+\]
+
+由于 $\sum_1^{13} \log y_i!$ 是常数，括号中只有前两项涉及 $\theta$，从而与优化计算有关。为了绘制不含常数项的对数似然函数随 $\theta$ 变化的图形，对不同的 $\theta$ 值，对每个 $y_i$ 计算 $(y_i \log \theta - \theta)$ 并相加，得到 $l^* = \sum (y_i \log \theta - \theta)$。图 1.2 给出了 $l^*$ 随 $\theta$ 变化的曲线。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig1-2.pdf}   % book: Figure 1.2
+  \caption{表 1.2 中热带气旋数据的极大似然估计值位置图}
+\end{figure}
+
+显然，最大值位于 $\theta = 5$ 与 $\theta = 6$ 之间。这可以作为求 $\widehat{\theta}$ 的迭代过程的起点。表 1.3 给出了简单二分法计算的结果。首先在近似值 $\theta^{(1)} = 5$ 和 $\theta^{(2)} = 6$ 处计算函数 $l^*$。随后，$k = 3, 4, \dots$ 时的近似值 $\theta^{(k)}$ 取先前对应 $l^*$ 最大的两个 $\theta$ 估计值的均值（例如，$\theta^{(6)} = \frac{1}{2}(\theta^{(5)} + \theta^{(3)})$）。经过 7 步后，这一过程给出 $\widehat{\theta} \simeq 5.54$，精确到小数点后 2 位。
+
+\begin{table}[htbp]
+  \centering
+  \caption{每季平均气旋次数极大似然估计值的逐次近似} % book: Table 1.3
+  \begin{tabular}{rcc}
+    \toprule
+    $k$ & $\theta^{(k)}$ & $l^*$ \\
+    \midrule
+     1 & 5      & 50.880   \\
+     2 & 6      & 51.007   \\
+     3 & 5.5    & 51.242   \\
+     4 & 5.75   & 51.192   \\
+     5 & 5.625  & 51.235   \\
+     6 & 5.5625 & 51.243   \\
+     7 & 5.5313 & 51.24354 \\
+     8 & 5.5469 & 51.24352 \\
+     9 & 5.5391 & 51.24360 \\
+    10 & 5.5352 & 51.24359 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\begin{rcheck}
+用 R 包 \texttt{dobson} 中的 \texttt{cyclones} 数据复算（代码见 \texttt{code/ch1\_check.R}）：$\widehat{\theta}=\bar{y}=72/13=5.538$；
+表 1.3 中各 $\theta^{(k)}$ 处的 $l^*$ 与原书一致（个别值在第 5 位小数上有截断差异）。只有第 1 行原书印作 50.878，
+按 $l^*(5)=72\log 5-13\times 5=50.8795$ 应为 50.880，表中已改正。
+\end{rcheck}
+\begin{supfig}{表 1.3 的二分法过程}
+\supgraphic[0.95]{ch1-bisection.pdf}
+（a）表 1.3 前 4 步的 $\theta^{(k)}$ 在对数似然曲线 $l^*(\theta)=72\log\theta-13\theta$ 上的位置（略去常数项）；虚线是极大似然估计值 $\widehat{\theta}=72/13$。
+（b）10 步的 $\theta^{(k)}$：每一步都取此前 $l^*$ 最大的两个点的中点，逐渐收拢到 $\widehat{\theta}$。
+\end{supfig}

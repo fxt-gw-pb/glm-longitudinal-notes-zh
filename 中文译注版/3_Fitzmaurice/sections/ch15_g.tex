@@ -1,0 +1,69 @@
+\paragraph{\texttt{PROC GLIMMIX <options>;}}
+
+该语句调用 SAS 中的 \texttt{GLIMMIX} 过程。其中包含用于指定估计方法的选项，写法为 \texttt{METHOD=\allowbreak <options>}。默认选项为 \texttt{METHOD=\allowbreak RSPL}；另外三个选项包括 \texttt{METHOD=\allowbreak MSPL}、\texttt{METHOD=\allowbreak RMPL} 和 \texttt{METHOD=\allowbreak MMPL}（见表 15.8）。\texttt{PROC GLIMMIX} 也通过 \texttt{METHOD=\allowbreak QUAD} 选项实现了自适应 Gauss 求积。此外还有一个 \texttt{EMPIRICAL=\allowbreak CLASSICAL} 选项，用于要求固定效应的标准误和检验统计量基于经典的经验或“三明治”估计量；当使用 \texttt{PROC GLIMMIX} 拟合边际模型时，这一选项尤其有用。\texttt{PROC GLIMMIX} 还包含用于经验方差估计量多种偏倚校正版本的选项。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于定义所有应视为分类变量或因子的变量。默认情况下，该语句采用参照组编码为每个因子生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。通过 \texttt{PROC GLIMMIX} 语句中的 \texttt{ORDER=<option>}，可以为 \texttt{CLASS} 变量指定不同的排序方式。
+
+\paragraph{\texttt{MODEL response = <effects> / <options>;}\\
+\texttt{MODEL events/trials = <effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和协变量效应。\texttt{MODEL} 语句的第二种形式采用 \texttt{events/\allowbreak trials} 语法，允许响应以两个变量之比的形式给出（例如，成功次数的计数与试验次数的计数），用于二项响应数据。线性预测子既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（未包含在 \texttt{CLASS} 语句中）。默认情况下，\texttt{PROC GLIMMIX} 会在模型中为截距包含一列 1。使用 \texttt{SOLUTION} 或 \texttt{S} 选项可输出固定效应（或协变量效应）的估计值。
+
+选项 \texttt{DIST=}\emph{keyword} 用于指定 GLMM 中给定随机效应时响应的条件分布。或者，如果使用 \texttt{PROC GLIMMIX} 拟合边际模型，\texttt{DIST=}\emph{keyword} 所起的作用会略有不同。在采用 GEE 方法拟合边际模型时，\texttt{DIST=}\emph{keyword} 并不为相关响应向量指定分布，而是指定恰好与特定指数族分布相对应的默认典则连接函数和方差函数。例如，对于边际模型，选项 \texttt{DIST=POISSON} 并不指定响应向量（甚至其各个分量）服从 Poisson 分布；相反，它指定响应向量的均值通过对数连接函数（Poisson 分布的典则连接）与协变量相联系，且响应的均值与方差满足 $\mathrm{Var}(Y) = E(Y) = \mu$（即方差函数为 $v(\mu) = \mu$）。
+
+注意，\texttt{PROC GLIMMIX} 提供了多种用于纳入离散参数 $\phi$ 的选项。然而，与 \texttt{PROC GENMOD} 不同，纳入离散参数的选项并不出现在 \texttt{MODEL} 语句中；相反，可以通过使用 \texttt{RANDOM} 语句的“R 侧”变体来纳入离散参数（见下文）。% 原书误作“G-side”，见差异说明
+
+\texttt{LINK=}\emph{keyword} 用于指定将平均响应与线性预测子联系起来的内置连接函数。如果省略 \texttt{LINK=}\emph{keyword}，则默认连接函数为 \texttt{DIST=}\emph{keyword} 所指定的特定指数族分布对应的典则连接函数。
+
+对计数数据建模时经常需要的最后一个选项是偏移量。\texttt{OFFSET=}\emph{variable} 指定用作偏移量的变量。例如，在对计数数据建模时，人们往往更直接地关注率，此时可将计数的分母或“风险人群”（更确切地说，是分母的对数）作为偏移量纳入模型。注意，该变量不能是 \texttt{CLASS} 变量，也不应作为协变量之一列入 \texttt{MODEL} 语句中。
+
+\paragraph{\texttt{RANDOM <random-effects> / SUBJECT=subject-effect <options>;}}
+
+\texttt{RANDOM} 语句在 \texttt{PROC GLIMMIX} 中有两种不同的用法：既用于定义随机效应 $b_i$（“G 侧”效应），也用于指定“残差误差”（“R 侧”效应）。
+
+在 GLMM 中，\texttt{RANDOM} 语句用于定义随机效应 $b_i$ 对应设计矩阵 $Z_i$ 中的协变量。通常，这些协变量是 \texttt{MODEL} 语句所含协变量的子集。虽然 \texttt{MODEL} 语句用于定义固定效应的设计矩阵，\texttt{RANDOM} 语句用于定义随机效应的设计矩阵，但要注意，前者默认包含截距，而后者不包含。也就是说，与 \texttt{MODEL} 语句不同，\texttt{PROC GLIMMIX} 默认不在 \texttt{RANDOM} 语句中包含截距。不过，可以在 \texttt{RANDOM} 语句中将 \texttt{INTERCEPT}（或 \texttt{INT}）指定为随机效应。\texttt{RANDOM} 语句也用于指定随机效应协方差矩阵 $G$ 的结构。$G$ 的结构通过 \texttt{TYPE=} 选项指定。随机效应可以假定为相关（\texttt{TYPE=UN}）或不相关（\texttt{TYPE=VC}）；通常不采用协方差模式模型来刻画随机效应之间的协方差。
+
+如前所述，与 \texttt{PROC MIXED} 不同，\texttt{GLIMMIX} 过程没有用于指定“残差误差”（“R 侧”效应）的 \texttt{REPEATED} 语句。相反，它使用 \texttt{RANDOM} 语句，配合 \texttt{RESIDUAL} 选项，或以保留关键字 \texttt{\_RESIDUAL\_} 替代随机效应。在 \texttt{RANDOM} 语句中使用 \texttt{RESIDUAL} 选项，表明该语句指的是“残差误差”或“R 侧”效应。在大多数方面，带有 \texttt{RESIDUAL} 选项的 \texttt{RANDOM} 语句等价于 \texttt{PROC MIXED} 中的 \texttt{REPEATED} 语句。例如，在使用带有 \texttt{RESIDUAL} 选项的 \texttt{RANDOM} 语句时，可以纳入一个表示“重复效应”的变量。在纵向数据的语境下，“重复效应”常用于标识研究对象内部各次重复测量的顺序（见表 15.11）：
+\begin{quote}
+\texttt{RANDOM <repeated effect> / SUBJECT=subject-effect RESIDUAL;}
+\end{quote}
+
+此外还有一个 \texttt{\_RESIDUAL\_} 关键字，可用于 \texttt{RANDOM} 语句中（替代 \texttt{<random-effects>}）：
+\begin{quote}
+\texttt{RANDOM \_RESIDUAL\_ / SUBJECT=subject-effect;}
+\end{quote}
+
+回顾一下，\texttt{PROC MIXED} 中的语句：
+\begin{quote}
+\texttt{REPEATED / SUBJECT=id TYPE=CS;}
+\end{quote}
+\noindent
+等价于 \texttt{PROC GLIMMIX} 中的如下语句：
+\begin{quote}
+\texttt{RANDOM \_RESIDUAL\_ / SUBJECT=id TYPE=CS;}
+\end{quote}
+
+类似地，如果需要纳入一个用于标识测量时点的“重复效应”，则 \texttt{PROC MIXED} 中的如下语句：
+\begin{quote}
+\texttt{CLASS id occasion;}\\
+\texttt{REPEATED occasion / SUBJECT=id TYPE=UN;}
+\end{quote}
+\noindent
+等价于 \texttt{PROC GLIMMIX} 中的如下语句：
+\begin{quote}
+\texttt{CLASS id occasion;}\\
+\texttt{RANDOM occasion / SUBJECT=id TYPE=UN RESIDUAL;}
+\end{quote}
+
+最后，只需在 \texttt{RANDOM} 语句中加入 \texttt{\_RESIDUAL\_} 关键字：
+\begin{quote}
+\texttt{RANDOM \_RESIDUAL\_;}
+\end{quote}
+\noindent
+即可为“残差误差”指定单个方差参数。也就是说，尺度参数 $\phi$ 不再被视为固定值，而是由数据估计得到（例如，用于允许相对于二项或 Poisson 变异的过度离散）。
+
+\begin{supnote}[补充说明：R 中的对应写法]
+\texttt{MASS::glmmPQL} 实现 PQL：它反复调用 \texttt{nlme::lme} 拟合工作响应，残差方差总是一并估计（相当于加了 \texttt{\_RESIDUAL\_}，不能固定 $\phi=1$），而且用 ML 而不是 REML，所以结果与表 15.3 不完全相同。常用的 R 包都没有 MQL，需要总体平均推断时直接用 GEE（第 13 章）。本讲义自写的 \texttt{glmm\_pl}（\texttt{code/ch1516\_check.R}）可选 PQL 或 MQL、固定或估计 $\phi$，复现了表 15.3、15.4、15.6、15.7。真正的 ML 估计仍用第 14 章的 \texttt{GLMMadaptive::mixed\_model}。
+\end{supnote}

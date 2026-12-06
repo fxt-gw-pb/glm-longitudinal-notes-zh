@@ -1,0 +1,123 @@
+\subsubsection{模型选择}
+
+多重线性回归的许多应用都涉及大量解释变量，人们常常希望从中找出一个子集，为响应变量提供一个既良好又简约的模型。
+
+上一节提到，$R^2$ 可作为拟合优度的估计值，但不适用于模型选择，因为每加入解释变量它总会增大，从而可能导致过拟合。这一问题可以通过\term{交叉验证}{cross-validation}来克服：将数据随机拆分为训练样本和测试样本，用训练样本构建模型，并用测试样本估计预测误差。若取前 $m$ 个观测作为训练样本，则多重线性回归的各步骤为
+\begin{align*}
+  \hat{\boldsymbol{\beta}}^* &= (\mathbf{X}_{1:m}^{\mathrm{T}}\mathbf{X}_{1:m})^{-1}\mathbf{X}_{1:m}^{\mathrm{T}}\mathbf{y}_{1:m}, \\
+  \hat{e}_i^* &= y_i - \sum_{j=0}^{p} \hat{\beta}_j^* x_{ij}, \qquad i = m + 1, \ldots, n, \\
+  \mathrm{RMSE} &= \sqrt{\sum_i (\hat{e}_i^*)^2 / (n - m)}, \qquad i = m + 1, \ldots, n,
+\end{align*}
+其中 $\hat{\mathbf{e}}^*$ 为预测误差，RMSE 为均方根预测误差。
+
+相比取前 $m$ 个观测作为训练样本，通常更好的做法是随机抽取 $m$ 个观测。为提高稳健性，通常会构建多组测试样本和训练样本。在 $k$ 折交叉验证中，将样本随机拆分为 $k$ 个互不重叠的样本（或称“折”），每折的大小为 $m = n/k$。还可以将 $k$ 折交叉验证重复多次，以进一步提高稳健性。
+
+\ifshowsup\needspace{16\baselineskip}\fi
+\begin{supfig}{$k$ 折交叉验证的划分方式（$N=20$，$k=5$）}
+\supgraphic[0.95]{ch6-cv.pdf}
+以碳水化合物数据的 20 个观测为例。先把观测随机分成 5 折，每折 4 个（深色）。第 1 折作测试样本时，用其余 16 个观测（浅色）拟合模型，再预测这 4 个观测，得到 4 个预测误差 $\hat{e}_i^*$；然后换第 2 折作测试样本，依此类推。5 折做完，每个观测恰好被预测一次，20 个预测误差合成一个 RMSE。重新随机分折，把整个过程重复 10 次（下面 R 代码中的 \texttt{R = 10}），得到 10 个 RMSE，图 6.2 中每个模型的箱子就是由这 10 个数画出的。注意这里每折的大小 $m=n/k=4$，而上面三行公式中的 $m$ 是训练样本的大小，两处 $m$ 含义不同。
+\end{supfig}
+
+交叉验证可用于在两个备选模型之间做出选择；当解释变量个数相对较少时，也可以对所有可能的模型进行穷举搜索。图 6.2 以碳水化合物饮食数据为例展示了这一方法。三个解释变量共有八种不同的变量组合，从不纳入任何变量到三个变量全部纳入。这些均方根预测误差基于重复 10 次的 5 折交叉验证算得。误差最小的模型包含蛋白质和体重两个解释变量，其误差总体上低于同时包含年龄的全模型。预测误差最差的三个模型都包含年龄，表明年龄不是有用的解释变量。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig6-2.pdf}   % book: Figure 6.2
+  \caption{碳水化合物饮食数据中，对三个解释变量的所有可能模型做穷举搜索所得交叉验证均方根预测误差箱线图。结果按平均误差排序。}
+\end{figure}
+
+下面的代码使用 R 中的“cvTools”程序包（Alfons，2012）来估计碳水化合物饮食示例的交叉验证预测误差。
+\begin{RCode}[R 代码（交叉验证预测误差）]
+>library(cvTools)
+>full.model <- lm(carbohydrate ~ ., data = carbohydrate)
+>cvFit(full.model, data = carbohydrate, K = 5, R = 10,
+   y = carbohydrate$carbohydrate)
+\end{RCode}
+
+另一种模型选择过程是依次向模型中添加或从中删除项；这种方法称为\term{逐步回归}{stepwise regression}，当备选变量很多时可能很有用。这些方法的细节见标准回归教材，例如 Kutner 等（2005）。
+
+逐步回归有两种可选方式。可以每次加入一个解释变量：先加入 P 值最小的变量，再加入 P 值次小的变量，依此类推。这种方法称为向前选择；当备选解释变量数量非常庞大时，这可能是唯一可行的方法。另一种做法是从包含所有变量的模型出发，依次删除 P 值最大的变量，直到剩余所有变量的 P 值均低于指定水平。这种方法称为向后选择，通常优于向前选择。不过，向前选择和向后选择可能会纳入不同的变量，有时也会交替使用这两种方法。
+
+表 6.7 利用碳水化合物饮食数据的三个潜在解释变量给出一个简单示例，用以说明逐步法。变量选择基于模型比较所得 $F$ 检验的 P 值（如表 6.5 所示）。第一步加入蛋白质作为第一个解释变量，第二步加入体重作为第二个解释变量。步骤至此停止，因此年龄未被选中。
+
+\begin{table}[htbp]
+  \centering
+  \caption{使用碳水化合物数据进行逐步选择的示例} % book: Table 6.7
+  \small
+  \begin{tabular}{clrrl}
+    \toprule
+    步骤 & 加入的变量 & \multicolumn{1}{c}{$R^2$} & \multicolumn{1}{c}{P 值} & \multicolumn{1}{c}{模型} \\
+    \midrule
+    1 & 蛋白质 & 0.214 & 0.0399 & $\text{碳水化合物} = 12.5 + 1.58 \times \text{蛋白质}$ \\
+    2 & 体重 & 0.445 & 0.0067 & $\text{碳水化合物} = 33.1 + 1.82 \times \text{蛋白质} - 0.22 \times \text{体重}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{rcheck}
+用 R 复算表 6.7：只含蛋白质的模型 $R^2=0.214$，加入体重后 $R^2=0.445$，后者与 6.3.2 节中模型 (6.7) 的 $R^2$ 相同。原书此列印的 0.463、0.667 是复相关系数 $R=\sqrt{R^2}$（\texttt{olsrr} 输出中标为 R 的一项），已改为 $R^2$。两步的系数与表中一致。p 值一列：第 1 步的 0.0399 既是蛋白质系数的检验，也是比较“只含常数项”与“加入蛋白质”两个模型的 $F$ 检验；第 2 步的 0.0067 是“蛋白质 + 体重”整个模型的总体 $F$ 检验（$F=6.83$，自由度 2 和 17）。若像正文所说，用 $F$ 检验比较加入体重前后的两个模型，则 $F=7.09$，$P=0.016$。
+\end{rcheck}
+
+下面给出在 R 中使用“olsrr”程序包（Hebbali，2017）拟合逐步模型的代码。
+\begin{RCode}[R 代码（逐步模型选择）]
+>library(olsrr)
+>full.model <- lm(carbohydrate ~ ., data = carbohydrate)
+>ols_stepwise(full.model, details=TRUE)
+\end{RCode}
+
+用于解释变量逐步选择的 Stata 代码体现了向前和向后两种方法，用户需要分别指定向后选择中剔除变量的 P 值以及向前选择中纳入变量的 P 值。下面的 Stata 代码可得到表 6.7 第 2 步所示的模型。
+\begin{RCode}[Stata 代码（向后模型选择）]
+. stepwise, pr(0.05): regress carbohydrate age weight protein
+\end{RCode}
+
+逐步选择只涉及相对较小的模型子集，一些潜在有用的解释变量或解释变量组合可能根本不会纳入考虑。此外，每次纳入或剔除一个变量可能得到差异很大的模型，只要增加少量数据，估计出的最优变量集就可能大幅变动（Tibshirani，1994）。
+
+另一种变量选择技术是\term{最小绝对收缩和选择算子}{least absolute shrinkage and selection operator}（lasso），它纳入所有解释变量，但将参数估计值向零收缩（Hastie 等，2009）。该方法通过在标准最小二乘回归方程（6.2.2 节）中加入惩罚项来实现，并通过最小化下式选取最优的 $\boldsymbol{\beta}$：
+\[
+  \frac{1}{2}\sum_{i=1}^{N}\left(y_i - \beta_0 - \sum_{j=1}^{p} x_{ij}\beta_j\right)^2 + \lambda \sum_{j=1}^{p} |\beta_j|
+\]
+其中 $\lambda$ 是惩罚项，用于惩罚绝对值较大的 $\boldsymbol{\beta}$ 估计值，从而在良好拟合与简约性之间取得权衡。该惩罚作用于 $p$ 个解释变量，不包括截距 $\beta_0$，因为截距是锚点，并不参与优化拟合。$\lambda$ 接近零时，$\boldsymbol{\beta}$ 的估计值与标准回归相近。随着 $\lambda$ 增大，$\boldsymbol{\beta}$ 的估计值向零并彼此靠拢收缩，因此缩略词“lasso”颇为贴切。lasso 仍能有效地选择一部分解释变量，因为在最优的 $\lambda$ 处，往往存在 $\hat{\beta}$ 为零的解释变量。最优的 $\lambda$ 通过交叉验证来估计，即在涵盖从无收缩（$\lambda = 0$）到几乎完全收缩的一系列 $\lambda$ 取值上最小化总体预测误差。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{lasso 为什么能把系数压成恰好为 0}
+\supgraphic[0.72]{ch6-lasso.pdf}
+两个解释变量的示意图（数值为虚构）。上式的最小化等价于：在 $|\beta_1|+|\beta_2|\le t$ 的范围（菱形）内找残差平方和最小的点，$\lambda$ 越大，对应的 $t$ 越小。残差平方和相等的点构成以最小二乘估计（蓝点）为中心的椭圆；把椭圆逐渐放大，它第一次碰到菱形的位置就是 lasso 估计。$t$ 较大时（大菱形）切点落在菱形的边上，两个系数都不为 0，但都比最小二乘估计小；$t$ 较小时（小菱形）椭圆先碰到菱形的尖角，尖角在坐标轴上，于是 $\beta_1$ 恰好等于 0，这个变量就被“选掉”了。图 6.3 中年龄的估计值随 $\lambda$ 增大变为 0，就是这个原因。
+\end{supfig}
+
+图 6.3 展示了对碳水化合物饮食数据使用 lasso 的示例。最左侧 $\lambda$ 为零时的估计值与最小二乘回归相同，随着 $\lambda$ 增大，估计值向零收缩。在最优 $\lambda$ 估计值 1.78（通过交叉验证估计得到）处，年龄的估计值为零，模型中仅保留蛋白质和体重，但这两个估计值的绝对值均不到最小二乘估计值的一半（表 6.8）。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig6-3.pdf}   % book: Figure 6.3
+  \caption{碳水化合物饮食数据中三个解释变量的 lasso 选择。竖线表示最优 $\lambda$ 惩罚。}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{使用三种备选模型选择方法对碳水化合物饮食数据得到的估计值表。逐步选择和 lasso 均未选中年龄。} % book: Table 6.8
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & 全模型 & & \\
+    变量 & （无选择） & 逐步选择 & Lasso \\
+    \midrule
+    截距 & 36.96 & 33.13 & 34.20 \\
+    年龄 & $-0.114$ & - & - \\
+    蛋白质 & 1.958 & 1.824 & 0.858 \\
+    体重 & $-0.228$ & $-0.222$ & $-0.093$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+下面是在 R 中使用“glmnet”程序包（Friedman 等，2010）应用 lasso 的代码。
+\begin{RCode}[R 代码（lasso）]
+>library(glmnet)
+>y = carbohydrate$carbohydrate
+>x = as.matrix(carbohydrate[,c('age','weight','protein')])
+>fit = glmnet(x, y)
+>plot(fit, xvar='lambda')
+>cvfit = cv.glmnet(x, y)
+>coef(cvfit, s = "lambda.1se")
+\end{RCode}
+
+在 Stata 中，Hastie 等（2009）建议的 lasso 及其他回归改进方法可通过程序包“elasticregress”使用，该程序包可从 \url{http://fmwww.bc.edu/RePEc/bocode/e} 获取。

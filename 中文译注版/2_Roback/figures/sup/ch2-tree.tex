@@ -1,0 +1,22 @@
+% Sex Conditional Model 的概率树（前两个孩子）。在 supfig 框内 \input。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  st/.style={draw=black!55,rounded corners=1.5pt,inner sep=3pt,fill=white,align=center},
+  lf/.style={inner sep=2pt,anchor=west},
+  br/.style={-{Stealth[length=4pt]},black!70},
+  pl/.style={midway,sloped,fill=white,inner sep=1pt,font=\footnotesize}]
+\node[st] (r) at (0,0) {还没有孩子\\[-1pt]{\footnotesize 中性}};
+\node[st] (b) at (4.1,1.45) {第 1 个是 B\\[-1pt]{\footnotesize 偏男}};
+\node[st] (g) at (4.1,-1.45) {第 1 个是 G\\[-1pt]{\footnotesize 偏女}};
+\draw[br] (r) -- (b) node[pl,above] {B：$p_{B|N}$};
+\draw[br] (r) -- (g) node[pl,below] {G：$1-p_{B|N}$};
+\node[lf] (bb) at (7.9,2.15) {BB：$p_{B|N}\,p_{B|\text{B Bias}}$};
+\node[lf] (bg) at (7.9,0.75) {BG：$p_{B|N}\,(1-p_{B|\text{B Bias}})$};
+\node[lf] (gb) at (7.9,-0.75) {GB：$(1-p_{B|N})\,p_{B|\text{G Bias}}$};
+\node[lf] (gg) at (7.9,-2.15) {GG：$(1-p_{B|N})(1-p_{B|\text{G Bias}})$};
+\draw[br] (b) -- (bb.west) node[pl,above] {B：$p_{B|\text{B Bias}}$};
+\draw[br] (b) -- (bg.west) node[pl,below] {G：$1-p_{B|\text{B Bias}}$};
+\draw[br] (g) -- (gb.west) node[pl,above] {B：$p_{B|\text{G Bias}}$};
+\draw[br] (g) -- (gg.west) node[pl,below] {G：$1-p_{B|\text{G Bias}}$};
+\end{tikzpicture}
+\end{center}

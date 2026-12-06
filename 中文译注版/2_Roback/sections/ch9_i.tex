@@ -1,0 +1,135 @@
+\subsubsection{非纵向多层模型}
+
+细致地为第 1 层协方差矩阵建模并加以估计，对纵向数据（时间位于第 1 层）尤为重要且有价值；正如我们所见，我们的标准两层模型在这方面具有若干优良性质。这一标准模型通常也适用于第 8 章所讨论的非纵向多层模型，尽管我们必须始终留意它隐含施加的协方差结构。也就是说，即使时间不是第 1 层协变量，本节的思想也可以推广。
+
+例如，在案例研究 8.2 中，第 1 层观测单位是音乐演出而非时间点。对于模型 C（以大型合奏的指示变量作为第 1 层预测变量），标准模型为演奏者 $i$ 隐含了如下协方差结构：
+\begin{align*}
+Var(Y_{ij}) & = \sigma_{u}^{2} + \textrm{Large}^{2}_{ij} \sigma_{v}^{2} + \sigma^{2} + 2\textrm{Large}_{ij}\sigma_{uv} \\
+ & = \left\{ \begin{array}{ll}
+                 \sigma^{2} + \sigma_{u}^{2} & \text{若 } \textrm{Large}_{ij}=0 \\
+                 \sigma^{2} + \sigma_{u}^{2} + \sigma_{v}^{2} + 2\sigma_{uv} & \text{若 } \textrm{Large}_{ij}=1
+               \end{array}
+       \right.
+\end{align*}
+以及
+\begin{align*}
+Cov(Y_{ij},Y_{ik}) & = \sigma_{u}^{2} + \textrm{Large}_{ij}\textrm{Large}_{ik} \sigma_{v}^{2} + (\textrm{Large}_{ij} + \textrm{Large}_{ik}) \sigma_{uv} \\
+ & = \left\{ \begin{array}{ll}
+                 \sigma_{u}^{2} & \text{若 } \textrm{Large}_{ij}=\textrm{Large}_{ik}=0 \\
+                 \sigma_{u}^{2} + \sigma_{uv} & \text{若 } \textrm{Large}_{ij}=0\text{、}\textrm{Large}_{ik}=1\text{，或反之} \\
+                 \sigma_{u}^{2} + \sigma_{v}^{2} + 2\sigma_{uv} & \text{若 } \textrm{Large}_{ij}=\textrm{Large}_{ik}=1
+               \end{array}
+       \right.
+\end{align*}
+
+注意，在音乐表演焦虑案例研究中，每位研究对象都将具有独特的第 1 层方差-协方差结构，因为每位研究对象的演出次数不同，且大型合奏与小型合奏或独奏演出的组合也各不相同。
+
+\subsubsection{关于协方差结构的最后思考}
+
+在特许学校的例子中，正如多层模型中常见的情况一样，协方差矩阵的选择对固定效应的估计值影响不大。协方差结构的选择可能会影响固定效应的标准误，进而影响相应的检验统计量，但在这一具体案例研究中，这种影响似乎微乎其微。事实上，标准模型通常表现很好。那么，是否值得花时间和精力去准确地为协方差结构建模呢？如果主要兴趣在于对固定效应作推断，且固定效应的标准误对协方差结构的选择表现稳健，那么就不建议花大量时间来为协方差结构建模。然而，如果研究者除了固定效应的估计值之外，还关注随机效应的预测值和方差成分的估计值，那么协方差结构的选择就会产生很大影响。例如，如果研究者希望针对某些特定学校而非一般意义上的特许学校得出结论，他们在本研究中就可能更细致地为协方差结构建模。
+
+\subsubsection{协方差结构的细节（选读）}
+
+采用 9.7.1 节设定的模型 C，我们将学校 $i$ 的一般协方差结构写为：
+\[
+Cov(\mathbf{Y}_i) = \left[
+  \begin{array}{ccc}
+    Var(Y_{i1}) & Cov(Y_{i1},Y_{i2}) & Cov(Y_{i1},Y_{i3}) \\
+    Cov(Y_{i1},Y_{i2}) & Var(Y_{i2}) & Cov(Y_{i2},Y_{i3}) \\
+    Cov(Y_{i1},Y_{i3}) & Cov(Y_{i2},Y_{i3}) & Var(Y_{i3})
+  \end{array}
+\right]
+\]
+
+如果 $Y_1 = a_1 X_1 + a_2 X_2 + a_3$ 且 $Y_2 = b_1 X_1 + b_2 X_2 + b_3$，其中 $X_1$ 和 $X_2$ 为随机变量，$a_i$ 和 $b_i$（$i = 1, 2, 3$）为常数，那么由概率论我们知道：
+\begin{align*}
+Var(Y_1) & = a^{2}_{1} Var(X_1) + a^{2}_{2} Var(X_2) + 2 a_1 a_2 Cov(X_1,X_2) \\
+Cov(Y_1,Y_2) & = a_1 b_1 Var(X_1) + a_2 b_2 Var(X_2) + (a_1 b_2 + a_2 b_1) Cov(X_1,X_2)
+\end{align*}
+
+将这些恒等式应用于模型 C，我们首先看到可以忽略所有固定效应，因为它们对变异性没有贡献。因此，
+\begin{align*}
+Var(Y_{ij}) & = Var(u_{i}+v_{i}\textrm{Year08}_{ij}+\epsilon_{ij}) \\
+ & = Var(u_{i}) + \textrm{Year08}^{2}_{ij} Var(v_{i}) + Var(\epsilon_{ij}) + 2\textrm{Year08}_{ij} Cov(u_{i},v_{i}) \\
+ & = \sigma_{u}^{2} + \textrm{Year08}^{2}_{ij} \sigma_{v}^{2} + \sigma^{2} + 2\textrm{Year08}_{ij}\sigma_{uv} \\
+ & = \sigma_{u}^{2} + t^{2}_{j} \sigma_{v}^{2} + \sigma^{2} + 2t_{j}\sigma_{uv}
+\end{align*}
+其中最后一行体现了所有学校的观测均取自相同的时间点。我们可以用类似的方式推导协方差项：
+\begin{align*}
+Cov(Y_{ij},Y_{ik}) & = Cov(u_{i}+ v_{i}\textrm{Year08}_{ij}+\epsilon_{ij}, u_{i}+v_{i}\textrm{Year08}_{ik}+\epsilon_{ik}) \\
+ & = Var(u_{i}) + \textrm{Year08}_{ij}\textrm{Year08}_{ik} Var(v_{i}) + \\
+ & \qquad (\textrm{Year08}_{ij} + \textrm{Year08}_{ik}) Cov(u_{i},v_{i}) \\
+ & = \sigma_{u}^{2} + t_{j}t_{k} \sigma_{v}^{2} + (t_{j}+t_{k})\sigma_{uv}
+\end{align*}
+
+在模型 C 中，我们得到了如下方差成分估计值：$\hat{\sigma}^{2}=8.784$、$\hat{\sigma}^{2}_{u}=35.832$、$\hat{\sigma}^{2}_{v}=0.131$ 以及 $\hat{\sigma}_{uv}=\hat{\rho}\hat{\sigma}_{u}\hat{\sigma}_{v}=1.907$。因此，我们的两层模型对个体内观测隐含地施加了如下协方差结构：
+\[
+Cov(\mathbf{Y}_i) = \left[
+  \begin{array}{ccc}
+    44.62 & & \\
+    37.74 & 48.56 & \\
+    39.65 & 41.81 & 52.77
+  \end{array}
+\right]
+\]
+且该协方差矩阵可转换为个体内相关矩阵：
+\[
+Corr(\mathbf{Y}_i) = \left[
+  \begin{array}{ccc}
+    1 & & \\
+    0.811 & 1 & \\
+    0.817 & 0.826 & 1
+  \end{array}
+\right]
+\]
+
+\subsection{R 使用说明（选读）}
+
+下面的模型是将 $\sigma_{uv}$ 设为 0 后的最终模型——即我们加入了第 2 层误差项不相关的限制。引入这一限制的动因在于：在不同版本的最终模型中，相关系数的估计值一再接近 1，而从经验上看，人们原本预期的可能是轻微的负相关。正如我们将在第 10 章中介绍的，将第 2 层相关系数作为模型参数纳入，似乎会导致边界约束——即极大似然参数估计值接近参数允许的最大值或最小值。基于完全极大似然估计值的似然比检验确认，纳入相关项并未改进模型（LRT 检验统计量为 0.223，自由度为 1，$p = 0.637$）；参数自助法检验给出了类似的结果，且在检验关于方差成分的假设时更为可靠。固定效应的估计值及其标准误与 9.6.3 节中的全模型高度一致；只有 $\sigma_{v}$ 的变异性估计值明显更高。
+
+\begin{RCode}[R]
+# 修改后的最终模型
+model.f2a <- lmer(MathAvgScore ~ charter + urban + SchPctFree +
+  SchPctSped + charter:year08 + urban:year08 +
+  SchPctSped:year08 + year08 +
+  (1|schoolid) + (0+year08|schoolid), REML=T, data=chart.long)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups     Name        Variance Std.Dev.
+##  schoolid   (Intercept) 17.355   4.166
+##  schoolid.1 year08       0.114   0.337
+##  Residual                8.716   2.952
+
+##  Number of Level Two groups =  618
+
+##                    Estimate Std. Error  t value
+## (Intercept)       661.01770   0.515461 1282.381
+## charter            -3.22468   0.703174   -4.586
+## urban              -1.11663   0.430422   -2.594
+## SchPctFree         -0.15295   0.008096  -18.890
+## SchPctSped         -0.11777   0.020739   -5.679
+## year08              2.14271   0.202090   10.603
+## charter:year08      1.03341   0.317174    3.258
+## urban:year08       -0.52442   0.187678   -2.794
+## SchPctSped:year08  -0.04672   0.010219   -4.572
+
+##  AIC =  9883 ;  BIC =  9948
+\end{RCode}
+
+\begin{supnote}[\texttt{lmer} 中不相关的随机效应]
+\texttt{(year08|schoolid)} 估计随机截距、随机斜率以及两者的相关；写成 \texttt{(1|schoolid) + (0+year08|schoolid)} 则是两个相互独立的随机效应，相当于令 $\sigma_{uv}=0$，所以输出中斜率单独占一行（\texttt{schoolid.1}），也没有 Corr 一列。\texttt{lme4} 中也可简写为 \texttt{(year08||schoolid)}。上一段末尾的 $\sigma_v$，原书印作 $\sigma_1$，是旧记号，指斜率的标准差：模型 F 中为 0.069，这里为 0.337。
+\end{supnote}
+
+\begin{RCode}[R]
+# 用似然比检验比较本章中以极大似然估计拟合的最终模型（model.f2ml）
+# 与第 2 层误差不相关的修改后最终模型（model.f2aml）。
+drop_in_dev <- anova(model.f2ml, model.f2aml, test = "Chisq")
+\end{RCode}
+\begin{RCode}[R]
+            npar  AIC  BIC logLik  dev  Chisq Df
+model.f2aml   12 9855 9921  -4916 9831     NA NA
+model.f2ml    13 9857 9928  -4916 9831 0.2231  1
+              pval
+model.f2aml     NA
+model.f2ml  0.6367
+\end{RCode}

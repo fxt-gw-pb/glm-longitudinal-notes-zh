@@ -1,0 +1,168 @@
+\subsubsection{引导题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{青少年饮酒。}Curran 等（1997）收集了 82 名青少年从 14 岁开始在三个时间点的数据，以评估影响青少年饮酒行为的因素。数据集 \texttt{alcohol.csv}（取自 Singer 和 Willett，2003）中的关键变量如下：
+  \begin{itemize}
+    \item \texttt{id}：研究对象的数字标识符
+    \item \texttt{age}：14、15 或 16
+    \item \texttt{coa}：青少年为酗酒者子女时取 1，否则取 0
+    \item \texttt{male}：男性取 1，女性取 0
+    \item \texttt{peer}：同伴饮酒的一个测量值，在每位研究对象 14 岁时测得。它是关于偶尔或经常饮酒的朋友所占比例的两个 6 分条目之和的平方根。
+    \item \texttt{alcuse}：主要响应。四个条目——(a) 喝啤酒或葡萄酒，(b) 喝烈酒，(c) 一次连喝 5 杯或以上，(d) 喝醉——各按 8 分制计分，从 0=“完全没有”到 7=“每天”。\texttt{alcuse} 是这四个条目之和的平方根。
+  \end{itemize}
+
+  主要研究问题包括：饮酒轨迹是否因父母酗酒情况而不同？饮酒轨迹是否因同伴饮酒情况而不同？
+
+  \begin{enumerate}[label=(\alph*)]
+    \item 识别第 1 层和第 2 层预测变量。
+
+    \item 快速进行一次 EDA。关于 \texttt{alcuse} 的分布形态，以及 \texttt{alcuse} 与 \texttt{coa}、\texttt{male}、\texttt{peer} 之间的关系，你能得出什么看法？请结合图形和汇总统计量加以说明。
+
+    \item 仿照图 9.4，绘制全部 82 名研究对象饮酒量随时间变化的图。加以评述。
+
+    \item 仿照图 9.7，绘制三幅带 loess 拟合曲线的意大利面图（一幅按 \texttt{coa} 分组，一幅按 \texttt{male} 分组，一幅将 \texttt{peer} 构造成二分类变量后分组）。评述你能从每幅图中得出的结论。
+
+    \item 以 \texttt{age} 作为时间变量，为 82 名研究对象各自的数据拟合一条线性趋势。仿照图 9.10 绘制直方图，展示这 82 条线性回归直线的结果，并仿照图 9.12 为 \texttt{coa} 和 \texttt{male} 各绘制一对箱线图。无需评述。（提示：要绘制图 9.12，你需要一个每位研究对象只占一个观测的数据框。）
+
+    \item 以中心化后的年龄（\texttt{age14 = age - 14}）作为时间变量，重复 (e)。此外，仿照图 9.14 为同伴饮酒绘制一对散点图。评述你在这些图中观察到的趋势。（提示：构造出 \texttt{age14} 后，将其追加到你当前的数据框中。）
+
+    \item 讨论 (e) 与 (f) 之间的异同。为什么在本例中以 \texttt{age14} 作为时间变量更合理？
+
+    \item （模型 A）运行一个无条件均值模型。报告并解释组内相关系数。
+
+    \item （模型 B）运行一个无条件增长模型，在第 1 层以 \texttt{age14} 作为时间变量。用规范记号报告并解释估计的固定效应。再报告并解释一个伪 $R^2$ 值。
+
+    \item （模型 C）在无条件增长模型的基础上，在两个第 2 层方程中同时加入父母酗酒和同伴饮酒的效应。用规范记号报告并解释全部估计的固定效应。
+
+    \item （模型 D）在模型 C 中，去掉作为斜率预测变量的酗酒者子女指示变量（它仍保留为截距的预测变量）。用规范记号分别以两层模型和复合模型的形式写出模型 D（包括误差分布）；需要估计多少个参数（固定效应和方差成分）？用适当的方法比较模型 D 与模型 C，并给出结论。
+  \end{enumerate}
+
+  \item \textbf{救护车分流。}应对急诊科过度拥挤的一种方式是“救护车分流”——急诊科关闭接诊，迫使救护车将患者送往其他医院。加利福尼亚州全州卫生规划与发展办公室收集了各医院启动“分流状态”频率的数据，使研究者得以考察与救护车分流增多相关的因素。一项获奖\footnote{\url{https://www.causeweb.org/usproc/usclap/2019/spring/winners}}学生项目（Fisher 等，2019）分析了一个数据集（\texttt{ambulance3.csv}），其中包含 2013--2015 年 3 年间加利福尼亚州 184 家医院的以下变量：
+  \begin{itemize}
+    \item \texttt{diverthours}：全年处于分流状态的小时数（响应变量）
+    \item \texttt{year2013}：年份（以 2013 年为中心）
+    \item \texttt{totalvisits1}：全年急诊科患者就诊总人次（以千为单位）
+    \item \texttt{ems\_basic}：急诊科仅能处理基础严重程度时取 1，能处理更高严重程度时取 0
+    \item \texttt{stations}：急诊科可供患者使用的诊疗位数量（3 年间固定不变）
+  \end{itemize}
+
+  \begin{enumerate}[label=(\alph*)]
+    \item 指出本研究中第 1 层和第 2 层的观测单位，再从上述列表中分别指出各层的解释变量。
+
+    \item 绘制网格意大利面图，展示分流小时数与 (i) EMS 级别以及 (ii) 诊疗位数量（分为“高”和“低”）之间的关系。根据这些图，描述在最终模型中可能值得检验的项。
+
+    \item 写出一个无条件增长模型，其中 $Y_{ij}$ 为第 $i$ 家医院在第 $j$ 年的分流小时数。结合本题背景解释 $a_i$ 和 $v_i$（用文字说明——无需数字）。
+
+    \item 在模型 E（见这些题目末尾的 R 代码）中，重点考察交互作用项 \texttt{ems\_basic:year2013}。
+    \begin{itemize}
+      \item 结合背景给出审慎的解释。
+      \item 为什么 \texttt{lmer()} 输出中没有用于显著性检验的 P 值？
+      \item 可以用两种不同方法为模型 E 中的参数构造置信区间。从这些置信区间中，我们可以对该交互作用的显著性得出什么结论？务必结合背景对显著性作出陈述；无需解释置信区间本身。
+    \end{itemize}
+
+    \item 用第 1 层和第 2 层方程写出模型 G（见这些题目末尾的 R 代码）。务必在各处使用规范的下标，并给出关于误差项所作全部假定的表达式。总共需要估计多少个参数？
+
+    \item 在模型 G 中，结合背景对 \texttt{year2013} 和 \texttt{stations} 的系数估计值给出审慎的解释。
+
+    \item 我们希望比较模型 D 和模型 D0。
+    \begin{itemize}
+      \item 用模型参数写出原假设和备择假设。
+      \item 根据似然比检验给出结论。
+      \item 根据参数自助法给出结论。
+      \item 绘制一幅图，比较似然比检验与参数自助法的原假设分布和 P 值。
+      \item 为什么我们可以考虑使用参数自助法的 P 值，而不是似然比检验的 P 值？
+      \item 展示如何为 \texttt{ambulance3.csv} 的第一行 $Y_{11}$ 生成一个自助法抽样值。展示全部计算过程，并尽可能填入具体数值。如果需要从正态分布中抽取随机值，请指明所要抽样的正态分布的均值和标准差。
+    \end{itemize}
+  \end{enumerate}
+\end{enumerate}
+
+\begin{RCode}[R]
+modelD <- lmer(diverthours ~ year2013 + ems_basic +
+  (year2013 | id), data = ambulance3)
+
+modelD0 <- lmer(diverthours ~ year2013 + ems_basic +
+  (1 | id), data = ambulance3)
+
+modelE <- lmer(diverthours ~ year2013 + ems_basic +
+  ems_basic:year2013 + (year2013 | id), data = ambulance3)
+
+modelG <- lmer(diverthours ~ year2013 + totalvisits1 +
+  ems_basic + stations + ems_basic:year2013 +
+  stations:year2013 + (year2013 | id), data = ambulance3)
+\end{RCode}
+
+\subsubsection{开放题}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{UCLA 护士血压研究。}Goldstein 和 Shapiro（2000）的一项研究收集了洛杉矶地区 203 名年龄在 24 至 50 岁之间的注册护士的血压（BP）及可能导致高血压的因素信息。这些信息包括家族史、研究对象是否有单亲或双亲患高血压，以及一天当中对每位护士身体和情绪状态的多种测量。研究者希望探讨 BP 与家族史、人格、情绪变化、工作状态及月经周期阶段之间的联系。
+
+  Weiss（2005）提供的本研究数据包含对这 203 名护士在一天内重复采集的观测（每名护士 40--60 次）。首次 BP 测量在研究对象正常上班前半小时进行，当天其余时间大约每 20 分钟测量一次 BP。每次读取 BP 时，护士还会从多个维度对自己的情绪评分，包括测量 BP 当下的压力感受程度。此外，每次读数前 10 分钟内研究对象的活动量通过佩戴在腰部的体动记录仪测量。\texttt{nursebp.csv} 中各变量说明如下：
+  \begin{itemize}
+    \item \texttt{SNUM}：研究对象识别号
+    \item \texttt{SYS}：收缩压（mmHg）
+    \item \texttt{DIA}：舒张压（mmHg）
+    \item \texttt{HRT}：心率（次／分）
+    \item \texttt{MNACT5}：活动水平（10 分钟内每 1 分钟间隔的活动频次）
+    \item \texttt{PHASE}：月经周期阶段（卵泡期——从月经结束开始至排卵结束；或黄体期——从排卵开始至妊娠或月经来潮结束）
+    \item \texttt{DAY}：工作日或非工作日
+    \item \texttt{POSTURE}：测量 BP 时的体位——坐位、立位或斜卧位
+    \item \texttt{STR}、\texttt{HAP}、\texttt{TIR}：每次测量 BP 时各护士对自己压力、愉悦和疲倦程度的自评分，采用 5 分制，5 表示该感受最强烈，1 表示最弱
+    \item \texttt{AGE}：年龄（岁）
+    \item \texttt{FH123}：编码为 NO（无高血压家族史）、YES（父母中 1 人患高血压）或 YESYES（父母双方均患高血压）
+    \item \texttt{time}：自午夜起算的分钟数
+    \item \texttt{timept}：当天测量的次序号（每位研究对象约 50 次）
+    \item \texttt{timepass}：以第 1 个时间点为 0 起算的分钟数
+  \end{itemize}
+
+  以收缩压为主要响应变量，撰写一份简短报告，详细说明与较高收缩压显著相关的因素。务必以适当的探索性图形和多层模型支持你的结论。特别地，工作条件——活动水平、情绪和工作状态——与 BP 水平的变化趋势有何关联？在报告的附录中，说明你的建模过程——你如何得出最终模型、哪些协变量属于第 1 层或第 2 层、你从探索性图形中获得了哪些认识等。
+
+  其他可选方向：以舒张压或心率作为主要响应变量，甚至可以尝试用多层模型为情绪评分建模。
+
+  \item \textbf{美国高校毕业率。}教育研究者想知道哪些因素对美国高校的毕业率影响最大。利用包含 2002--2009 年 1310 所院校数据的 IPEDS 数据库（National Center for Education Statistics，2018），在 \texttt{colleges.csv} 中整理了以下变量：
+  \begin{itemize}
+    \item \texttt{id}：每所学院或大学的唯一识别号
+  \end{itemize}
+
+  响应变量：
+  \begin{itemize}
+    \item \texttt{rate}：毕业率（每 100 名注册学生授予的学位数）
+  \end{itemize}
+
+  第 1 层预测变量：
+  \begin{itemize}
+    \item \texttt{year}
+    \item \texttt{instpct}：获得院校助学金的学生百分比
+    \item \texttt{instamt}：受助者所获院校助学金的典型金额（单位：千美元）
+  \end{itemize}
+
+  第 2 层预测变量：
+  \begin{itemize}
+    \item \texttt{faculty}：2002--2009 年间每 100 名学生对应的平均全职教师人数
+    \item \texttt{tuition}：2002--2009 年间的平均年学费（单位：千美元）
+  \end{itemize}
+
+  进行探索性分析并运行多层模型，以确定基线（2002 年）毕业率以及 2002 年至 2009 年间毕业率变化的显著预测变量。特别地，获得助学金的学生比例或平均院校助学金额度是否与毕业率相关？
+
+  \item \textbf{Beating the Blues。}抑郁症是一种常见的精神障碍，影响着全球约 1.21 亿人，是导致失能的主要原因之一。已有证据表明，认知行为疗法（CBT）可以成为一种有效的治疗手段，但常规面对面治疗费用高昂，且依赖受过培训的治疗师的供给。因此，Proudfoot 等（2003）开发并研究了一套交互式多媒体 CBT 项目，称为 Beating the Blues（BtheB）。在他们的研究中，167 名患有焦虑和／或抑郁的受试者被随机分配接受 BtheB 治疗或常规治疗（TAU）。BtheB 包含每周 1 次、共 8 次、每次 50 分钟的计算机化课程，两次课程之间配有“家庭作业”任务；而常规治疗则是患者全科医生（GP）开具的任何治疗方案，包括药物治疗或转诊至心理咨询师。如果全科医生（每次课程后都会审阅计算机生成的进展报告）开具了处方，BtheB 组的研究对象也可以接受药物治疗，但不能接受面对面心理咨询。主要响应变量为 Beck 抑郁量表（BDI），分别在治疗前、治疗结束时（2 个月后）以及治疗结束后第 2、4 和 6 个月随访时测量。研究者希望在控制基线 BDI、患者是否服用抗抑郁药物以及本次抑郁发作持续时间（超过或不足 6 个月）等潜在解释变量的条件下，考察治疗对抑郁水平的效应。治疗在积极治疗期和治疗后随访期是否均有效？
+
+  BtheB 研究的数据见 \texttt{BtheB.csv}，同时也是 R 中 \texttt{HSAUR} 包的一部分（Everitt 和 Hothorn，2006）。查看数据可见以下变量：
+  \begin{itemize}
+    \item \texttt{drug}：医生是否为研究对象开具了伴随药物治疗？
+    \item \texttt{length}：本次抑郁发作（入组时）持续时间长于还是短于 6 个月？
+    \item \texttt{treatment}：TAU 或 BtheB
+    \item \texttt{bdi.pre}：入组时（治疗开始前）的基线 BDI
+    \item \texttt{bdi.2m}：2 个月后（治疗期结束时）的 BDI 水平
+    \item \texttt{bdi.4m}：4 个月后（即治疗结束后 2 个月）的 BDI 水平
+    \item \texttt{bdi.6m}：6 个月后（即治疗结束后 4 个月）的 BDI 水平
+    \item \texttt{bdi.8m}：8 个月后（即治疗结束后 6 个月）的 BDI 水平
+  \end{itemize}
+
+  分析本案例研究数据时需考虑的事项：
+  \begin{itemize}
+    \item 考察缺失数据的模式。
+    \item 转换为长格式（并剔除没有基线后数据的研究对象）。
+    \item 探索性数据分析，包括网格图、意大利面图和相关图。
+    \item 将时间 0 设为研究开始后第 2 个月（此时截距代表积极治疗结束时的 BDI 水平，而斜率代表治疗后随访期间 BDI 水平的变化）。
+    \item 注意，治疗是主要关注的变量，而基线 BDI、伴随用药以及此前发作的持续时间是混杂变量。
+  \end{itemize}
+\end{enumerate}

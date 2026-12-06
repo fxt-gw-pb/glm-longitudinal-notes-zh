@@ -1,0 +1,28 @@
+% 第 8.4 节：两阶段随机效应表述如何合成式 (8.2)。在 supfig 框内 \input。
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okverm}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}
+\begin{center}
+\resizebox{0.97\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw=#1,thick,rounded corners=1.5pt,fill=#1!7,inner sep=4pt,align=flush center,text width=4.6cm,minimum height=2.3cm},
+  hd/.style={font=\small\bfseries,align=flush center},
+  ar/.style={-{Stealth[length=5pt]},black!60,thick},
+  lb/.style={font=\footnotesize,align=flush center,text=black!70}]
+\node[hd] at (0,1.75) {第一阶段：个体内};
+\node[hd] at (6.0,1.75) {第二阶段：个体间};
+\node[hd] at (12.0,1.75) {合起来：式 (8.2)};
+\node[box=okblue] (s1) at (0,0) {每个个体有自己的回归直线\\[2pt]
+  $Y_i = Z_i\beta_i + \epsilon_i$\\[2pt]
+  \footnotesize $\beta_i$：第 $i$ 人的截距和斜率\\ $\epsilon_i$：测量误差，方差 $\sigma^2$};
+\node[box=okverm] (s2) at (6.0,0) {个体的系数围绕总体值变化\\[2pt]
+  $\beta_i = A_i\beta + b_i$\\[2pt]
+  \footnotesize $A_i$：处理组等时不变协变量\\ $b_i$：个体偏离，协方差 $G$};
+\node[box=okgreen] (s3) at (12.0,0) {代入第一阶段\\[2pt]
+  $Y_i = \underbrace{Z_iA_i}_{X_i}\beta + Z_ib_i + \epsilon_i$\\[1pt]
+  \footnotesize $\beta$：固定效应，描述总体\\ $b_i$：随机效应，描述个体};
+\draw[ar] (s1.east) -- (s2.west);
+\draw[ar] (s2.east) -- (s3.west);
+\node[lb] at (0,-2.05) {只用个体自己的数据，\\ 时不变协变量在这里与截距分不开};
+\node[lb] at (6.0,-2.05) {时不变协变量只在这一阶段进入，\\ 解释系数为什么因人而异};
+\node[lb] at (12.0,-2.05) {$X_i$ 的列 = $Z_i$ 的列乘上协变量，\\ 所以 $Z_i$ 的列是 $X_i$ 各列的子集};
+\end{tikzpicture}}
+\end{center}

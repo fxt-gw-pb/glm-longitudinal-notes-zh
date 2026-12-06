@@ -1,0 +1,287 @@
+\section{正态线性模型}
+
+\subsection{引言}
+
+本章讨论如下形式的模型
+\begin{equation}
+  \mathrm{E}(Y_i) = \mu_i = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2), \tag{6.1}
+\end{equation}
+其中 $Y_1, \ldots, Y_N$ 为相互独立的随机变量。连接函数为恒等函数，即 $g(\mu_i) = \mu_i$。该模型通常写作
+\begin{equation}
+  \mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \mathbf{e}, \tag{6.2}
+\end{equation}
+其中
+\[
+  \mathbf{y} =
+  \begin{bmatrix}
+    Y_1 \\
+    \vdots \\
+    Y_N
+  \end{bmatrix}, \quad
+  \mathbf{X} =
+  \begin{bmatrix}
+    \mathbf{x}_1^{\mathrm{T}} \\
+    \vdots \\
+    \mathbf{x}_N^{\mathrm{T}}
+  \end{bmatrix}, \quad
+  \boldsymbol{\beta} =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_p
+  \end{bmatrix}, \quad
+  \mathbf{e} =
+  \begin{bmatrix}
+    e_1 \\
+    \vdots \\
+    e_N
+  \end{bmatrix}
+\]
+且各 $e_i$ 为独立同分布的随机变量，对 $i = 1, \ldots, N$ 满足 $e_i \sim \mathrm{N}(0, \sigma^2)$。多重线性回归、方差分析（ANOVA）和协方差分析（ANCOVA）均属于这一形式，它们有时统称为\term{一般线性模型}{general linear models}。
+
+本书对此不作详尽展开，而是着重讨论与统计分析中的模型拟合方法尤为相关的方面。许多著作提供了更为详尽的内容，例如 Kutner 等（2005）。
+
+本章首先汇总基本结论，这些结论大多已在前面各章推导得出。随后通过五个数值例子说明主要问题。
+
+\subsection{基本结论}
+
+\subsubsection{极大似然估计}
+
+由 5.4.1 节可知，$\boldsymbol{\beta}$ 的极大似然估计量为
+\begin{equation}
+  \mathbf{b} = (\mathbf{X}^{\mathrm{T}} \mathbf{X})^{-1} \mathbf{X}^{\mathrm{T}} \mathbf{y}, \tag{6.3}
+\end{equation}
+前提是 $(\mathbf{X}^{\mathrm{T}} \mathbf{X})$ 非奇异。由于 $\mathrm{E}(\mathbf{b}) = \boldsymbol{\beta}$，该估计量是无偏的。其方差-协方差矩阵为 $\sigma^2 (\mathbf{X}^{\mathrm{T}} \mathbf{X})^{-1} = \mathfrak{I}^{-1}$。
+
+在广义线性模型的框架下，$\sigma^2$ 视为多余参数。不过，可以证明
+\begin{equation}
+  \widehat{\sigma}^2 = \frac{1}{N - p} (\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}} (\mathbf{y} - \mathbf{X}\mathbf{b}) \tag{6.4}
+\end{equation}
+是 $\sigma^2$ 的无偏估计量，可用它来估计 $\mathfrak{I}$，进而对 $\mathbf{b}$ 作推断。
+
+\subsubsection{最小二乘估计}
+
+如果 $\mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta}$ 且 $\mathrm{E}[(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^{\mathrm{T}}] = \mathbf{V}$（其中 $\mathbf{V}$ 已知），则无须对 $\mathbf{y}$ 的分布作任何进一步假定，我们就能求得 $\boldsymbol{\beta}$ 的最小二乘估计量 $\widetilde{\boldsymbol{\beta}}$。我们最小化
+\[
+  S_w = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^{\mathrm{T}} \mathbf{V}^{-1} (\mathbf{y} - \mathbf{X}\boldsymbol{\beta}).
+\]
+
+方程
+\[
+  \frac{\partial S_w}{\partial \boldsymbol{\beta}} = -2\mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} (\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = \mathbf{0}
+\]
+的解为
+\[
+  \widetilde{\boldsymbol{\beta}} = (\mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{X})^{-1} \mathbf{X}^{\mathrm{T}} \mathbf{V}^{-1} \mathbf{y},
+\]
+前提是其中的逆矩阵存在。特别地，对于模型 (6.1)，$\mathbf{y}$ 的各元素相互独立且具有共同方差，此时
+\[
+  \widetilde{\boldsymbol{\beta}} = (\mathbf{X}^{\mathrm{T}} \mathbf{X})^{-1} \mathbf{X}^{\mathrm{T}} \mathbf{y}.
+\]
+因此，此时极大似然估计量与最小二乘估计量相同。
+
+\subsubsection{偏差}
+
+对应于 $Y_i$ 的残差为 $y_i - \widehat{\mu}_i = y_i - \mathbf{x}_i^{\mathrm{T}} \mathbf{b}$。因此，残差向量为 $\mathbf{y} - \mathbf{X}\mathbf{b}$，残差的平方和（即残差平方和）为 $(\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}} (\mathbf{y} - \mathbf{X}\mathbf{b})$。残差平方和可由数据算出，而偏差
+\[
+  D = \frac{1}{\sigma^2}(\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}} (\mathbf{y} - \mathbf{X}\mathbf{b})
+\]
+包含未知常数 $\sigma^2$，因而无法直接计算。残差平方和有时称为尺度化偏差，因为
+\[
+  (\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}} (\mathbf{y} - \mathbf{X}\mathbf{b}) = \sigma^2 D.
+\]
+由 5.6.2 节，偏差中的二次型可展开为
+\begin{align}
+  D &= \frac{1}{\sigma^2}(\mathbf{y}^{\mathrm{T}} \mathbf{y} - 2\mathbf{b}^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{y} + \mathbf{b}^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{X}\mathbf{b}) \notag \\
+    &= \frac{1}{\sigma^2}(\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{y}) \tag{6.5}
+\end{align}
+这是因为由式 (6.3) 有 $\mathbf{X}^{\mathrm{T}} \mathbf{X}\mathbf{b} = \mathbf{X}^{\mathrm{T}} \mathbf{y}$。$D$ 的这一等价表达式将在下一节中使用。
+
+\subsubsection{假设检验}
+
+考虑如下设定的原假设 $\mathrm{H}_0$ 和更一般的假设 $\mathrm{H}_1$
+\[
+  \mathrm{H}_0 : \boldsymbol{\beta} = \boldsymbol{\beta}_0 =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_q
+  \end{bmatrix}
+  \quad \text{和} \quad
+  \mathrm{H}_1 : \boldsymbol{\beta} = \boldsymbol{\beta}_1 =
+  \begin{bmatrix}
+    \beta_1 \\
+    \vdots \\
+    \beta_p
+  \end{bmatrix},
+\]
+其中 $q < p < N$。记 $\mathbf{X}_0$ 和 $\mathbf{X}_1$ 为相应的设计矩阵，$\mathbf{b}_0$ 和 $\mathbf{b}_1$ 为极大似然估计量，$D_0$ 和 $D_1$ 为偏差。由式 (6.5)，针对 $\mathrm{H}_1$ 检验假设 $\mathrm{H}_0$ 时使用
+\begin{align*}
+  \Delta D &= D_0 - D_1 = \frac{1}{\sigma^2}\bigl[(\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}) - (\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y})\bigr] \\
+           &= \frac{1}{\sigma^2}(\mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}).
+\end{align*}
+由于对应于 $\mathrm{H}_1$ 的模型更一般，更有可能很好地拟合数据，因此假定 $D_1$ 服从中心分布 $\chi^2(N - p)$。另一方面，如果 $\mathrm{H}_0$ 不正确，$D_0$ 可能服从非中心分布 $\chi^2(N - q, \upsilon)$（见 5.6 节）。此时，$\Delta D = D_0 - D_1$ 将服从非中心分布 $\chi^2(p - q, \upsilon)$（前提是满足适当条件，见 1.5 节）。因此，统计量
+\[
+  F = \frac{D_0 - D_1}{p - q} \Bigg/ \frac{D_1}{N - p}
+    = \frac{(\mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y})}{p - q} \Bigg/ \frac{(\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y})}{N - p}
+\]
+在 $\mathrm{H}_0$ 正确时服从中心分布 $F(p - q, N - p)$；否则 $F$ 服从非中心分布。因此，相对于分布 $F(p - q, N - p)$ 较大的 $F$ 值提供了反对 $\mathrm{H}_0$ 的证据（见图 2.5）。也可以从残差平方和的角度看待 $F$ 统计量：
+\[
+  F = \frac{S_0 - S_1}{p - q} \Bigg/ \frac{S_1}{N - p},
+\]
+其中 $S_0 = \mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}$，$S_1 = \mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y}$。这一假设检验通常用表 6.1 所示的方差分析表来汇总。
+
+\begin{table}[htbp]
+  \centering
+  \caption{方差分析表} % book: Table 6.1
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    变异来源 & 自由度 & 平方和 & 均方 \\
+    \midrule
+    含 $\boldsymbol{\beta}_0$ 的模型 & $q$ & $\mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}$ & \\
+    \addlinespace[4pt]
+    \begin{tabular}{@{}l@{}}含 $\boldsymbol{\beta}_1$ 的模型\\带来的改进\end{tabular} & $p - q$ & $\mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}$ & $\dfrac{\mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y} - \mathbf{b}_0^{\mathrm{T}} \mathbf{X}_0^{\mathrm{T}} \mathbf{y}}{p - q}$ \\
+    \addlinespace[6pt]
+    残差 & $N - p$ & $\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y}$ & $\dfrac{\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y}}{N - p}$ \\
+    \addlinespace[4pt]
+    总计 & $N$ & $\mathbf{y}^{\mathrm{T}} \mathbf{y}$ & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{正交性}
+
+通常，关于某一解释变量对应参数的推断，取决于模型中还纳入了哪些其他解释变量。一个例外是设计矩阵可以分块为对应于所关注子模型的各部分 $\mathbf{X}_1, \ldots, \mathbf{X}_m$，即
+\[
+  \mathbf{X} = [\mathbf{X}_1, \ldots, \mathbf{X}_m] \quad \text{其中 } m \le p,
+\]
+且对每个 $j \neq k$ 均有 $\mathbf{X}_j^{\mathrm{T}} \mathbf{X}_k = \mathbf{O}$（零矩阵）。此时，称 $\mathbf{X}$ 是\term{正交}{orthogonal}的。设 $\boldsymbol{\beta}$ 具有相应的分块 $\boldsymbol{\beta}_1, \ldots, \boldsymbol{\beta}_m$，于是
+\[
+  \mathrm{E}(\mathbf{y}) = \mathbf{X}\boldsymbol{\beta} = \mathbf{X}_1 \boldsymbol{\beta}_1 + \mathbf{X}_2 \boldsymbol{\beta}_2 + \ldots + \mathbf{X}_m \boldsymbol{\beta}_m.
+\]
+
+这些分块通常对应单个协变量，或一组相关的解释变量，例如表示某一因子各水平的哑变量。如果 $\mathbf{X}$ 可以这样分块，那么 $\mathbf{X}^{\mathrm{T}} \mathbf{X}$ 就是一个分块对角矩阵
+\[
+  \mathbf{X}^{\mathrm{T}} \mathbf{X} =
+  \begin{bmatrix}
+    \mathbf{X}_1^{\mathrm{T}} \mathbf{X}_1 & & \mathbf{O} \\
+    & \ddots & \\
+    \mathbf{O} & & \mathbf{X}_m^{\mathrm{T}} \mathbf{X}_m
+  \end{bmatrix}.
+  \quad \text{同时，} \quad
+  \mathbf{X}^{\mathrm{T}} \mathbf{y} =
+  \begin{bmatrix}
+    \mathbf{X}_1^{\mathrm{T}} \mathbf{y} \\
+    \vdots \\
+    \mathbf{X}_m^{\mathrm{T}} \mathbf{y}
+  \end{bmatrix}.
+\]
+
+因此，估计值 $\mathbf{b}_j = (\mathbf{X}_j^{\mathrm{T}} \mathbf{X}_j)^{-1} \mathbf{X}_j^{\mathrm{T}} \mathbf{y}$ 不会因模型中纳入其他元素而改变，同时还有
+\[
+  \mathbf{b}^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{y} = \mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y} + \ldots + \mathbf{b}_m^{\mathrm{T}} \mathbf{X}_m^{\mathrm{T}} \mathbf{y}.
+\]
+
+由此，假设
+\[
+  \mathrm{H}_1 : \boldsymbol{\beta}_1 = \mathbf{0}, \ldots, \mathrm{H}_m : \boldsymbol{\beta}_m = \mathbf{0}
+\]
+可以如表 6.2 所示相互独立地检验。
+
+\begin{table}[htbp]
+  \centering
+  \caption{设计矩阵 $\mathbf{X}$ 正交时的多重假设检验} % book: Table 6.2
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    变异来源 & 自由度 & 平方和 \\
+    \midrule
+    对应于 $\mathrm{H}_1$ 的模型 & $p_1$ & $\mathbf{b}_1^{\mathrm{T}} \mathbf{X}_1^{\mathrm{T}} \mathbf{y}$ \\
+    $\vdots$ & $\vdots$ & $\vdots$ \\
+    对应于 $\mathrm{H}_m$ 的模型 & $p_m$ & $\mathbf{b}_m^{\mathrm{T}} \mathbf{X}_m^{\mathrm{T}} \mathbf{y}$ \\
+    残差 & $N - \sum_{j=1}^{m} p_j$ & $\mathbf{y}^{\mathrm{T}} \mathbf{y} - \mathbf{b}^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{y}$ \\
+    \midrule
+    总计 & $N$ & $\mathbf{y}^{\mathrm{T}} \mathbf{y}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在实践中，除了一些精心设计的试验外，设计矩阵 $\mathbf{X}$ 几乎从不正交。因此，对任意参数子集（比如 $\boldsymbol{\beta}_j$）的推断，都取决于其他项纳入模型的顺序。为克服这种歧义，许多统计软件提供的检验都是在纳入所有其他项之后再加入 $\mathbf{X}_j \boldsymbol{\beta}_j$。由此得到的平方和与假设检验有时称为 \term{III 型检验}{Type III tests}（若检验依赖于拟合各项的先后顺序，则称为 I 型）。
+
+\subsubsection{残差}
+
+对应于模型表达式 (6.2)，残差定义为
+\[
+  \widehat{e}_i = y_i - \mathbf{x}_i^{\mathrm{T}} \mathbf{b} = y_i - \widehat{\mu}_i,
+\]
+其中 $\widehat{\mu}_i$ 为拟合值。残差向量 $\widehat{\mathbf{e}}$ 的方差-协方差矩阵为
+\begin{align*}
+  \mathrm{E}(\widehat{\mathbf{e}}\widehat{\mathbf{e}}^{\mathrm{T}}) &= \mathrm{E}[(\mathbf{y} - \mathbf{X}\mathbf{b})(\mathbf{y} - \mathbf{X}\mathbf{b})^{\mathrm{T}}] \\
+  &= \mathrm{E}\left(\mathbf{y}\mathbf{y}^{\mathrm{T}}\right) - \mathbf{X}\mathrm{E}\left(\mathbf{b}\mathbf{b}^{\mathrm{T}}\right)\mathbf{X}^{\mathrm{T}} \\
+  &= \sigma^2 \left[\mathbf{I} - \mathbf{X}(\mathbf{X}^{\mathrm{T}} \mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\right],
+\end{align*}
+其中 $\mathbf{I}$ 为单位矩阵。因此，\term{标准化残差}{standardized residuals}为
+\[
+  r_i = \frac{\widehat{e}_i}{\widehat{\sigma}(1 - h_{ii})^{1/2}},
+\]
+其中 $h_{ii}$ 是\term{投影矩阵}{projection matrix}或\term{帽子矩阵}{hat matrix}$\mathbf{H} = \mathbf{X}(\mathbf{X}^{\mathrm{T}} \mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}$ 对角线上的第 $i$ 个元素，$\widehat{\sigma}^2$ 是 $\sigma^2$ 的一个估计值。
+
+\begin{supderiv}[为什么第 $i$ 个残差的方差是 $\sigma^2(1-h_{ii})$]
+拟合值为 $\mathbf{X}\mathbf{b}=\mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y}=\mathbf{H}\mathbf{y}$，所以残差向量 $\widehat{\mathbf{e}}=(\mathbf{I}-\mathbf{H})\mathbf{y}$。$\mathbf{I}-\mathbf{H}$ 有两个性质：
+\begin{itemize}
+  \item 对称且幂等：$(\mathbf{I}-\mathbf{H})^{\mathrm{T}}=\mathbf{I}-\mathbf{H}$，$(\mathbf{I}-\mathbf{H})(\mathbf{I}-\mathbf{H})=\mathbf{I}-2\mathbf{H}+\mathbf{H}\mathbf{H}=\mathbf{I}-\mathbf{H}$（$\mathbf{H}\mathbf{H}=\mathbf{H}$，见 5.6.2 节）；
+  \item $(\mathbf{I}-\mathbf{H})\mathbf{X}=\mathbf{X}-\mathbf{X}=\mathbf{O}$。
+\end{itemize}
+由第二条，$\widehat{\mathbf{e}}=(\mathbf{I}-\mathbf{H})(\mathbf{y}-\mathbf{X}\boldsymbol{\beta})$；再由 $\mathrm{E}[(\mathbf{y}-\mathbf{X}\boldsymbol{\beta})(\mathbf{y}-\mathbf{X}\boldsymbol{\beta})^{\mathrm{T}}]=\sigma^2\mathbf{I}$ 和第一条，
+\[
+  \mathrm{E}(\widehat{\mathbf{e}}\widehat{\mathbf{e}}^{\mathrm{T}})=(\mathbf{I}-\mathbf{H})\,\sigma^2\mathbf{I}\,(\mathbf{I}-\mathbf{H})^{\mathrm{T}}=\sigma^2(\mathbf{I}-\mathbf{H}).
+\]
+取第 $i$ 个对角元素，$\mathrm{var}(\widehat{e}_i)=\sigma^2(1-h_{ii})$。可见各个残差的方差并不相同：$h_{ii}$ 越大，拟合值越被第 $i$ 个观测“拉过去”，它的残差就越小。标准化残差 $r_i$ 除以 $\widehat{\sigma}(1-h_{ii})^{1/2}$，就是为了把各个残差放到同一尺度上。
+\end{supderiv}
+
+应当使用 2.3.4 节讨论的各种图形和其他方法，利用这些残差来检查所拟合模型的适当性。这些诊断工具包括检查变量间关联的线性性、观测的序列独立性、残差的正态性，以及与未纳入模型的其他潜在解释变量之间的关联。
+
+\subsubsection{其他诊断方法}
+
+除了残差之外，还有许多其他方法可用于评估模型的适当性，并识别反常观测或强影响观测。
+
+\term{离群值}{outlier}是指模型未能很好拟合的观测。\term{强影响观测}{influential observation}是指对基于模型所作推断具有相对较大影响的观测。强影响观测可能是离群值，也可能不是，反之亦然。
+
+帽子矩阵对角线上的第 $i$ 个元素 $h_{ii}$ 称为第 $i$ 个观测的\term{杠杆值}{leverage}。具有高杠杆值的观测可能对模型的拟合产生实质性影响。作为经验法则，若 $h_{ii}$ 大于 $p/N$ 的两倍或三倍，则可能需要引起关注（其中 $p$ 为参数个数，$N$ 为观测数）。
+
+综合标准化残差与杠杆值的度量包括
+\[
+  \mathrm{DFITS}_i = r_i \left(\frac{h_{ii}}{1 - h_{ii}}\right)^{1/2}
+\]
+以及 \term{Cook 距离}{Cook's distance}
+\[
+  D_i = \frac{1}{p}\left(\frac{h_{ii}}{1 - h_{ii}}\right) r_i^2.
+\]
+这些统计量取值较大时，表明第 $i$ 个观测具有强影响；例如，有建议指出，Cook 距离大于 1 时可能需要进一步核查。关于这些统计量及相关统计量假设检验的细节，例如见 Cook 和 Weisberg（1999）。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{离群点、高杠杆点与强影响点}
+\supgraphic[0.98]{ch6-influence.pdf}
+模拟数据。灰色的 10 个点在三幅图中相同，每幅图只多加一个橙色点（共 $N=11$，直线模型 $p=2$，$2p/N=0.36$）。（a）橙色点离直线很远（$r_i=2.79$），但它的 $x$ 位于其他点中间，杠杆值只有 0.09，加不加它，拟合线（蓝色实线、灰色虚线）几乎不变，Cook 距离为 0.39。（b）橙色点的 $x$ 远离其他点，杠杆值 0.74，超过 $2p/N$；但它恰好落在其余 10 个点的拟合线上，残差为 0，对拟合没有影响。（c）$x$ 与（b）相同，但 $y$ 偏离直线：杠杆值大，残差也大，拟合线被明显拉平，Cook 距离 9.52，远大于 1。单看残差或单看杠杆值都不够，DFITS 和 Cook 距离把两者结合在一起。
+
+杠杆值的经验界线来自 $\sum_{i=1}^{N}h_{ii}=\mathrm{tr}(\mathbf{H})=\mathrm{tr}[(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{X}]=\mathrm{tr}(\mathbf{I}_p)=p$：$h_{ii}$ 的平均值是 $p/N$，“大于 $p/N$ 的两倍或三倍”就是比平均杠杆值大两三倍。
+\end{supfig}
+
+识别强影响观测的另一种方法，是对每个观测分别在包含与剔除该观测的条件下拟合模型，考察这对估计值 $\mathbf{b}$ 以及整体拟合优度统计量（例如偏差或平方和准则的最小值）造成多大差异。例如，统计量 \textbf{delta-beta} 定义为
+\[
+  \Delta_i \widehat{\beta}_j = b_j - b_{j(i)}
+\]
+其中 $b_{j(i)}$ 表示从数据中剔除第 $i$ 个观测后所得的 $\beta_j$ 估计值。将这些统计量除以其标准误即可加以标准化，随后可与标准正态分布比较，以识别反常偏大的取值。还可以将它们对观测序号 $i$ 作图，以便轻松识别出“问题”观测。
+
+可以用下式将所有参数的 delta-beta 综合起来：
+\[
+  D_i = \frac{1}{p\widehat{\sigma}^2} \left(\mathbf{b} - \mathbf{b}_{(i)}\right)^{\mathrm{T}} \mathbf{X}^{\mathrm{T}} \mathbf{X} (\mathbf{b} - \mathbf{b}_{(i)}),
+\]
+其中 $\mathbf{b}_{(i)}$ 表示由估计值 $b_{j(i)}$ 组成的向量。事实上，这一统计量就等于 Cook 距离（Kutner 等，2005）。
+
+类似地，第 $i$ 个观测对偏差的影响称为 \textbf{delta-deviance}，可按如下差值计算：用全部数据拟合模型所得的偏差，减去剔除第 $i$ 个观测后拟合同一模型所得的偏差。
+
+对于正态线性模型，这些统计量存在代数化简形式，这意味着实际上无须逐一剔除每个观测重新拟合模型。这些统计量易于计算，且大多数统计软件都会常规提供。许多回归教科书对这些诊断工具作了更详细的论述，例如 Weisberg（2014），以及配有相关 R 程序包的 Fox 和 Weisberg（2011）。
+
+一旦检测到强影响观测或离群值，第一步应判断它是否源于测量误差、抄录错误或其他失误。只有在具备充分实质性理由时，才应将其从数据集中剔除。否则，一种可行的处理方式是保留该观测，并同时报告计算中包含与不包含该观测所得的结果。

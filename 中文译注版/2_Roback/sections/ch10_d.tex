@@ -1,0 +1,184 @@
+\subsection{遇到边界约束}
+
+通常，对于包含三层及以上的模型，在第 1 层加入协变量（例如时间）之后，下一步是考虑第 2 层协变量。但在种子萌发试验中，不存在我们感兴趣的第 2 层协变量，所研究的处理是施加在花盆（第 3 层）上的。我们主要关注土壤类型和灭菌对灰毛紫穗槐生长的影响。由于土壤类型是一个有三个水平的分类因子，我们可以在模型中用耕地（\texttt{cult}）和残存草原（\texttt{rem}）的指示变量来表示土壤类型，并以重建草原作为参照水平。对于灭菌，我们创建一个单独的指示变量（\texttt{strl}），灭菌土壤取值为 1。
+
+我们的第 1 层模型和第 2 层模型与模型 B 完全相同；第 3 层模型将包含土壤类型（\texttt{cult} 和 \texttt{rem}）与灭菌（\texttt{strl}）这些新协变量：
+\begin{align*}
+a_{i} & = \alpha_{0}+\alpha_{1}\textrm{strl}_{i}+\alpha_{2}\textrm{cult}_{i}+\alpha_{3}\textrm{rem}_{i}+\tilde{u}_{i} \\
+b_{i} & = \beta_{0}+\beta_{1}\textrm{strl}_{i}+\beta_{2}\textrm{cult}_{i}+\beta_{3}\textrm{rem}_{i}+\tilde{v}_{i}
+\end{align*}
+其中第 3 层的误差项服从与模型 B 相同的多元正态分布。在我们的案例中，复合模型可写作：
+\begin{align*}
+Y_{ijk} & = (\alpha_{0}+\alpha_{1}\textrm{strl}_{i}+\alpha_{2}\textrm{cult}_{i}+\alpha_{3}\textrm{rem}_{i}+\tilde{u}_{i}+u_{ij}) + \\
+ & (\beta_{0}+\beta_{1}\textrm{strl}_{i}+\beta_{2}\textrm{cult}_{i}+\beta_{3}\textrm{rem}_{i}+\tilde{v}_{i}+
+ v_{ij})\textrm{time}_{ijk}+\epsilon_{ijk}
+\end{align*}
+合并固定效应与随机效应后，上式可改写为：
+\begin{align*}
+Y_{ijk} & = [\alpha_{0}+\alpha_{1}\textrm{strl}_{i}+\alpha_{2}\textrm{cult}_{i}+\alpha_{3}\textrm{rem}_{i} +
+ \beta_{0}\textrm{time}_{ijk} + \\
+ & \beta_{1}\textrm{strl}_{i}\textrm{time}_{ijk}+\beta_{2}\textrm{cult}_{i}\textrm{time}_{ijk}+ \beta_{3}\textrm{rem}_{i}\textrm{time}_{ijk}] + \\
+ & [\tilde{u}_{i}+u_{ij}+\epsilon_{ijk}+\tilde{v}_{i}\textrm{time}_{ijk}+v_{ij}\textrm{time}_{ijk}]
+\end{align*}
+
+从下面的输出看，在模型 C 中加入第 3 层协变量（\texttt{cult}、\texttt{rem}、\texttt{strl} 以及它们与 \texttt{time} 的交互作用），似乎对无条件增长模型（模型 B）带来了显著改进（似然比检验统计量为 32.2，自由度为 6，$p < 0.001$）。
+
+\begin{RCode}[R]
+# 模型 C - 在花盆层面加入协变量
+modelcl = lmer(hgt ~ time13 + strl + cult + rem + 
+    time13:strl + time13:cult + time13:rem + (time13|plant) +
+    (time13|pot), REML=T, data=leaddata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev. Corr
+##  plant    (Intercept) 0.298087 0.5460
+##           time13      0.001208 0.0348   0.28
+##  pot      (Intercept) 0.053118 0.2305
+##           time13      0.000132 0.0115   -1.00
+##  Residual             0.082073 0.2865
+
+##  Number of Level Two groups =  107
+##  Number of Level Three groups =  32
+
+##             Estimate Std. Error t value
+## (Intercept)  1.50289   0.126992 11.8345
+## time13       0.10107   0.008292 12.1889
+## strl        -0.07655   0.151361 -0.5058
+## cult         0.13002   0.182715  0.7116
+## rem          0.13840   0.176189  0.7855
+## time13:strl  0.05892   0.010282  5.7300
+## time13:cult -0.02977   0.012263 -2.4273
+## time13:rem  -0.03586   0.011978 -2.9939
+\end{RCode}
+
+\begin{RCode}[R]
+drop_in_dev <- anova(modelbl, modelcl, test = "Chisq")
+\end{RCode}
+\begin{RCode}[R]
+        npar   AIC   BIC logLik   dev Chisq Df
+modelbl    9 603.8 640.0 -292.9 585.8    NA NA
+modelcl   15 583.6 643.9 -276.8 553.6  32.2  6
+             pval
+modelbl        NA
+modelcl 1.493e-05
+\end{RCode}
+
+然而，模型 C 遇到了\term{边界约束}{boundary constraint}：第 3 层截距误差项与斜率误差项之间相关的估计值为 $-1$。相关系数的“允许”取值范围在 $-1$ 到 1 之间；按定义，两个误差项之间的相关不可能小于 $-1$。因此，我们得到的估计值 $-1$ 恰好落在允许取值的边界上。但这是如何发生的，又为何可能会带来问题？
+
+考虑一个需要估计两个参数的模型：$\beta_0$ 和 $\sigma^2$。作为截距，$\beta_0$ 可以取任意值，任何实数都是“允许的”。但按定义，$\sigma^2$ 这类方差项必须非负，即 $\sigma^2 \geq 0$。根据极大似然原理，选择 $\beta_0$ 和 $\sigma^2$ 的极大似然估计量，是为了使观测到当前给定数据的似然达到最大。图 10.14 的左图展示了似然函数 $L(\beta_0, \sigma^2)$ 的假想等高线；显然，似然在 $(\hat{\beta}_0, \hat{\sigma}^2) = (4, -2)$ 处取得极大值。然而，方差项不能为负！更合理的做法是对 MLE 进行有约束搜索：$\beta_0$ 可取任意可能值，而 $\sigma^2$ 只考虑非负值。图 10.14 的右图演示了这种有约束搜索。此时，似然在 $(\hat{\beta}_0, \hat{\sigma}^2) = (4, 0)$ 处取得极大值。注意，估计的截距并未改变，而估计的方差只是被设在了最小允许值上——即\textbf{边界约束}处。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig10-14.pdf}   % book: Figure 10.14
+  \caption{左图（a）：对 $\sigma^2$ 不加限制时似然函数 $L(\beta_0, \sigma^2)$ 的假想等高线；似然函数在 $(\hat{\beta}_0, \hat{\sigma}^2) = (4, -2)$ 处取得极大值。右图（b）：限制 $\sigma^2 \geq 0$ 时似然函数 $L(\beta_0, \sigma^2)$ 的假想等高线；受约束似然函数在 $(\hat{\beta}_0, \hat{\sigma}^2) = (4, 0)$ 处取得极大值。}
+\end{figure}
+
+从图形上看，在这个简单的示意中，边界约束把似然函数从一座规则的小山（图 10.14 左图，单一峰顶位于 $(4, -2)$）变成了一座在 $\sigma^2 = 0$ 处有一道巨大崖壁的山丘。俯瞰这道崖壁的最高点位于 $(4, 0)$，正好在原峰顶沿山坡直下的位置。
+
+因此，一般而言，当至少一个模型参数的极大似然估计量落在允许取值的极限处（例如估计的相关系数为 $-1$ 或 1，或估计的方差为 0）时，就出现了边界约束。落在边界上的极大似然估计值往往表明：如果对 MLE 进行无约束搜索，似然函数会在该参数的非允许取值处取得极大值。然而，大多数软件包只报告处于允许取值范围内的极大似然估计值。因此，如果可能，最好避免边界约束。
+
+如果遇到边界约束，你应该怎么做？边界约束常常预示着模型需要重新参数化，也就是说，应当调整模型，使其包含不同的参数或具有不同解释的参数。这可以通过以下几种方式实现：
+\begin{itemize}
+  \item 移除参数，尤其是那些在边界上被估计出的方差项和相关项。
+  \item 固定某些参数的取值；例如，可以令两个方差项彼此相等，从而把待估未知参数的个数减少一个。
+  \item 变换协变量。对变量作中心化、标准化或更换单位，都有助于使模型更加稳定。当变量取值很大或很小、取值范围极端、存在离群值或彼此高度相关时，用于搜索并求取极大似然估计值的数值过程可能会遇到困难。
+\end{itemize}
+
+虽然尝试通过重新参数化模型来消除边界约束是值得的，但有时也可以容忍它们，前提是：(a) 你并不关心遇到边界问题的那些参数的估计值，且 (b) 移除这些参数不会影响关于所关心参数的结论。例如，在下面的输出中，我们探讨了直接移除花盆层面误差项之间相关的影响——即假定 $\rho_{\tilde{u}\tilde{v}} = 0$，而不是接受我们在模型 C 中看到的（受约束）极大似然估计值 $\hat{\rho}_{\tilde{u}\tilde{v}} = -1$。
+
+\begin{RCode}[R]
+# 尝试去掉第 2 层误差间相关的模型 C
+modelcl.noL2corr <- lmer(hgt ~ time13 + strl + cult + rem +
+    time13:strl + time13:cult + time13:rem + (time13|plant) +
+    (1|pot) + (0+time13|pot), REML=T, data=leaddata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev. Corr
+##  plant    (Intercept) 0.294076 0.5423
+##           time13      0.001206 0.0347   0.22
+##  pot      (Intercept) 0.059273 0.2435
+##  pot.1    time13      0.000138 0.0117
+##  Residual             0.082170 0.2867
+
+##  Number of Level Two groups =  107
+##  Number of Level Three groups =  32
+
+##             Estimate Std. Error t value
+## (Intercept)  1.51209   0.129695 11.6588
+## time13       0.10158   0.008361 12.1490
+## strl        -0.08742   0.154113 -0.5673
+## cult         0.13233   0.185687  0.7126
+## rem          0.10657   0.179363  0.5942
+## time13:strl  0.05869   0.010382  5.6529
+## time13:cult -0.03065   0.012337 -2.4843
+## time13:rem  -0.03810   0.012096 -3.1500
+\end{RCode}
+
+注意，估计出的方差成分全都与模型 C 非常相似，估计的固定效应及其相应的 $t$ 统计量也与模型 C 非常相似。因此，在这种情况下，尽管存在边界约束，我们也可以考虑直接报告模型 C 的结果。
+
+然而，只要能够通过合理的模型重新参数化消除边界约束，那通常是更可取的做法。在本例中，我们可以考虑的一个方案是令 $\sigma_{\tilde{v}}^{2} = \sigma_{\tilde{u}\tilde{v}} = 0$ 以简化模型 C。随后，我们可以按逐层形式写出新模型（模型 C.1）：
+\begin{itemize}
+  \item 第 1 层（植株内的时间点）：
+  \[
+  Y_{ijk} = a_{ij}+b_{ij}\textrm{time}_{ijk}+\epsilon_{ijk}
+  \]
+  \item 第 2 层（花盆内的植株）：
+  \begin{align*}
+  a_{ij} & = a_{i}+u_{ij} \\
+  b_{ij} & = b_{i}+v_{ij}
+  \end{align*}
+  \item 第 3 层（花盆）：
+  \begin{align*}
+  a_{i} & = \alpha_{0}+\alpha_{1}\textrm{strl}_{i}+\alpha_{2}\textrm{cult}_{i}+\alpha_{3}\textrm{rem}_{i}+\tilde{u}_{i} \\
+  b_{i} & = \beta_{0}+\beta_{1}\textrm{strl}_{i}+\beta_{2}\textrm{cult}_{i}+\beta_{3}\textrm{rem}_{i}
+  \end{align*}
+\end{itemize}
+
+注意，花盆层面平均生长速率 $b_{i}$ 的模型中不再包含误差项。在考虑土壤类型和灭菌后，花盆 $i$ 的生长速率假定为固定的；所有具有相同土壤类型和灭菌处理的花盆都假定具有相同的生长速率。因此，我们在第 3 层的误差假定不再是二元正态，而是一元正态：$\tilde{u}_{i} \sim N(0, \sigma_{\tilde{u}}^{2})$。通过移除两个第 3 层误差项之一（$\tilde{v}_{i}$），我们实际上移除了两个参数：$\tilde{v}_{i}$ 的方差，以及 $\tilde{u}_{i}$ 与 $\tilde{v}_{i}$ 之间的相关。固定效应仍保持相近，如下面的输出所示：
+
+\begin{RCode}[R]
+# 尝试在花盆层面不含时间的模型 C
+modelcl0 <- lmer(hgt ~ time13 + strl + cult + rem + 
+    time13:strl + time13:cult + time13:rem + (time13|plant) +
+    (1|pot), REML=T, data=leaddata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev. Corr
+##  plant    (Intercept) 0.29471  0.5429
+##           time13      0.00133  0.0364   0.19
+##  pot      (Intercept) 0.05768  0.2402
+##  Residual             0.08222  0.2867
+
+##  Number of Level Two groups =  107
+##  Number of Level Three groups =  32
+
+##             Estimate Std. Error t value
+## (Intercept)  1.51223   0.129016 11.7212
+## time13       0.10109   0.007452 13.5648
+## strl        -0.08752   0.153451 -0.5703
+## cult         0.13287   0.184898  0.7186
+## rem          0.10653   0.178612  0.5964
+## time13:strl  0.05926   0.009492  6.2437
+## time13:cult -0.03082   0.011353 -2.7151
+## time13:rem  -0.03624   0.011101 -3.2649
+\end{RCode}
+
+现在我们得到了一个更稳定且无边界约束的模型。事实上，我们可以尝试判断：在模型 C.1 中移除这两个方差成分参数，是否会导致模型表现显著下降。根据似然比检验（见下文），我们没有显著证据（卡方检验统计量为 2.089，自由度为 2，$p = 0.3519$）表明 $\sigma_{\tilde{v}}^{2}$ 或 $\sigma_{\tilde{u}\tilde{v}}$ 非零，因此宜采用更简单的模型 C.1。然而，10.6 节将说明为何这一检验可能具有误导性，并给出一种可能更好的方法。
+
+\begin{RCode}[R]
+drop_in_dev <- anova(modelcl0, modelcl, test = "Chisq")
+\end{RCode}
+\begin{RCode}[R]
+         npar   AIC   BIC logLik   dev Chisq Df   pval
+modelcl0   13 581.6 633.9 -277.8 555.6    NA NA     NA
+modelcl    15 583.6 643.9 -276.8 553.6 2.089  2 0.3519
+\end{RCode}
+
+\begin{supfig}{边界约束在数据上的样子：花盆层的截距偏差与斜率偏差}
+\supgraphic[0.98]{ch10-boundary.pdf}
+每个点是一个花盆的 $(\tilde u_i,\tilde v_i)$ 经验贝叶斯估计，虚线是按第 3 层协方差矩阵估计值画的 95\% 范围。模型 B 的范围是一个正常的椭圆。模型 C 的相关估计落在边界 $-1$ 上，协方差矩阵退化，椭圆压扁成线段，32 个点全在这条线上：知道了截距偏差，斜率偏差也就定了。模型 C.1 去掉 $\tilde v_i$，点全部落在横轴上。
+\end{supfig}
+
+\begin{rcheck}
+模型 C、去掉第 3 层相关后的模型 C 和模型 C.1 的估计，以及似然比统计量 32.2（df $=6$）与 2.089（df $=2$，$p=0.3519$）都与书一致。\texttt{anova()} 比较两个 REML 拟合的模型时，会先改用完全极大似然（ML）重新拟合，所以表中的对数似然与上面 REML 输出里的不同。代码注释和对象名 \texttt{modelcl.noL2corr} 里的“L2”，指的其实是花盆这一层（第 3 层）误差项之间的相关；代码照原书。
+\end{rcheck}

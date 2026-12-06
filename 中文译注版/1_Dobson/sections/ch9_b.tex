@@ -1,0 +1,124 @@
+\subsubsection{Poisson 回归示例：英国医生吸烟与冠心病死亡}
+
+表 9.1 中的数据来自 Richard Doll 爵士及其同事开展的一项著名研究。1951 年，全体英国医生收到一份关于是否吸烟的简短问卷。此后一直收集他们的死亡信息。表 9.1 给出了调查 10 年后男性医生的冠心病死亡数。该表还给出了分析时的总观察人年数（Breslow 和 Day，1987：附录 1A 及第 112 页）。
+
+\begin{table}[htbp]
+  \centering
+  \caption{按 1951 年年龄和吸烟状况分类的英国男性医生 10 年后的冠心病死亡数} % book: Table 9.1
+  \small
+  \begin{tabular}{crrrr}
+    \toprule
+    \multirow{2}{*}{年龄组} & \multicolumn{2}{c}{吸烟者} & \multicolumn{2}{c}{非吸烟者} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & \multicolumn{1}{c}{死亡数} & \multicolumn{1}{c}{人年数} & \multicolumn{1}{c}{死亡数} & \multicolumn{1}{c}{人年数} \\
+    \midrule
+    35--44 &  32 & 52407 &  2 & 18790 \\
+    45--54 & 104 & 43248 & 12 & 10673 \\
+    55--64 & 206 & 28612 & 28 &  5710 \\
+    65--74 & 186 & 12663 & 28 &  2585 \\
+    75--84 & 102 &  5317 & 31 &  1462 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+感兴趣的问题是：
+\begin{enumerate}
+  \item 吸烟者的死亡率是否高于非吸烟者？
+  \item 如果是，高出多少？
+  \item 这种差异效应是否与年龄有关？
+\end{enumerate}
+
+图 9.1 展示了吸烟者与非吸烟者每 100,000 人年的冠心病死亡率。显然，死亡率随年龄增长而上升，且上升得比直线更陡峭。吸烟者的死亡率总体上似乎高于非吸烟者，但随年龄增长的上升速度不如非吸烟者快。可以设定多种模型来很好地描述这些数据。形如式 (9.3) 的一个模型为
+\begin{align}
+  \log(\mathit{deaths}_i) &= \log(\mathit{personyears}_i) + \beta_1 + \beta_2 \mathit{smoke}_i + \beta_3 \mathit{agecat}_i \notag \\
+  &{}+ \beta_4 \mathit{agesq}_i + \beta_5 \mathit{smkage}_i \tag{9.9}
+\end{align}
+其中下标 $i$ 表示由年龄组和吸烟状况定义的第 $i$ 个亚组（对吸烟者，$i = 1, \ldots, 5$ 对应 35--44、$\ldots$、75--84 岁组；对非吸烟者，$i = 6, \ldots, 10$ 对应相应的年龄组）。项 $\mathit{deaths}_i$ 表示期望死亡数，$\mathit{personyears}_i$ 表示第 $i$ 组中处于风险中的医生数与观察期。对于其余各项，对吸烟者 $\mathit{smoke}_i$ 等于 1，对非吸烟者等于 0；对 35--44、$\ldots$、75--84 岁组，$\mathit{agecat}_i$ 取值 $1, \ldots, 5$；$\mathit{agesq}_i$ 是 $\mathit{agecat}_i$ 的平方，用以考虑增长速率的非线性；而 $\mathit{smkage}_i$ 对吸烟者等于 $\mathit{agecat}_i$，对非吸烟者等于 0，从而描述随年龄增长速率的差异。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig9-1.pdf}   % book: Figure 9.1
+  \caption{吸烟者（菱形）与非吸烟者（圆点）每 100,000 人年的冠心病死亡率}
+\end{figure}
+
+在 Stata 中，模型 (9.9) 可用以下任一命令拟合：
+\begin{RCode}[Stata 代码（Poisson 回归模型）]
+.poisson deaths agecat agesq smoke smkage, exposure(personyears)
+.glm deaths agecat agesq smoke smkage, family(poisson) link(log)
+ lnoffset(personyears)
+\end{RCode}
+选项 \texttt{irr} 可用于得到率比和 95\% 置信限。
+
+相应的 R 命令为：
+\begin{RCode}[R 代码（Poisson 回归模型）]
+>data(doctors)
+>res.doc<-glm(deaths~age + agesq + smoking + smoking:age +
+ offset(log(personyears)),family=poisson(),data=doctors)
+\end{RCode}
+
+表 9.2 以率比 $e^{\widehat{\beta}_j}$ 的形式给出了参数估计值。检验 $\beta_j = 0$ 的 Wald 统计量 (9.4) 的 P 值均很小，且 $e^{\beta_j}$ 的 95\% 置信区间均不包含 1，表明模型中所有项都是必要的。估计结果表明，在考虑年龄效应后，吸烟者的冠心病死亡风险平均约为非吸烟者的 4 倍（基于 \emph{smoke} 的率比）。不过，这一效应随年龄增长而减弱（\emph{smkage} 的系数）。表 9.3 表明该模型对数据的拟合非常好：由式 (9.9) 估计的期望死亡数与观测死亡数非常接近，因此由式 (9.5) 计算的 Pearson 残差和由式 (9.8) 计算的偏差残差都很小。
+
+\begin{table}[htbp]
+  \centering
+  \caption{对表 9.1 数据拟合模型 (9.9) 所得的参数估计值} % book: Table 9.2
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    项 & \emph{agecat} & \emph{agesq} & \emph{smoke} & \emph{smkage} \\
+    \midrule
+    $\widehat{\beta}$ & 2.376 & $-0.198$ & 1.441 & $-0.308$ \\
+    $s.e.(\widehat{\beta})$ & 0.208 & 0.027 & 0.372 & 0.097 \\
+    Wald 统计量 & 11.43 & $-7.22$ & 3.87 & $-3.17$ \\
+    P 值 & $< 0.001$ & $< 0.001$ & $< 0.001$ & 0.002 \\
+    率比 & 10.77 & 0.82 & 4.22 & 0.74 \\
+    95\% 置信区间 & 7.2, 16.2 & 0.78, 0.87 & 2.04, 8.76 & 0.61, 0.89 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+要在 Stata 中得到这些结果，可在命令 \texttt{poisson} 之后使用 \texttt{predict fit} 再计算残差，或使用 \texttt{poisgof} 得到偏差统计量 $D$，或使用 \texttt{poisgof, pearson} 得到统计量 $X^2$。或者，在 \texttt{glm} 之后使用 \texttt{predict fit}、\texttt{predict d, deviance} 和 \texttt{predict c, pearson}。
+
+R 命令如下：
+\begin{RCode}[R 代码（Poisson 模型残差）]
+>fit_p=c(fitted(res.doc))
+>pearsonresid<-(doctors$deaths-fit_p)/sqrt(fit_p)
+>chisq<-sum(pearsonresid*pearsonresid)
+>devres<-sign(doctors$deaths-fit_p)*(sqrt(2*(doctors$deaths*
+ log(doctors$deaths/fit_p)-(doctors$deaths-fit_p))))
+>deviance<-sum(devres*devres)
+\end{RCode}
+
+\begin{table}[htbp]
+  \centering
+  \caption{表 9.2 所述模型的观测死亡数、估计期望死亡数和残差} % book: Table 9.3
+  \small
+  \begin{tabular}{ccrrrr}
+    \toprule
+    年龄类别 & 吸烟类别 & \multicolumn{1}{c}{观测死亡数} & \multicolumn{1}{c}{期望死亡数} & \multicolumn{1}{c}{Pearson 残差} & \multicolumn{1}{c}{偏差残差} \\
+    \midrule
+    1 & 1 &  32 &  29.58 &   0.444  &   0.438  \\
+    2 & 1 & 104 & 106.81 & $-0.272$ & $-0.273$ \\
+    3 & 1 & 206 & 208.20 & $-0.152$ & $-0.153$ \\
+    4 & 1 & 186 & 182.83 &   0.235  &   0.234  \\
+    5 & 1 & 102 & 102.58 & $-0.057$ & $-0.057$ \\
+    1 & 0 &   2 &   3.41 & $-0.766$ & $-0.830$ \\
+    2 & 0 &  12 &  11.54 &   0.135  &   0.134  \\
+    3 & 0 &  28 &  24.74 &   0.655  &   0.641  \\
+    4 & 0 &  28 &  30.23 & $-0.405$ & $-0.411$ \\
+    5 & 0 &  31 &  31.07 & $-0.013$ & $-0.013$ \\
+    \multicolumn{2}{l}{平方和$^*$} & & & 1.550 & 1.635 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：$^*$ 使用比表中所列保留更多有效数字的残差算得。
+\end{table}
+
+\begin{supfig}{模型 (9.9) 的拟合与吸烟的率比}
+\supgraphic[0.98]{ch9-doctors.pdf}
+（a）对数尺度上的死亡率：点是观测值，线是模型 (9.9) 的拟合值（把 agecat 当作连续变量画出）。\emph{agesq} 的系数为负，曲线向下弯；\emph{smkage} 的系数为负，吸烟组的曲线更平，两组越来越近。（b）吸烟者与非吸烟者的死亡率之比。模型中吸烟的作用是 $\beta_2+\beta_5\times\mathit{agecat}$，率比为 $\exp(1.441-0.308\,\mathit{agecat})$，从 35--44 岁的 3.11 降到 75--84 岁的 0.91。表 9.2 中 \emph{smoke} 的率比 4.22 是 $\mathit{agecat}=0$ 处的值，不在数据范围之内，所以正文说的“约 4 倍”要和 \emph{smkage} 一起看。最年轻一组的非吸烟者只有 2 例死亡，观测率比 5.74 很不稳定。
+\end{supfig}
+
+对于仅含参数 $\beta_1$ 的最小模型，对数似然函数的最大值为 $l(b_{\min}) = -495.067$。模型 (9.9) 对应的值为 $l(\mathbf{b}) = -28.352$。因此，模型的整体检验（检验对 $j = 2, \ldots, 5$ 有 $\beta_j = 0$）统计量为 $C = 2\,[l(\mathbf{b}) - l(b_{\min})] = 933.43$，与自由度为 4 的卡方分布相比具有高度统计显著性。伪 $R^2$ 的值为 0.94，即 94\%，表明拟合良好。更正式的拟合优度检验由统计量 $X^2 = 1.550$ 和 $D = 1.635$ 给出，与自由度为 $N - p = 10 - 5 = 5$ 的卡方分布相比，它们都很小。
+
+\begin{rcheck}
+用 R 包 \texttt{dobson} 的 \texttt{doctors} 数据和书中的 \texttt{glm} 命令复算：表 9.2 的估计值、标准误、Wald 统计量和率比区间全部一致（截距 $\widehat{\beta}_1=-10.792$，书中没有列出）。表 9.3 中年龄类别 3、不吸烟一行的期望死亡数原书印作 27.74，复算为 24.74：这一行的两个残差 0.655、0.641 正是用 24.74 算出的，10 个期望数之和也正好等于观测总数 731，正文已改。$l(\mathbf{b})=-28.352$，最小模型 $-495.068$（书中 $-495.067$），$C=933.43$，伪 $R^2=0.943$，$X^2=1.550$，$D=1.635$，都一致。
+\end{rcheck}

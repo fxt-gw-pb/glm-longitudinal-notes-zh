@@ -1,0 +1,19 @@
+% 表 6.13 的五个模型与它们之间的比较（6.4.2 节）。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiGreen}{HTML}{009E73}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  m/.style={draw=black!55,rounded corners=2pt,fill=black!4,align=center,inner sep=4pt,minimum width=3.4cm},
+  e/.style={-{Stealth[length=5pt]},line width=1.3pt},
+  lab/.style={font=\footnotesize,align=center,fill=white,inner sep=1.5pt}]
+\node[m] (S) at (0,6.3) {饱和模型 $\mu+\alpha_j+\beta_k+(\alpha\beta)_{jk}$\\[1pt]{\footnotesize 自由度 6，$\sigma^2D_S=1.4800$}};
+\node[m] (I) at (0,4.1) {加性模型 $\mu+\alpha_j+\beta_k$\\[1pt]{\footnotesize 自由度 8，$\sigma^2D_I=2.6867$}};
+\node[m] (B) at (-4.0,1.7) {$\mu+\alpha_j$（去掉 B）\\[1pt]{\footnotesize 自由度 9，$\sigma^2D_B=3.0900$}};
+\node[m] (A) at (4.0,1.7) {$\mu+\beta_k$（去掉 A）\\[1pt]{\footnotesize 自由度 10，$\sigma^2D_A=15.4267$}};
+\node[m] (M) at (0,-0.7) {$\mu$\\[1pt]{\footnotesize 自由度 11，$\sigma^2D_M=15.8300$}};
+\draw[e,oiGreen] (S) -- node[lab,right=4pt]{去掉交互项：增加 1.2067\\（检验 $\mathrm{H}_I$，$F=2.45$）} (I);
+\draw[e,oiBlue] (I) -- node[lab,above left=2pt]{去掉 B：增加 0.4033\\（检验 $\mathrm{H}_B$）} (B);
+\draw[e,oiOrange] (I) -- node[lab,above right=2pt]{去掉 A：增加 12.7400\\（检验 $\mathrm{H}_A$）} (A);
+\draw[e,oiOrange] (B) -- node[lab,below left=2pt]{去掉 A：增加 12.7400} (M);
+\draw[e,oiBlue] (A) -- node[lab,below right=2pt]{去掉 B：增加 0.4033} (M);
+\end{tikzpicture}
+\end{center}

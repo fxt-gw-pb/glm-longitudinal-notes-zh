@@ -1,0 +1,342 @@
+New names:
+• `` -> `...1`
+学校数 618 
+# A tibble: 7 × 4
+  s0    s1    s2        n
+  <lgl> <lgl> <lgl> <int>
+1 TRUE  TRUE  TRUE    540
+2 FALSE FALSE TRUE     35
+3 FALSE TRUE  TRUE     25
+4 TRUE  FALSE FALSE     7
+5 TRUE  TRUE  FALSE     6
+6 TRUE  FALSE TRUE      4
+7 FALSE TRUE  FALSE     1
+缺失观测总数 121 ；完整学校 540 
+长格式行数 1854 ；非缺失 1733 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  619.6   650.4   653.6   652.7   656.9   668.0 
+$`0`
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  619.6   650.9   654.1   653.3   657.0   668.0 
+
+$`1`
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  625.7   641.9   650.6   648.5   654.0   667.0 
+
+$`0`
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  636.1   651.2   654.1   654.1   657.2   668.0 
+
+$`1`
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  619.6   649.0   653.3   651.9   656.8   667.0 
+
+警告信息:
+1: In summary.lm(f) : essentially perfect fit: summary may be unreliable
+2: In summary.lm(f) : essentially perfect fit: summary may be unreliable
+3: In summary.lm(f) : essentially perfect fit: summary may be unreliable
+4: In summary.lm(f) : essentially perfect fit: summary may be unreliable
+两阶段：学校数 618 ；观测数分布
+
+  1   2   3 
+ 43  35 540 
+截距（618 所）均值 651.41  SD 7.28 
+斜率（ 575 所）均值 1.3  SD 2.51 
+截距—斜率相关 -0.317 
+# A tibble: 2 × 4
+  charter     n  mint mrate
+    <dbl> <int> <dbl> <dbl>
+1       0   545  652.  1.21
+2       1    73  646.  2.16
+
+========== Model A ==========
+ Groups   Name        Variance Std.Dev.
+ schoolid (Intercept) 41.869   6.4706  
+ Residual             10.571   3.2514  
+            Estimate Std. Error  t value
+(Intercept)  652.746     0.2726 2394.648
+AIC = 10536.08  BIC = 10552.45  logLik = -5265.04  deviance(REML crit) = 10530.08 
+ICC = 0.7984101 
+
+========== Model B ==========
+ Groups   Name        Variance Std.Dev. Corr  
+ schoolid (Intercept) 39.44100 6.28021        
+          year08       0.11053 0.33246  0.723 
+ Residual              8.82002 2.96985        
+            Estimate Std. Error   t value
+(Intercept) 651.4077     0.2793 2331.9642
+year08        1.2650     0.0900   14.0597
+AIC = 10351.51  BIC = 10384.26  logLik = -5169.76  deviance(REML crit) = 10339.51 
+Pseudo R2_L1 (A->B) = 0.1656722 
+
+========== Model B1 ==========
+ Groups   Name        Variance Std.Dev.
+ schoolid (Intercept) 42.8574  6.5466  
+ Residual              8.9056  2.9842  
+            Estimate Std. Error   t value
+(Intercept) 651.3898     0.2895 2250.0929
+year08        1.2799     0.0895   14.3008
+AIC = 10353.56  BIC = 10375.39  logLik = -5172.78  deviance(REML crit) = 10345.56 
+
+========== Model B2 二次 ==========
+ Groups   Name        Variance Std.Dev.
+ schoolid (Intercept) 43.0504  6.5613  
+ Residual              8.5227  2.9194  
+            Estimate Std. Error   t value
+(Intercept) 651.9424     0.2923 2230.4479
+yearc         1.2699     0.0876   14.5005
+yearc2        1.0684     0.1505    7.1008
+AIC = 10308.16  BIC = 10335.45  logLik = -5149.08  deviance(REML crit) = 10298.16 
+
+========== Model B6 分段 ==========
+ Groups   Name        Variance Std.Dev.
+ schoolid (Intercept) 43.0504  6.5613  
+ Residual              8.5227  2.9194  
+            Estimate Std. Error   t value
+(Intercept) 651.7408     0.2932 2222.7499
+year0809      0.2015     0.1753    1.1493
+year0810      2.5399     0.1752   14.5005
+AIC = 10306.77  BIC = 10334.06  logLik = -5148.39  deviance(REML crit) = 10296.77 
+
+========== Model C ==========
+ Groups   Name        Variance Std.Dev. Corr  
+ schoolid (Intercept) 35.83184 5.98597        
+          year08       0.13115 0.36214  0.880 
+ Residual              8.78447 2.96386        
+               Estimate Std. Error   t value
+(Intercept)    652.0584     0.2845 2291.9980
+charter         -6.0184     0.8656   -6.9528
+year08           1.1971     0.0943   12.6983
+charter:year08   0.8557     0.3143    2.7226
+AIC = 10307.6  BIC = 10351.26  logLik = -5145.8  deviance(REML crit) = 10291.6 
+Pseudo R2 L2 截距 (B->C) = 0.09150782 ; 斜率 = -0.1865246 
+
+========== Model D (d2) ==========
+ Groups   Name        Variance Std.Dev. Corr  
+ schoolid (Intercept) 19.13217 4.37403        
+          year08       0.16036 0.40044  0.514 
+ Residual              8.79802 2.96615        
+                  Estimate Std. Error   t value
+(Intercept)       659.2785     0.4447 1482.5582
+charter            -3.4399     0.7128   -4.8257
+SchPctFree         -0.1665     0.0089  -18.6973
+year08              1.6414     0.1895    8.6616
+charter:year08      0.9808     0.3186    3.0785
+SchPctFree:year08  -0.0104     0.0038   -2.7111
+AIC = 9988.31  BIC = 10042.88  logLik = -4984.15  deviance(REML crit) = 9968.31 
+Pseudo R2 L2 截距 (C->D) = 0.4660567 ; 斜率 = -0.222719 
+Data: chart.long
+Models:
+model.cml: MathAvgScore ~ charter + year08 + charter:year08 + (year08 | schoolid)
+model.d2ml: MathAvgScore ~ charter + SchPctFree + year08 + charter:year08 + SchPctFree:year08 + (year08 | schoolid)
+           npar     AIC   BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)    
+model.cml     8 10304.8 10348 -5144.4   10288.8                         
+model.d2ml   10  9967.3 10022 -4973.7    9947.3 341.45  2  < 2.2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+========== Model F ==========
+ Groups   Name        Variance   Std.Dev. Corr  
+ schoolid (Intercept) 16.9469298 4.116665       
+          year08       0.0035655 0.059712 0.980 
+ Residual              8.8230465 2.970361       
+                  Estimate Std. Error   t value
+(Intercept)       661.0104     0.5129 1288.7946
+charter            -3.2228     0.6985   -4.6136
+urban              -1.1138     0.4276   -2.6050
+SchPctFree         -0.1528     0.0081  -18.8741
+SchPctSped         -0.1177     0.0206   -5.7103
+year08              2.1443     0.2009   10.6758
+charter:year08      1.0309     0.3151    3.2711
+urban:year08       -0.5275     0.1865   -2.8289
+SchPctSped:year08  -0.0467     0.0102   -4.5980
+AIC = 9884.65  BIC = 9955.59  logLik = -4929.32  deviance(REML crit) = 9858.65 
+
+========== Model F0 ==========
+ Groups   Name        Variance Std.Dev.
+ schoolid (Intercept) 17.4598  4.1785  
+ Residual              8.8254  2.9708  
+                  Estimate Std. Error   t value
+(Intercept)       661.0260     0.5169 1278.8127
+charter            -3.2192     0.7054   -4.5634
+urban              -1.1185     0.4320   -2.5889
+SchPctFree         -0.1530     0.0081  -18.8923
+SchPctSped         -0.1181     0.0208   -5.6796
+year08              2.1392     0.2010   10.6444
+charter:year08      1.0316     0.3155    3.2695
+urban:year08       -0.5233     0.1865   -2.8058
+SchPctSped:year08  -0.0465     0.0102   -4.5680
+AIC = 9880.98  BIC = 9941.01  logLik = -4929.49  deviance(REML crit) = 9858.98 
+
+--- anova(F, F0)（默认 ML 重拟合）---
+refitting model(s) with ML (instead of REML)
+Data: chart.long
+Models:
+model.f0: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (1 | schoolid)
+model.f2: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (year08 | schoolid)
+         npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+model.f0   11 9853.6 9913.6 -4915.8    9831.6                     
+model.f2   13 9857.2 9928.2 -4915.6    9831.2 0.3376  2     0.8447
+
+--- REML 差异（不重拟合）---
+Data: chart.long
+Models:
+model.f0: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (1 | schoolid)
+model.f2: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (year08 | schoolid)
+         npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+model.f0   11 9881.0 9941.0 -4929.5    9859.0                     
+model.f2   13 9884.6 9955.6 -4929.3    9858.6 0.3315  2     0.8473
+boundary (singular) fit: see help('isSingular')
+Data: chart.long
+Models:
+m1: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (1 | schoolid)
+m2: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (year08 | schoolid)
+   npar    AIC    BIC  logLik -2*log(L) Chisq Df Pr(>Chisq)
+m1   11 9891.2 9951.2 -4934.6    9869.2                    
+m2   13 9890.6 9961.6 -4932.3    9864.6 4.581  2     0.1012
+Data: chart.long
+Parametric bootstrap with 1000 samples.
+Models:
+m0: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + 
+m0:     urban:year08 + SchPctSped:year08 + year08 + (1 | schoolid)
+mA: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + 
+mA:     urban:year08 + SchPctSped:year08 + year08 + (year08 | schoolid)
+   npar    AIC    BIC  logLik deviance  Chisq Df Pr_boot(>Chisq)
+m0   11 9853.6 9913.6 -4915.8   9831.6                          
+mA   13 9857.2 9928.2 -4915.6   9831.2 0.3376  2           0.578
+自助法零分布：n = 1000  均值 = 0.9713174  P(>=0.3376) = 0.578  P(>0.3376) = 0.578 
+卡方(2) p = 0.8446778 ；0.5chi1+0.5chi2 p = 0.7029478 
+零分布中 < 0.01 的比例 = 0.073 
+
+模型 C 隐含 Cov(Y_i):
+      [,1]  [,2]  [,3]
+[1,] 44.62 37.74 39.65
+[2,] 37.74 48.56 41.82
+[3,] 39.65 41.82 52.78
+       [,1]   [,2]   [,3]
+[1,] 1.0000 0.8108 0.8171
+[2,] 0.8108 1.0000 0.8261
+[3,] 0.8171 0.8261 1.0000
+rho_uv = 0.8804589 
+      [,1]  [,2]  [,3]
+[1,] 44.62 35.83 35.83
+[2,] 35.83 44.75 36.09
+[3,] 35.83 36.09 45.14
+       [,1]   [,2]   [,3]
+[1,] 1.0000 0.8019 0.7984
+[2,] 0.8019 1.0000 0.8031
+[3,] 0.7984 0.8031 1.0000
+完整学校样本协方差 / 相关:
+               MathAvgScore.0 MathAvgScore.1 MathAvgScore.2
+MathAvgScore.0          36.72          33.15          29.67
+MathAvgScore.1          33.15          46.21          35.66
+MathAvgScore.2          29.67          35.66          40.04
+               MathAvgScore.0 MathAvgScore.1 MathAvgScore.2
+MathAvgScore.0         1.0000         0.8049         0.7737
+MathAvgScore.1         0.8049         1.0000         0.8290
+MathAvgScore.2         0.7737         0.8290         1.0000
+
+协方差结构比较（REML）:
+             df      AIC      BIC   logLik
+standard      8 10307.66 10351.31 -5145.83
+unstructured 10 10290.38 10344.94 -5135.19
+CS            6 10313.95 10346.68 -5150.97
+hetCS         8 10297.20 10340.84 -5140.60
+AR1           6 10394.42 10427.16 -5191.21
+hetAR1        8 10364.72 10408.36 -5174.36
+Toeplitz      7 10315.18 10353.37 -5150.59
+
+-- std.lme 
+                   est    se
+(Intercept)    652.058 0.285
+year08           1.197 0.095
+charter         -6.022 0.866
+year08:charter   0.858 0.316
+
+-- unstruct 
+                   est    se
+(Intercept)    652.369 0.280
+year08           1.247 0.094
+charter         -5.942 0.857
+year08:charter   0.846 0.314
+
+-- comsym 
+                   est    se
+(Intercept)    652.041 0.299
+year08           1.211 0.094
+charter         -6.003 0.908
+year08:charter   0.864 0.314
+
+-- hcs 
+                   est    se
+(Intercept)    652.335 0.283
+year08           1.183 0.091
+charter         -5.911 0.861
+year08:charter   0.832 0.303
+
+-- auto1 
+                   est    se
+(Intercept)    652.283 0.299
+year08           1.207 0.124
+charter         -6.167 0.927
+year08:charter   0.988 0.407
+
+-- har1 
+                   est    se
+(Intercept)    652.740 0.277
+year08           1.179 0.117
+charter         -5.994 0.867
+year08:charter   0.915 0.384
+
+-- toep 
+                   est    se
+(Intercept)    652.053 0.299
+year08           1.211 0.095
+charter         -6.013 0.910
+year08:charter   0.872 0.320
+
+========== Model F2a ==========
+ Groups     Name        Variance Std.Dev.
+ schoolid   (Intercept) 17.35510 4.16595 
+ schoolid.1 year08       0.11383 0.33738 
+ Residual                8.71637 2.95235 
+                  Estimate Std. Error   t value
+(Intercept)       661.0177     0.5155 1282.3812
+charter            -3.2247     0.7032   -4.5859
+urban              -1.1166     0.4304   -2.5943
+SchPctFree         -0.1529     0.0081  -18.8904
+SchPctSped         -0.1178     0.0207   -5.6787
+year08              2.1427     0.2021   10.6028
+charter:year08      1.0334     0.3172    3.2582
+urban:year08       -0.5244     0.1877   -2.7942
+SchPctSped:year08  -0.0467     0.0102   -4.5721
+AIC = 9882.82  BIC = 9948.31  logLik = -4929.41  deviance(REML crit) = 9858.82 
+Data: chart.long
+Models:
+update(model.f2a, REML = FALSE): MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (1 | schoolid) + (0 + year08 | schoolid)
+model.f2ml: MathAvgScore ~ charter + urban + SchPctFree + SchPctSped + charter:year08 + urban:year08 + SchPctSped:year08 + year08 + (year08 | schoolid)
+                                npar    AIC    BIC  logLik -2*log(L)  Chisq Df Pr(>Chisq)
+update(model.f2a, REML = FALSE)   12 9855.5 9920.9 -4915.7    9831.5                     
+model.f2ml                        13 9857.2 9928.2 -4915.6    9831.2 0.2231  1     0.6367
+Computing bootstrap confidence intervals ...
+
+77 message(s): boundary (singular) fit: see help('isSingular')
+518 warning(s): Model failed to converge with max|grad| = 0.00205483 (tol = 0.002, component 1)
+  See ?lme4::convergence and ?lme4::troubleshooting. (and others)
+
+                                        2.5 %       97.5 %
+sd_(Intercept)|schoolid           3.801941461   4.46175167
+sd_year08|schoolid                0.009114966   0.80102659
+cor_year08.(Intercept)|schoolid  -0.999999854   1.00000000
+sigma                             2.801470200   3.08818110
+(Intercept)                     660.108702297 662.06972815
+charter                          -4.614031124  -1.79504873
+urban                            -2.026817884  -0.29427106
+SchPctFree                       -0.168571153  -0.13752687
+SchPctSped                       -0.159638227  -0.08152763
+year08                            1.782762055   2.52761418
+charter:year08                    0.364685871   1.71454413
+urban:year08                     -0.927460235  -0.18097139
+SchPctSped:year08                -0.066533177  -0.02509712
+警告信息:
+'oldNames' is deprecated. Please use 'signames' instead. 

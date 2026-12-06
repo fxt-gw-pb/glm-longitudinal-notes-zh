@@ -1,0 +1,116 @@
+\subsection{延伸阅读}
+
+关于 logistic 回归、Poisson 回归和广义线性模型的一般性概述，可见 Neter 等（1996）的第 14 章。Dobson（1990）和 Gill（2000）的教材为广义线性模型提供了极佳的入门介绍。Hosmer 和 Lemeshow（2000）对二分类数据的 logistic 回归模型作了通俗易懂且全面的阐述。Agresti（2010）全面阐述了有序数据的回归模型。
+
+\paragraph{文献评注}
+
+广义线性模型由 Nelder 和 Wedderburn（1972）在一篇奠基性论文中提出。McCullagh 和 Nelder（1989）是这一主题的权威教材，全面阐述了广义线性模型的理论与应用。Firth（1991）对广义线性模型作了简明而格外清晰的综述；另见 Fahrmeir 和 Tutz（2001）的第 2 章以及 McCulloch 和 Searle（2001）的第 5 章。关于有序数据分析统计方法最新进展的全面综述，参见 Liu 和 Agresti（2005）的综述文章。Cameron 和 Trivedi（1998）概述了计数数据的回归模型，其中包括适用于过度离散计数数据的负二项回归模型；关于负二项回归模型的全面讨论，另见 Hilbe（2007）。
+
+\subsection*{习题}
+\addcontentsline{toc}{subsection}{习题}
+
+\begin{enumerate}[label=\textbf{11.\arabic*}, leftmargin=*]
+  \item 在退伍军人事务部泌尿外科协作研究组开展的一项膀胱癌患者试验研究（Byar 和 Blackard，1978；Wei 等，1989）中，患者接受了肿瘤切除手术。术后，患者被随机分配接受安慰剂或 thiotepa 治疗。随后，患者在第 18、24、30 和 36 个月接受检查。在本组习题中，我们仅关注第 18 个月的数据。响应变量是二分类变量，指示第 18 个月随访时是否出现新肿瘤（若有新肿瘤，则 $Y = 1$；若无新肿瘤，则 $Y = 0$）。分析的目的是确定治疗对截至第 18 个月时肿瘤复发的影响。
+
+  原始数据存储于外部文件：\texttt{tumor.dat}
+
+  数据集的每一行包含以下 3 个变量：
+
+  ID\quad Treatment\quad Y
+
+  \emph{注}：响应变量 $Y$ 的编码为 1 $=$ 新肿瘤，0 $=$ 无新肿瘤。分类变量 Treatment 的编码为 1 $=$ thiotepa，0 $=$ 安慰剂。
+
+  \begin{enumerate}[label=\textbf{11.1.\arabic*}, leftmargin=*]
+    \item 假定第 18 个月肿瘤复发服从 Bernoulli 分布，拟合如下 logistic 回归模型，将复发的均值或概率（$\mu_i$）与 Treatment 关联起来：
+    \[
+      \mathrm{logit}(\mu_i) = \beta_1 + \beta_2\,\mathrm{Treatment}_i.
+    \]
+
+    \item $\beta_1$ 和 $\beta_2$ 的解释分别是什么？
+
+    \item 根据习题 11.1.1 得到的结果，关于治疗对第 18 个月肿瘤复发的影响，你可以得出什么结论？
+
+    \item 接受安慰剂者中出现新肿瘤复发的\emph{估计}概率是多少？
+
+    \item 接受 thiotepa 者中出现新肿瘤复发的\emph{估计}概率是多少？
+
+    \item 比较 thiotepa 与安慰剂，构造对数比值比的 95\% 置信区间。
+
+    \item 比较 thiotepa 与安慰剂，构造比值比的 95\% 置信区间。
+  \end{enumerate}
+
+  \item 在一项针对癫痫发作患者的临床试验（Thall 和 Vail，1990）中，患者在标准治疗的基础上，随机分配接受安慰剂或药物 progabide。研究收集了随机化前 8 周内癫痫发作次数的基线计数。此外，还收集了（基线后）连续四个 2 周治疗期内各自的癫痫发作次数计数。在本组习题中，我们仅关注最后一个 2 周治疗期的数据。分析的目标是比较两个处理组在研究最后 2 周内的发作次数计数。我们要回答的问题是，progabide 治疗能否有效减少癫痫发作。
+
+  原始数据存储于外部文件：\texttt{seizure.dat}
+
+  数据集的每一行包含以下 4 个变量：
+
+  ID\quad Treatment\quad Age\quad Y
+
+  \emph{注}：响应变量 $Y$ 是 2 周区间内癫痫发作次数的计数。分类变量 Treatment 的编码为 1 $=$ progabide，0 $=$ 安慰剂。变量 Age 是每名患者在基线时的年龄（单位：岁）。
+
+  \begin{enumerate}[label=\textbf{11.2.\arabic*}, leftmargin=*]
+    \item 假定计数服从 Poisson 分布，拟合如下模型，将平均发作次数（$\mu_i$）与 Treatment 关联起来：
+    \[
+      \ln(\mu_i) = \beta_1 + \beta_2\,\mathrm{Treatment}_i.
+    \]
+
+    \item $\beta_1$ 和 $\beta_2$ 的解释分别是什么？
+
+    \item 根据习题 11.2.1 得到的结果，关于 progabide 减少癫痫发作次数的效果，你可以得出什么结论？
+
+    \item 比较 progabide 与安慰剂，构造率比的 95\% 置信区间。
+
+    \item 重做习题 11.2.1 的分析，并调整患者基线年龄的效应：
+    \[
+      \ln(\mu_i) = \beta_1 + \beta_2\,\mathrm{Treatment}_i + \beta_3\,\mathrm{Age}_i.
+    \]
+
+    \item 根据习题 11.2.5 的分析结果，比较 progabide 与安慰剂，构造年龄调整率比的 95\% 置信区间。
+
+    \item 重做习题 11.2.5 的分析，允许存在潜在的过度离散（即大于 Poisson 分布所预测的变异）。
+
+    \item 在考虑任何潜在过度离散后，比较 progabide 与安慰剂，构造年龄调整率比的 95\% 置信区间。
+  \end{enumerate}
+
+  \item 在一项对佛罗里达州 Alachua 县 40 名成年居民随机样本开展的心理健康研究中，采用四水平有序量表测量心理受损，包含四个类别（良好、轻度症状形成、中度症状形成、受损）；这些数据取自 Agresti（2010）的第 3 章（表 3.3）。该研究的目标是将心理受损与若干协变量联系起来，其中包括生活事件指数。生活事件（LE）指数是一项复合指标，衡量过去三年内重要生活事件（例如生育子女、换新工作、离婚、家庭成员去世）的数量与严重程度。分析的主要目的是评估心理受损响应更为有利的比值是否与生活事件指数有关。由于社会经济地位（SES）被视为潜在混杂变量，评估调整 SES 后心理受损与生活事件之间的关系同样值得关注。
+
+  原始数据存储于外部文件：\texttt{impairment.dat}
+
+  数据集的每一行包含以下 4 个变量：
+
+  ID\quad LE\quad SES\quad Y
+
+  \emph{注}：有序响应变量 $Y$ 表示研究对象报告的心理受损，其四个类别的编码为 1 $=$ 良好，2 $=$ 轻度症状形成，3 $=$ 中度症状形成，4 $=$ 受损。分类变量 SES 的编码为 1 $=$ 高 SES，0 $=$ 低 SES。变量 LE 是重要生活事件数量与严重程度的定量指标。
+
+  \begin{enumerate}[label=\textbf{11.3.\arabic*}, leftmargin=*]
+    \item 假定有序响应服从多项分布，拟合如下比例优势模型，将心理受损与生活事件（LE）关联起来：
+    \[
+      \log\left\{ \frac{\Pr(Y_i \le k)}{\Pr(Y_i > k)} \right\} = \alpha_k + \beta_1\,\mathrm{LE}_i.
+    \]
+
+    \item $\beta_1$ 估计值的解释是什么？
+
+    \item 对“生活事件对响应的累积对数比值无效应”这一原假设构造检验。关于生活事件对心理受损的影响，你能得出什么结论？
+
+    \item 根据习题 11.3.1 的结果，估计无生活事件（LE $= 0$）的研究对象相对于有 6 项生活事件（LE $= 6$）的研究对象响应更为有利的比值比。
+
+    \item 习题 11.3.1 中的比例优势模型假定，生活事件在不同累积 logit 上具有共同效应（$\beta_1$）。请对“比例性假定”作出正式或非正式评估。你的结论是什么？
+
+    \item 重做习题 11.3.1 的分析，并调整 SES 的效应：
+    \[
+      \log\left\{ \frac{\Pr(Y_i \le k)}{\Pr(Y_i > k)} \right\} = \alpha_k + \beta_1\,\mathrm{LE}_i + \beta_2\,\mathrm{SES}_i.
+    \]
+
+    \item 根据习题 11.3.6 的结果，$\beta_1$ 和 $\beta_2$ 估计值的解释分别是什么？
+
+    \item 在调整 SES 后，对“生活事件对响应的累积对数比值无效应”这一原假设构造检验。关于调整后生活事件对心理受损的影响，你能得出什么结论？
+
+    \item 将轻度症状形成和中度症状形成这两个相邻类别合并，构成三类别有序响应。使用该三类别有序响应，重做习题 11.3.6 的分析：
+    \[
+      \log\left\{ \frac{\Pr(Y_i \le k)}{\Pr(Y_i > k)} \right\} = \alpha_k + \beta_1\,\mathrm{LE}_i + \beta_2\,\mathrm{SES}_i.
+    \]
+
+    \item 比较并对照习题 11.3.9 得到的 $\beta_1$ 估计值与习题 11.3.6 得到的相应 $\beta_1$ 估计值。在习题 11.3.9 的模型与习题 11.3.6 的模型中，$\beta_1$ 是否具有相同的解释？
+  \end{enumerate}
+\end{enumerate}

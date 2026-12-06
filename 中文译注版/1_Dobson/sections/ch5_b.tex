@@ -1,0 +1,154 @@
+\subsection{Taylor 级数近似}
+
+为求得其他各种统计量的渐近抽样分布，使用 Taylor 级数近似很有用。单变量 $x$ 的函数 $f(x)$ 在取值 $t$ 附近的 Taylor 级数近似为
+\[
+  f(x) = f(t) + (x - t)\left[\frac{df}{dx}\right]_{x=t} + \frac{1}{2}(x - t)^2\left[\frac{d^2 f}{dx^2}\right]_{x=t} + \ldots
+\]
+前提是 $x$ 靠近 $t$。
+
+对于单参数 $\beta$ 的对数似然函数，在估计值 $b$ 附近 Taylor 级数近似的前三项为
+\[
+  l(\beta) = l(b) + (\beta - b)U(b) + \frac{1}{2}(\beta - b)^2 U'(b),
+\]
+其中 $U(b) = dl/d\beta$ 是在 $\beta = b$ 处求值的得分函数。如果用期望值 $\mathrm{E}(U') = -\mathfrak{I}$ 近似 $U' = d^2 l/d\beta^2$，则上述近似变为
+\[
+  l(\beta) = l(b) + (\beta - b)U(b) - \frac{1}{2}(\beta - b)^2 \mathfrak{I}(b),
+\]
+其中 $\mathfrak{I}(b)$ 是在 $\beta = b$ 处求值的信息。对于向量参数 $\boldsymbol{\beta}$ 的对数似然函数，相应的近似为
+\begin{equation}
+  l(\boldsymbol{\beta}) = l(\mathbf{b}) + (\boldsymbol{\beta} - \mathbf{b})^{\mathrm{T}} \mathbf{U}(\mathbf{b}) - \frac{1}{2}(\boldsymbol{\beta} - \mathbf{b})^{\mathrm{T}} \mathfrak{I}(\mathbf{b})(\boldsymbol{\beta} - \mathbf{b}), \tag{5.4}
+\end{equation}
+其中 $\mathbf{U}$ 是得分向量，$\mathfrak{I}$ 是信息矩阵。
+
+对于单参数 $\beta$ 的得分函数，在估计值 $b$ 附近取 Taylor 级数近似的前两项，得到
+\[
+  U(\beta) = U(b) + (\beta - b)U'(b).
+\]
+如果用 $\mathrm{E}(U') = -\mathfrak{I}$ 近似 $U'$，则有
+\[
+  U(\beta) = U(b) - (\beta - b)\mathfrak{I}(b).
+\]
+对于向量参数 $\boldsymbol{\beta}$，相应的表达式为
+\begin{equation}
+  \mathbf{U}(\boldsymbol{\beta}) = \mathbf{U}(\mathbf{b}) - \mathfrak{I}(\mathbf{b})(\boldsymbol{\beta} - \mathbf{b}). \tag{5.5}
+\end{equation}
+
+\subsection{极大似然估计量的抽样分布}
+
+利用式 (5.5) 可以求得极大似然估计量 $\mathbf{b} = \widehat{\boldsymbol{\beta}}$ 的抽样分布。按定义，$\mathbf{b}$ 是使 $l(\mathbf{b})$ 达到最大值的估计量，因此 $\mathbf{U}(\mathbf{b}) = \mathbf{0}$。
+因此，
+\[
+  \mathbf{U}(\boldsymbol{\beta}) = -\mathfrak{I}(\mathbf{b})(\boldsymbol{\beta} - \mathbf{b}),
+\]
+或等价地，
+\[
+  (\mathbf{b} - \boldsymbol{\beta}) = \mathfrak{I}^{-1}\mathbf{U}
+\]
+前提是 $\mathfrak{I}$ 非奇异。如果将 $\mathfrak{I}$ 视为常数，则 $\mathrm{E}(\mathbf{b} - \boldsymbol{\beta}) = \mathbf{0}$，因为由式 (5.2) 有 $\mathrm{E}(\mathbf{U}) = \mathbf{0}$。
+因此，至少在渐近意义下有 $\mathrm{E}(\mathbf{b}) = \boldsymbol{\beta}$，从而 $\mathbf{b}$ 是 $\boldsymbol{\beta}$ 的相合估计量。$\mathbf{b}$ 的方差-协方差矩阵为
+\begin{equation}
+  \mathrm{E}\left[(\mathbf{b} - \boldsymbol{\beta})\,(\mathbf{b} - \boldsymbol{\beta})^{\mathrm{T}}\right] = \mathfrak{I}^{-1}\mathrm{E}(\mathbf{U}\mathbf{U}^{\mathrm{T}})\mathfrak{I}^{-1} = \mathfrak{I}^{-1} \tag{5.6}
+\end{equation}
+这是因为 $\mathfrak{I} = \mathrm{E}(\mathbf{U}\mathbf{U}^{\mathrm{T}})$，且由于 $\mathfrak{I}$ 对称，有 $(\mathfrak{I}^{-1})^{\mathrm{T}} = \mathfrak{I}^{-1}$。
+
+\begin{supnote}[补充理解：“无偏”与“相合”]
+严格地说，$\mathrm{E}(\mathbf{b})=\boldsymbol{\beta}$ 说的是无偏；“样本量越大，$\mathbf{b}$ 越集中在 $\boldsymbol{\beta}$ 附近”才叫相合。要得到相合，还需要方差 $\mathfrak{I}^{-1}$ 随样本量增大而趋于 0。$\mathfrak{I}$ 是各观测的信息之和，通常与 $N$ 同步增大（如 5.2.1 节的 $\mathfrak{I}=N/\sigma^2$），所以这一条一般是满足的。
+\end{supnote}
+
+由式 (5.1)，$\mathbf{b}$ 的渐近抽样分布为
+\begin{equation}
+  (\mathbf{b} - \boldsymbol{\beta})^{\mathrm{T}} \mathfrak{I}(\mathbf{b})(\mathbf{b} - \boldsymbol{\beta}) \sim \chi^2(p). \tag{5.7}
+\end{equation}
+这就是 \term{Wald 统计量}{Wald statistic}。对于单参数情形，更常用的形式是
+\begin{equation}
+  b \sim \mathrm{N}(\beta, \mathfrak{I}^{-1}). \tag{5.8}
+\end{equation}
+如果广义线性模型中的响应变量服从正态分布，则式 (5.7) 和 (5.8) 是精确结果（见下文例 5.4.1）。
+
+\ifshowsup\needspace{22\baselineskip}\fi
+\begin{supfig}{信息越大，$U$ 越分散，估计反而越准}
+\supgraphic[0.88]{ch5-lever.pdf}
+用 5.2.1 节的正态例子（$\sigma=1$，真值 $\mu_0=0$），每个面板模拟 12 个样本。这时 $U(\mu)=\frac{N}{\sigma^2}(\overline{y}-\mu)$ 正好是斜率为 $-\mathfrak{I}$ 的直线，式 (5.5) 是精确的。每条直线在 $\mu_0$ 处的高度是 $U(\mu_0)$（蓝点），与横轴的交点是 $\hat\mu$（红点）；粗线段标出其中一个样本的竖边 $U(\mu_0)$ 和横边 $\hat\mu-\mu_0=U/\mathfrak{I}$。$N$ 从 4 增到 16，$\mathfrak{I}$ 大了 4 倍：蓝点的散开程度 $\sqrt{\mathfrak{I}}$ 大了 2 倍，直线却陡了 4 倍，所以红点反而收拢到原来的一半，即 $\mathrm{var}(\hat\mu)=\mathfrak{I}^{-1}$，这就是式 (5.6)、(5.8)。
+\end{supfig}
+
+\subsubsection{例：正态线性模型的极大似然估计量}
+
+考虑模型
+\begin{equation}
+  \mathrm{E}(Y_i) = \mu_i = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2), \tag{5.9}
+\end{equation}
+其中 $Y_i$ 为 $N$ 个相互独立的随机变量，$\boldsymbol{\beta}$ 是包含 $p$ 个参数的向量（$p < N$）。这是一个以恒等函数为连接函数的广义线性模型。第 6 章将更详细地讨论这一模型。
+
+由于连接函数是恒等函数，式 (4.16) 中有 $\mu_i = \eta_i$，从而 $\partial \mu_i / \partial \eta_i = 1$。式 (4.20) 给出的信息矩阵元素具有更简单的形式
+\[
+  \mathfrak{I}_{jk} = \sum_{i=1}^{N} \frac{x_{ij} x_{ik}}{\sigma^2}
+\]
+因为 $\mathrm{var}(Y_i) = \sigma^2$。因此，信息矩阵可以写作
+\begin{equation}
+  \mathfrak{I} = \frac{1}{\sigma^2}\mathbf{X}^{\mathrm{T}}\mathbf{X}. \tag{5.10}
+\end{equation}
+
+类似地，式 (4.24) 中的表达式具有更简单的形式
+\[
+  z_i = \sum_{k=1}^{p} x_{ik} b_k^{(m-1)} + (y_i - \mu_i).
+\]
+但 $\mu_i$ 在 $\mathbf{b}^{(m-1)}$ 处的取值为 $\mathbf{x}_i^{\mathrm{T}} \mathbf{b}^{(m-1)} = \sum_{k=1}^{p} x_{ik} b_k^{(m-1)}$。因此，此时 $z_i = y_i$。
+
+估计方程 (4.25) 为
+\[
+  \frac{1}{\sigma^2}\mathbf{X}^{\mathrm{T}}\mathbf{X}\mathbf{b} = \frac{1}{\sigma^2}\mathbf{X}^{\mathrm{T}}\mathbf{y},
+\]
+从而极大似然估计量为
+\begin{equation}
+  \mathbf{b} = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y}. \tag{5.11}
+\end{equation}
+
+模型 (5.9) 用向量记号可写作 $\mathbf{y} \sim \mathrm{MVN}(\mathbf{X}\boldsymbol{\beta}, \sigma^2\mathbf{I})$，其中 $\mathbf{I}$ 是 $N \times N$ 单位矩阵，其对角线元素为 1、其余元素为 0。
+由式 (5.11) 得
+\[
+  \mathrm{E}(\mathbf{b}) = (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\left(\mathbf{X}^{\mathrm{T}}\mathbf{X}\boldsymbol{\beta}\right) = \boldsymbol{\beta},
+\]
+因此 $\mathbf{b}$ 是 $\boldsymbol{\beta}$ 的无偏估计量。
+
+为求 $\mathbf{b}$ 的方差-协方差矩阵，我们利用
+\begin{align*}
+  \mathbf{b} - \boldsymbol{\beta} &= (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{y} - \boldsymbol{\beta} \\
+  &= (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}).
+\end{align*}
+因此，
+\begin{align*}
+  \mathrm{E}\left[(\mathbf{b} - \boldsymbol{\beta})(\mathbf{b} - \boldsymbol{\beta})^{\mathrm{T}}\right] &= (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}} \mathrm{E}\left[(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^{\mathrm{T}}\right]\mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1} \\
+  &= (\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}} [\mathrm{var}(\mathbf{y})] \mathbf{X}(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1} \\
+  &= \sigma^2(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1}.
+\end{align*}
+但由式 (5.10) 知 $\sigma^2(\mathbf{X}^{\mathrm{T}}\mathbf{X})^{-1} = \mathfrak{I}^{-1}$，因此 $\mathbf{b}$ 的方差-协方差矩阵为 $\mathfrak{I}^{-1}$，与式 (5.6) 一致。
+
+由式 (5.11)，极大似然估计量 $\mathbf{b}$ 是 $\mathbf{y}$ 中各元素 $Y_i$ 的线性组合。由于各 $Y_i$ 服从正态分布，根据 1.4.1 节的结论，$\mathbf{b}$ 的各个元素也服从正态分布。因此，此时 $\mathbf{b}$ 的精确抽样分布为
+\[
+  \mathbf{b} \sim \mathrm{N}(\boldsymbol{\beta}, \mathfrak{I}^{-1})
+\]
+或
+\[
+  (\mathbf{b} - \boldsymbol{\beta})^{\mathrm{T}} \mathfrak{I} (\mathbf{b} - \boldsymbol{\beta}) \sim \chi^2(p).
+\]
+
+\subsection{对数似然比统计量}
+
+评估模型适当性的一种方法，是将其与一个更一般的模型比较，后者拥有可估计的最大参数个数。这种模型称为\term{饱和模型}{saturated model}。它是一个广义线性模型，其分布和连接函数与所关注的模型相同。
+
+如果有 $N$ 个观测 $Y_i$（$i = 1, \ldots, N$），其线性成分 $\mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta}$ 可能各取不同值，则可设定一个包含 $N$ 个参数的饱和模型。这也称为\term{最大模型}{maximal model}或\term{全模型}{full model}。
+
+如果部分观测具有相同的线性成分或协变量模式，即它们对应相同的因子水平组合，且在所有连续解释变量上取值相同，则称它们为\term{重复观测}{replicates}。
+此时，饱和模型可估计的最大参数个数等于可能不同的线性成分个数，它可能小于 $N$。
+
+一般地，设 $m$ 表示可估计的最大参数个数。设 $\boldsymbol{\beta}_{\mathrm{max}}$ 表示饱和模型的参数向量，$\mathbf{b}_{\mathrm{max}}$ 表示 $\boldsymbol{\beta}_{\mathrm{max}}$ 的极大似然估计量。在假定相同的分布和连接函数时，饱和模型在 $\mathbf{b}_{\mathrm{max}}$ 处求值的似然函数 $L(\mathbf{b}_{\mathrm{max}}; \mathbf{y})$ 将大于这些观测的任何其他似然函数，因为它对数据提供了最完整的描述。设 $L(\mathbf{b}; \mathbf{y})$ 表示所关注模型的似然函数最大值。于是，似然比
+\[
+  \lambda = \frac{L(\mathbf{b}_{\mathrm{max}}; \mathbf{y})}{L(\mathbf{b}; \mathbf{y})}
+\]
+提供了评估模型拟合优度的一种方式。在实践中，使用的是似然比的对数，即两个对数似然函数之差
+\[
+  \log \lambda = l(\mathbf{b}_{\mathrm{max}}; \mathbf{y}) - l(\mathbf{b}; \mathbf{y}).
+\]
+$\log \lambda$ 的取值较大，说明相对于饱和模型，所关注的模型对数据的描述较差。为确定 $\log \lambda$ 的拒绝域，我们需要它的抽样分布。
+
+在下一节中，我们将看到 $2 \log \lambda$ 服从卡方分布。因此，相比 $\log \lambda$，$2 \log \lambda$ 是更常用的统计量。Nelder 和 Wedderburn（1972）将其称为\term{偏差}{deviance}。

@@ -1,0 +1,78 @@
+\subsection{末次观测值结转插补的偏倚*}
+
+在 17.5 节中我们指出，末次观测值结转（LVCF）插补作出了一个很强且往往非常不切实际的假定，即脱落后的响应始终保持在脱落前最后一次观测到的取值不变。在本节\footnote{本节在一个简单设定下推导了 LVCF 潜在偏倚的公式，依据的是 Molenberghs 和 Verbeke（2005）第 27 章中的类似推导。}中，我们展示使用 LVCF 插补缺失值时可能产生的偏倚，并着重说明：在比较积极治疗与对照时，LVCF 未必会给出\emph{保守}的估计值。将 LVCF 用于积极治疗与对照的比较时，偏倚可能指向任一方向。本节内容略偏技术性，初读本章时可略过，不影响行文连贯。
+
+17.2 节介绍的 MCAR、MAR 和 NMAR 这三种机制只是对缺失数据建模的一种方法，尽管是最广泛使用的方法。还有另一种称为\term{模式混合模型}{pattern mixture models}的方法，在某些缺失数据情境下（尤其是在对脱落建模时）更易于理解和设定。简单来说，模式混合模型按缺失模式对数据分层，并在每一层内为数据假定不同的模型（例如，假定脱落的研究对象往往是对治疗反应不佳者）。为了研究 LVCF 插补的潜在偏倚，采用模式混合模型方法来确定可能产生何种偏倚更为简便。
+
+为了说明 LVCF 可能带来的偏倚，考虑一个简单的两组设计（例如积极治疗对比对照），对响应进行两次重复测量：一次在基线，另一次在随访结束时。若第 $i$ 个研究对象被分配至积极治疗组，则令 $\mathrm{trt}_i = 1$；若被分配至对照组，则令 $\mathrm{trt}_i = 0$。我们假定基线响应 $Y_{i1}$ 总是被观测到（对所有个体均有 $R_{i1} = 1$），而随访响应 $Y_{i2}$ 被观测到的概率在对照组中为 $\pi_0 = \Pr(R_{i2} = 1 \mid \mathrm{trt}_i = 0)$，在积极治疗组中为 $\pi_1 = \Pr(R_{i2} = 1 \mid \mathrm{trt}_i = 1)$。按研究对象是“脱落者”（$R_{i2} = 0$）还是“完成者”（$R_{i2} = 1$）进行分层后，可以为平均响应的变化设定两个饱和（或无约束）模型：
+\begin{align}
+  E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 0) &= \alpha_1 + \alpha_2\,\mathrm{trt}_i, \tag{17.4} \\
+  E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 1) &= \gamma_1 + \gamma_2\,\mathrm{trt}_i. \tag{17.5}
+\end{align}
+细心的读者想必已经意识到，如果不对缺失数据机制施加某些假定，就无法从可用数据中估计式 (17.4) 中的 $\alpha_1$ 和 $\alpha_2$，因为对于脱落者而言 $Y_{i2}$ 未被观测到。回顾 17.2 节可知，对于假定缺失数据机制为 MCAR 的特殊情形，$Y_i$（给定协变量时）的分布在由缺失模式界定的各个不同亚总体中是相同的。在这个例子中，只有两个亚总体，即“脱落者”和“完成者”。因此，在 MCAR 假定下，式 (17.4) 和式 (17.5) 中对 $k = 1, 2$ 有 $\gamma_k = \alpha_k$。
+
+在这样的研究设计中，分析的主要目标是比较两组从基线到随访期间的响应变化。具体而言，主要关注的参数可以表示为
+\begin{equation}
+  \delta = E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1) - E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0). \tag{17.6}
+\end{equation}
+注意，参数 $\delta$ 是用 $E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i)$ 而非 $E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2})$ 来表示的。我们只需将 $E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2})$ 对 $R_{i2}$ 的分布（给定处理组）求平均，即可得到 $E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i)$。具体而言，
+\begin{align*}
+  E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i) &= E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 0)\Pr(R_{i2} = 0 \mid \mathrm{trt}_i) \\
+  &\quad + E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 1)\Pr(R_{i2} = 1 \mid \mathrm{trt}_i).
+\end{align*}
+由式 (17.4) 和式 (17.5) 可得
+\begin{align*}
+  E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1) &= E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1, R_{i2} = 0)\Pr(R_{i2} = 0 \mid \mathrm{trt}_i = 1) \\
+  &\quad + E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1, R_{i2} = 1)\Pr(R_{i2} = 1 \mid \mathrm{trt}_i = 1) \\
+  &= E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1, R_{i2} = 0)(1 - \pi_1) \\
+  &\quad + E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 1, R_{i2} = 1)\pi_1 \\
+  &= (\alpha_1 + \alpha_2)(1 - \pi_1) + (\gamma_1 + \gamma_2)\pi_1.
+\end{align*}
+类似地，
+\begin{align*}
+  E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0) &= E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0, R_{i2} = 0)\Pr(R_{i2} = 0 \mid \mathrm{trt}_i = 0) \\
+  &\quad + E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0, R_{i2} = 1)\Pr(R_{i2} = 1 \mid \mathrm{trt}_i = 0) \\
+  &= E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0, R_{i2} = 0)(1 - \pi_0) \\
+  &\quad + E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i = 0, R_{i2} = 1)\pi_0 \\
+  &= \alpha_1(1 - \pi_0) + \gamma_1\pi_0.
+\end{align*}
+因此，
+\begin{align*}
+  \delta &= \{(\alpha_1 + \alpha_2)(1 - \pi_1) + (\gamma_1 + \gamma_2)\pi_1\} \\
+  &\quad - \{\alpha_1(1 - \pi_0) + \gamma_1\pi_0\} \\
+  &= \alpha_2 + (\pi_1 - \pi_0)(\gamma_1 - \alpha_1) + \pi_1(\gamma_2 - \alpha_2).
+\end{align*}
+
+接下来，我们考虑基于 LVCF 插补的分析所对应的目标参数。回顾可知，LVCF 分析假定 $E(Y_{i2} \mid \mathrm{trt}_i, R_{i2} = 0) = E(Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 0)$，也就是说，$E(Y_{i2} - Y_{i1} \mid \mathrm{trt}_i, R_{i2} = 0) = 0$。在这一假定下，可以证明 LVCF 分析的目标参数（记作 $\delta_{LVCF}$）为
+\[
+  \delta_{LVCF} = (\gamma_1 + \gamma_2)\pi_1 - \gamma_1\pi_0 = (\pi_1 - \pi_0)\gamma_1 + \pi_1\gamma_2.
+\]
+因此很清楚，$\delta_{LVCF} \neq \delta$，且一般而言，LVCF 分析会对主要关注的参数 $\delta$ 给出有偏估计。
+
+为了观察可能产生何种偏倚，考虑假定潜在缺失数据机制为 MCAR 的情形。在 MCAR 假定下，式 (17.4) 和式 (17.5) 中对 $k = 1, 2$ 有 $\gamma_k = \alpha_k$，$\delta$ 的表达式化简为 $\delta = \gamma_2 = \alpha_2$。然而，即使在 MCAR 假定下，LVCF 分析的目标参数仍为
+\[
+  \delta_{LVCF} = (\pi_1 - \pi_0)\gamma_1 + \pi_1\gamma_2 \neq \delta.
+\]
+因此，即使在 MCAR 下，LVCF 分析对 $\delta$ 给出的也是有偏估计。在 MCAR 下，LVCF 分析偏倚的大小和方向由下式给出：
+\[
+  (\delta_{LVCF} - \delta) = (\pi_1 - \pi_0)\gamma_1 - (1 - \pi_1)\gamma_2.
+\]
+为了表明偏倚可以指向任意方向（既可为正，也可为负），考虑 $\gamma_1 \neq 0$ 且 $\gamma_2 = 0$ 的情形。这对应于两个处理组的平均响应均相对于基线发生变化、但变化率相同的情形（即对变化模式不存在差异化的处理效应）。此时，取决于 $(\pi_1 - \pi_0)$ 和 $\gamma_1$ 的符号，偏倚可能指向任一方向。这凸显了在根本不存在处理效应（$\delta = \gamma_2 = 0$）的情况下，LVCF 分析仍可能产生表观上的处理效应，且既可能偏向积极治疗组，也可能偏向对照组。在假定缺失数据为 MAR 的情形下，同样可以推导出 LVCF 分析偏倚的表达式。在 MAR 下，偏倚的表达式略微复杂一些，但仍表明 LVCF 分析同样会给出有偏的处理比较，且偏倚可以朝任一方向起作用。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{MCAR 下 LVCF 也会造出处理效应}
+\supgraphic[0.95]{ch17-lvcf-bias.pdf}
+(a) 取 $\gamma_1=-4$、$\gamma_2=0$：两组完成者从基线到随访都平均下降 4，没有处理效应；脱落为 MCAR，对照组 80\%、处理组 50\% 的人完成随访。LVCF 把脱落者的随访值记成基线值，相当于把他们的变化记为 0，于是各组变化的 LVCF 均值是 $\pi_k\gamma_1$：对照组 $-3.2$，处理组 $-2.0$，凭空出现 1.2 的“处理效应”。(b) $\gamma_2=0$ 时偏倚为 $(\pi_1-\pi_0)\gamma_1$，方向由两组完成比例之差与共同变化的方向一起决定。响应随时间下降、处理组脱落又更多时，LVCF 偏向处理组。
+\end{supfig}
+
+概括而言，尽管 LVCF 是一种广泛使用的插补方法（尤其是在纵向临床试验中），但它对脱落后的响应作出了一个很强且往往非常不切实际的假定。正如我们所见，即使缺失可以假定为 MCAR，LVCF 也会给出有偏的处理比较，且偏倚可能指向任一方向。而且，由于这一偏倚，LVCF 分析在不存在处理效应时仍可能产生表观上的处理效应。相比之下，在 MCAR 下，几乎所有其他分析方法（包括完整病例分析）都是无偏的。因此，除非在极少数特殊情形下（例如，脱落是由于治愈或康复所致），否则我们不推荐使用 LVCF 作为处理脱落的方法。最后，我们指出，在本节所用的简单例子中，LVCF 恰好等价于“基线值结转”。因此，我们对 LVCF 的全部批评同样适用于“基线值结转”插补。
+
+\subsection{延伸阅读}
+
+关于纵向研究中处理脱落方法的有益讨论，可见 Heyting 等（1992）。Hogan 等（2004）的教程文章全面概述了在基于似然与半参数建模框架下调整脱落方法的较新进展，并通过两个完整算例说明了这些方法的应用。White 等（2011）提出了随机临床试验中“意向性治疗”分析的一个一般框架，该框架依赖于对缺失数据作出合理的假定，并将所有参与者纳入敏感性分析。
+
+在纵向临床试验中，“末次观测值结转”（LVCF）插补仍被广泛用于处理脱落；关于该方法及其变体（例如基线值结转）的批评，见 Ware（2003）、Cook 等（2004）、Molenberghs 等（2004）以及 Kenward 和 Molenberghs（2009）。17.6 节中对 LVCF 潜在偏倚的说明，依据的是 Molenberghs 和 Verbeke（2005）第 27 章中的类似推导。
+
+\paragraph{文献评注}
+
+Rubin（1976）建立了用于描述缺失过程对观测响应与未观测响应相依性假定的分类体系。Little 和 Rubin（2001）是缺失数据领域的权威教材，全面阐述了处理缺失数据方法的理论与应用；另见 Schafer（1997）、Tsiatis（2006）、Molenberghs 和 Kenward（2007）以及 Daniels 和 Hogan（2008）。Laird（1988）讨论了纵向研究中的缺失数据问题；另见 Little（1995）以及 Kenward 和 Molenberghs（1999）的综述文章。EM 算法是一种用于不完整数据 ML 估计的通用技术，Dempster 等（1977）的开创性论文对其作了讨论。最后，Hogan 和 Laird（1996）以及 Little 和 Yau（1996）讨论了随机临床试验中面向“意向性治疗”分析的缺失数据处理方法。

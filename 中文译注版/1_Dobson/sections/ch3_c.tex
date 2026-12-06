@@ -1,0 +1,106 @@
+\subsection{例子}
+
+\subsubsection{正态线性模型}
+
+广义线性模型最广为人知的特例是如下模型
+\[
+  \mathrm{E}(Y_i) = \mu_i = \mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}; \quad Y_i \sim \mathrm{N}(\mu_i, \sigma^2),
+\]
+其中 $Y_1, \ldots, Y_N$ 相互独立。这里的连接函数是恒等函数 $g(\mu_i) = \mu_i$。该模型通常写作如下形式
+\[
+  \mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \mathbf{e},
+\]
+其中 $\mathbf{e} = \begin{bmatrix} e_1 \\ \vdots \\ e_N \end{bmatrix}$，且各 $e_i$ 为独立同分布的随机变量，满足 $e_i \sim \mathrm{N}(0, \sigma^2)$（$i = 1, \ldots, N$）。
+
+在这种形式中，线性成分 $\boldsymbol{\mu} = \mathbf{X}\boldsymbol{\beta}$ 表示“信号”，而 $\mathbf{e}$ 表示“噪声”、随机变异或“误差”。多重回归、方差分析和协方差分析都属于这种形式。这些模型将在第 6 章讨论。
+
+\subsubsection{历史语言学}
+
+考虑一种源自另一种语言的语言；例如，现代希腊语源自古希腊语，而罗曼语族诸语言源自拉丁语。描述词汇演变的一个简单模型是：如果两种语言相隔时间 $t$，则它们在某一特定词义上拥有同源词的概率为 $e^{-\theta t}$，其中 $\theta$ 为参数（见图 3.1）。一般认为，许多常用词义对应的 $\theta$ 大致相同。在一份包含 $N$ 个不同常用词义的测试词表中，假设语言学家针对每个词义，判断两种语言中对应的词是否为同源词。我们可以构建一个广义线性模型来描述这一情形。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.5]{fig3-1.pdf} % book: Figure 3.1
+  \caption{历史语言学例子的示意图}
+\end{figure}
+
+按如下方式定义随机变量 $Y_1, \ldots, Y_N$：
+\[
+  Y_i = \begin{cases}
+    1 & \text{若两种语言对词义 } i \text{ 有同源词，} \\
+    0 & \text{若对应的词不同源。}
+  \end{cases}
+\]
+则
+\[
+  P(Y_i = 1) = e^{-\theta t} = \pi
+\]
+且
+\[
+  P(Y_i = 0) = 1 - e^{-\theta t} = 1 - \pi.
+\]
+这是 Bernoulli 分布 $\mathrm{B}(\pi)$ 的一个例子，该分布用于描述二分类随机变量的概率。它是二项分布 $\mathrm{Bin}(n, \pi)$ 在 $n = 1$ 时的特例，且 $\mathrm{E}(Y_i) = \pi$。在本例中，我们感兴趣的是参数 $\theta$ 而非 $\pi$，因此连接函数 $g$ 取为对数函数
+\[
+  g(\pi) = \log \pi = -\theta t,
+\]
+且 $g[\mathrm{E}(Y)]$ 关于参数 $\theta$ 呈线性。沿用前文的记号，有 $\mathbf{x}_i = [-t]$（对所有 $i$ 相同）以及 $\boldsymbol{\beta} = [\theta]$。
+
+\subsubsection{死亡率}
+
+对于规模庞大的人群，随机抽取一名个体在特定时刻死亡的概率很小。如果我们假定由非传染性疾病导致的死亡是相互独立的事件，那么人群中的死亡人数 $Y$ 可以用 Poisson 分布建模
+\[
+  f(y; \mu) = \frac{\mu^y e^{-\mu}}{y!},
+\]
+其中 $y$ 可取值 $0, 1, 2, \ldots$，而 $\mu = \mathrm{E}(Y)$ 是指定时间段（例如一年）内的期望死亡人数。
+
+参数 $\mu$ 取决于人口规模、观察期以及人群的各项特征（例如年龄、性别和病史）。例如，它可以建模为
+\[
+  \mathrm{E}(Y) = \mu = n\lambda(\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta}),
+\]
+其中 $n$ 是人口规模，$\lambda(\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta})$ 是每 100,000 人每年的死亡率（它取决于线性成分 $\mathbf{x}^{\mathrm{T}}\boldsymbol{\beta}$ 所描述的人群特征）。
+
+死亡率随年龄的变化，可以通过取相互独立的随机变量 $Y_1, \ldots, Y_N$ 表示相继各年龄组中发生的死亡人数来建模。例如，表 3.2 给出了冠心病死亡的年龄别数据。
+
+\begin{table}[htbp]
+  \centering
+  \caption{1991 年澳大利亚新南威尔士州亨特地区男性按 5 岁年龄组划分的冠心病死亡人数与人口规模} % book: Table 3.2
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    年龄组 & \multicolumn{1}{c}{死亡人数} & \multicolumn{1}{c}{人口规模} & \multicolumn{1}{c}{每 100,000 名男性年死亡率} \\
+    （岁） & \multicolumn{1}{c}{$y_i$} & \multicolumn{1}{c}{$n_i$} & \multicolumn{1}{c}{$y_i / n_i \times 100{,}000$} \\
+    \midrule
+    30--34 &  1 & 17,742 &   5.6 \\
+    35--39 &  5 & 16,554 &  30.2 \\
+    40--44 &  5 & 16,059 &  31.1 \\
+    45--49 & 12 & 13,083 &  91.7 \\
+    50--54 & 25 & 10,784 & 231.8 \\
+    55--59 & 38 &  9,645 & 394.0 \\
+    60--64 & 54 & 10,706 & 504.4 \\
+    65--69 & 65 &  9,933 & 654.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图 3.2 展示了死亡率 $y_i / n_i \times 100{,}000$ 如何随年龄增长。注意，纵轴采用了对数尺度。在这一尺度下，散点图近似呈线性，提示 $y_i / n_i$ 与年龄组 $i$ 之间的关联近似呈指数形式。因此，一个可能的模型为
+\[
+  \mathrm{E}(Y_i) = \mu_i = n_i e^{\theta i}; \quad Y_i \sim \mathrm{Po}(\mu_i),
+\]
+其中 $i = 1$ 对应 30--34 岁年龄组，$i = 2$ 对应 35--39 岁，……，$i = 8$ 对应 65--69 岁。
+
+\begin{figure}[htbp]
+  \centering
+  \origfig[0.55]{fig3-2.pdf} % book: Figure 3.2
+  \caption{每 100,000 名男性的死亡率（对数尺度）对年龄图}
+\end{figure}
+
+利用对数连接函数，该模型可以写作广义线性模型
+\[
+  g(\mu_i) = \log \mu_i = \log n_i + \theta i,
+\]
+其线性成分为 $\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}$，其中 $\mathbf{x}_i^{\mathrm{T}} = [\log n_i \;\; i]$，$\boldsymbol{\beta} = \begin{bmatrix} 1 \\ \theta \end{bmatrix}$。
+
+\begin{supfig}{表 3.2：原尺度上的死亡率和各年龄组人数}
+\supgraphic[0.95]{ch3-mortality.pdf}
+（a）表 3.2 的死亡率画在原尺度上，随年龄增长越升越快；图 3.2 取对数后，各点大致排成一条直线，所以模型用对数连接。（b）各年龄组的人数 $n_i$ 不同，年长的组人少，所以模型写的是期望死亡人数 $\mu_i=n_ie^{\theta i}$；取对数后 $\log n_i$ 是线性成分里系数固定为 1 的一项，这就是 $\boldsymbol{\beta}$ 的第一个元素为 1 的原因。
+\end{supfig}

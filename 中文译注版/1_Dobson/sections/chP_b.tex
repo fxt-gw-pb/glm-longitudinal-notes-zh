@@ -1,0 +1,46 @@
+  \item 如果使用了回归模型，就必须彻底检查其适当性。用直方图和散点图检查残差，以查找非线性、异方差性和离群值。使用 delta-beta 统计量和 Cook 距离检查强影响观测（见 6.2.7 节）。使用方差膨胀因子检查多重共线性（见 6.3.4 节）。
+
+  \item 保留数据管理与分析记录。在统计软件中通过“点选”下拉菜单生成的结果，不会准确记录所做的决策，因而难以复现分析。已有教材介绍如何为 Stata（Long，2009）和 R（Gandrud，2013）建立可重复工作流。
+
+  保留详尽完整的记录是良好的科研实践，因为这样在数月甚至数年后需要时，仍可重复或改进该分析。分析记录也可以更新后用于相关项目，或与同事共享。大多数统计软件包（如 Stata、SPSS 和 SAS）都支持编写语法代码。这些软件包都提供相应选项，可将所用的全部代码保存为日志。运行 R 的 RStudio 还包含使用 Rmarkdown 的选项，可将文字与分析结合起来生成完整报告。下面给出一个示例，其结果见图 P.3。
+
+\begin{RCode}[R markdown 示例代码]
+---
+title: "An R markdown example"
+author: "Dobson & Barnett"
+output: pdf_document
+---
+
+## R Markdown
+
+This simple example shows how text and code can be
+combined in R Markdown.
+
+Summary statistics for the cyclones data.
+```{r}
+library(dobson)
+summary(cyclones)
+```
+\end{RCode}
+
+  \begin{figure}[htbp]
+    \centering
+    \origfig{figP-3.pdf}   % book: Figure P.3
+    \caption{使用 R markdown 生成记录详尽的统计分析输出示例}
+  \end{figure}
+
+  保留原始数据同样是良好实践，因为这能让结果从头复现。建议同时保留“未经处理的”原始数据、可供分析的清洗后版本，以及将数据从原始版本转换为清洗后版本的代码。理想情况下，研究者应愿意与其他感兴趣的研究人员共享数据和代码；不过，如果共享数据涉及伦理或法律问题，这并非总是可行。
+
+  \item 使用\term{报告规范}{reporting guidelines}来撰写结果。报告规范说明了应当报告研究的哪些方面及原因，并附有应报告内容的核对清单（Simera 和 Altman，2013）。使用核对清单有助于确保纳入所有重要细节，这意味着结果更有可能得到正确解读并在实践中加以应用。针对随机对照试验（Moher 等，2001）等常见设计，以及多变量预测模型（Moons 等，2015）等更专门的设计，均有相应的报告规范。甚至还有关于报告小数位数的规范（Cole，2015）。
+
+  报告 \term{P 值}{p-values}时应给出实际数值，若 P 值高于常用的 0.05 阈值，不要写成“不显著”或“$p > 0.05$”。使用“不显著”意味着 P 值为 0.06 与 0.99 等同，而两者对原假设的支持程度截然不同（Sterne 等，2001）。极小的 P 值（例如 $1 \times 10^{-8}$）是个例外，可使用如 $< 0.001$ 这样合理的阈值来报告；不过在遗传学研究中，由于所检验的假设数量庞大，极小的 P 值通常也会精确报告。此外，应注意正确解释 P 值（见 12.1 节），因为 P 值经常被错误报告或误解（Goodman，2008）。
+
+  \item \textbf{持续职业发展。}了解统计学的最新进展有助于你持续掌握最佳方法。这可以通过加入统计学会、阅读相关期刊和书籍、参加会议或修读课程来实现，而且如今网上也有许多优质课程。
+\end{enumerate}
+
+\ifshowsup\needspace{12\baselineskip}\fi
+\begin{supfig}{后记 9 条建议在研究中的位置}
+\input{figures/sup/chP-workflow.tex}
+把 9 条建议按研究阶段排开：第 1、2 条在收集数据之前，第 3–5 条在正式分析之前，第 6–8 条在分析与报告阶段，第 9 条贯穿始终。
+\end{supfig}
+

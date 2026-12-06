@@ -1,0 +1,111 @@
+\section{引言}
+
+\subsection{背景}
+
+本书旨在向读者介绍广义线性模型；这类模型为许多常用统计技术提供了统一框架，也体现了统计建模的思想。
+
+本书假定读者对经典统计学的原理与方法有一定了解。尤其需要理解估计、抽样分布和假设检验的概念。读者还应具备使用 t 检验、方差分析、简单线性回归以及二维列联表卡方独立性检验的经验。此外，还需要一定的矩阵代数与微积分知识。
+
+读者还需要能够使用统计计算工具。目前许多统计程序、编程语言或软件包都可以完成本书讨论的分析。不过，它们往往针对每类分析采用不同的程序或过程，以致其中的统一结构并不明显。
+
+有些程序或语言具备与本书方法一致的过程，包括 \textbf{Stata}、\textbf{R}、\textbf{S-PLUS}、\textbf{SAS} 和 \textbf{Genstat}。第 13 至 14 章需要能够运行马尔可夫链蒙特卡罗方法的程序，本书采用 \textbf{WinBUGS}。这一清单并不完备，因为其他程序也在不断加入相应模块。
+
+此外，研读本书时，能使用可执行矩阵代数、求导和迭代计算的数学软件也会很有帮助。
+
+\subsection{范围}
+
+本书讨论的统计方法都涉及分析成组研究对象或物体上测量值之间的关系。例如，这些测量可以是男孩和女孩的身高或体重与年龄，也可以是不同生长条件下植物的产量。我们用\term{响应变量}{response}、\term{结局变量}{outcome}或\term{因变量}{dependent variable}指代随其他变量自由变动的测量，而后者称为\term{解释变量}{explanatory variables}、\term{预测变量}{predictor variables}或\term{自变量}{independent variables}——尽管最后一个术语有时容易引起误解。响应变量视为随机变量。解释变量通常当作非随机的测量值或观测值处理；例如，它们可能由试验设计固定。
+
+\begin{supnote}
+“自变量”（independent variable）中的“独立”，指它的取值由研究设计选定或被当作给定，并不是统计意义上的独立。多个解释变量之间往往彼此相关（例如年龄与体重），这个名称容易让人误以为它们相互独立。
+\end{supnote}
+
+响应变量和解释变量按以下尺度之一进行测量。
+\begin{enumerate}
+  \item \term{名义}{nominal}分类：例如红、绿、蓝；是、否、不知道、不适用。特别地，\term{二分类}{binary}、\term{二分}{dichotomous}或\term{二项}{binomial}变量只有两个类别：男、女；死亡、存活；光滑叶片、锯齿叶片。如果类别多于两个，这类变量称为\term{多分类}{polychotomous}、\term{多分}{polytomous}或\term{多项}{multinomial}变量。
+  \item \term{有序}{ordinal}分类，各类别之间存在某种自然顺序或等级排列：例如年轻、中年、年老；分组为 $\le 70$、71--90、91--110、111--130、$\ge 131$ mmHg 的舒张压。
+  \item \term{连续}{continuous}测量，观测值至少在理论上可落在连续区间上的任意位置：例如重量、长度或时间。这一尺度同时包含\term{区间尺度}{interval scale}和\term{比率尺度}{ratio scale}的测量——后者具有明确定义的零点。连续测量的一个特例是直至某特定事件发生所经历的时间，例如电子元件的失效；从已知起点算起的这段时间长度称为\term{失效时间}{failure time}。
+\end{enumerate}
+
+名义数据和有序数据有时称为\term{分类}{categorical}变量或\term{离散变量}{discrete variables}，通常记录每个类别中的观测数、\term{计数}{counts}或\term{频数}{frequencies}。连续数据则记录各个测量值。\term{定量}{quantitative}一词常用于按连续尺度测量的变量，而\term{定性}{qualitative}一词用于名义测量，有时也用于有序测量。定性解释变量称为\term{因子}{factor}，其各个类别称为该因子的\term{水平}{levels}。定量解释变量有时称为\term{协变量}{covariate}。
+
+统计分析方法取决于响应变量和解释变量的测量尺度。
+
+本书主要关注仅有\emph{一个响应变量}时适用的统计方法，而解释变量通常有多个。不同研究对象上测得的响应变量通常假定为统计独立的随机变量，但在第 11 章（讨论相关数据）及后续章节中取消了这一要求。表 1.1 列出了响应变量与解释变量在不同组合下的主要统计分析方法，以及阐述这些方法的对应章节。最后三章专门讨论贝叶斯方法，大幅拓展了这些分析。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同测量尺度下响应变量与解释变量的主要统计分析方法及本书对应章节。第 12--14 章从贝叶斯视角阐述了这些方法的推广。} % book: Table 1.1
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.0cm} Y Y}
+    \toprule
+    响应变量（章节） & 解释变量 & 方法 \\
+    \midrule
+    连续\newline（第 6 章） & 二分类 & t 检验 \\
+    \addlinespace[4pt]
+    & 名义，$>2$ 个类别 & 方差分析 \\
+    \addlinespace[4pt]
+    & 有序 & 方差分析 \\
+    \addlinespace[4pt]
+    & 连续 & 多重回归 \\
+    \addlinespace[4pt]
+    & 名义及部分连续 & 协方差分析 \\
+    \addlinespace[4pt]
+    & 分类及连续 & 多重回归 \\
+    \midrule
+    二分类\newline（第 7 章） & 分类 & 列联表\newline logistic 回归 \\
+    \addlinespace[4pt]
+    & 连续 & logistic、probit 及其他剂量-反应模型 \\
+    \addlinespace[4pt]
+    & 分类及连续 & logistic 回归 \\
+    \midrule
+    名义，$>2$ 个类别\newline（第 8、9 章） & 名义 & 列联表 \\
+    \addlinespace[4pt]
+    & 分类及连续 & 名义 logistic 回归 \\
+    \midrule
+    有序\newline（第 8 章） & 分类及连续 & 有序 logistic 回归 \\
+    \midrule
+    计数\newline（第 9 章） & 分类 & 对数线性模型 \\
+    \addlinespace[4pt]
+    & 分类及连续 & Poisson 回归 \\
+    \midrule
+    失效时间\newline（第 10 章） & 分类及连续 & 生存分析（参数方法） \\
+    \midrule
+    相关响应变量\newline（第 11 章） & 分类及连续 & 广义估计方程\newline 多层模型 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+本章概括全书用到的一部分统计理论。第 2 至 5 章涵盖其后各章共用的理论框架。后面的章节则侧重分析特定类型数据的方法。
+
+第 2 章阐述经典或频率学派统计建模的主要思想。建模过程包含四个步骤：
+\begin{enumerate}
+  \item 从两部分设定模型：关联响应变量与解释变量的方程，以及响应变量的概率分布。
+  \item 估计模型中固定但未知的参数。
+  \item 检查模型对实际数据的拟合程度。
+  \item 做出推断；例如，计算参数的置信区间并检验关于参数的假设。
+\end{enumerate}
+
+接下来的三章提供理论背景。第 3 章介绍\term{指数族}{exponential family of distributions}，包括正态分布、Poisson 分布和二项分布；同时也涵盖\term{广义线性模型}{generalized linear models}（由 Nelder 和 Wedderburn（1972）定义）。线性回归和许多其他模型都是广义线性模型的特例。第 4 章阐述经典估计与模型拟合的方法。
+
+第 5 章概述广义线性模型的频率学派统计推断方法。这些方法大多基于模型对数据的刻画程度。例如，做\term{假设检验}{hypothesis testing}时，先设定不同的备选模型（一个对应原假设，另一个对应更一般的假设），再计算衡量各模型“拟合优度”的检验统计量并加以比较。对应原假设的模型通常更简单；如果它对数据的拟合与更复杂模型大致相当，出于简约原则通常会优先选择它（即我们保留原假设）。
+
+第 6 章讨论\term{多重线性回归}{multiple linear regression}与\term{方差分析}{analysis of variance, ANOVA}。回归是将连续响应变量与多个连续解释变量（或预测变量）关联起来的标准方法。ANOVA 用于连续响应变量与分类或定性解释变量（因子）的情形；当至少有一个解释变量为连续变量时，则使用\term{协方差分析}{analysis of covariance, ANCOVA}。如今，对所有这类情形通常采用相同的计算工具。\term{多重回归}{multiple regression}或\term{一般线性模型}{general linear model}这两个术语涵盖了分析单个连续响应变量与多个解释变量的各类方法。第 6 章还包含一节关于\term{模型选择}{model selection}的内容，它同样适用于其他类型的广义线性模型。
+
+第 7 章介绍分析二分类响应数据的方法。最常用的是 \term{logistic 回归}{logistic regression}，用于对响应变量与多个解释变量（可为分类或连续变量）之间的关联建模。其中也讨论将响应变量与单一连续变量（剂量）关联起来的方法，包括 \term{probit 分析}{probit analysis}，该方法最初是为分析生物测定中的剂量-反应数据而开发的。logistic 回归已推广至响应变量具有多于两个名义类别的情形，即\term{名义、多项、多分或多分类 logistic 回归}{nominal, multinomial, polytomous or polychotomous logistic regression}，以及具有有序类别的情形，即\term{有序 logistic 回归}{ordinal logistic regression}。这些方法在第 8 章讨论。
+
+第 9 章讨论计数数据。这些计数既可以是展示在\term{列联表}{contingency table}中的频数，也可以是事件次数（例如交通事故数），后者需要结合某种“暴露”变量（例如机动车注册数或驾驶员行驶里程）来分析。建模方法基于如下假定：计数的分布至少可以近似地用 Poisson 分布描述。这些方法包括 \term{Poisson 回归}{Poisson regression}和\term{对数线性模型}{log-linear models}。
+
+分析失效时间数据的方法通常称为\term{生存分析}{survival analysis}。第 10 章介绍的参数方法可纳入广义线性模型框架，尽管为失效时间假定的概率分布未必属于指数族。
+
+广义线性模型已推广至响应变量为相关而非独立随机变量的情形。例如，当响应变量为同一研究对象上的\term{重复测量}{repeated measurements}，或为一组彼此关联的研究对象上的测量（如来自\term{整群抽样}{clustered sampling}）时，都可能出现这种情况。\term{广义估计方程}{generalized estimating equations, GEEs}方法正是为分析此类数据而发展的，其所用技术与广义线性模型相类似。第 11 章概述这一方法，同时介绍处理相关数据的另一种途径，即\term{多层建模}{multilevel modelling，医学统计中也称多水平模型}；在该方法中，部分参数视为随机变量，而非固定但未知的常数。多层建模同时涉及固定效应与随机效应（混合模型），并且与统计分析中的贝叶斯方法联系更为密切。
+
+第 12 章介绍贝叶斯分析的主要概念和方法。这一章概述了经典或频率学派方法与贝叶斯方法之间的关系，此外还介绍了用于拟合贝叶斯模型的软件 WinBUGS。
+
+贝叶斯模型通常采用计算密集型方法拟合，这类方法以借助随机数技术模拟的马尔可夫链为基础。第 13 章介绍这些方法。这一章利用前面章节中的若干例子，阐明 \term{马尔可夫链蒙特卡罗}{Markov chain Monte Carlo，MCMC}计算的机制，并展示其结果如何实现比经典方法丰富得多的统计推断。
+
+第 14 章包含前面章节引入的若干例子，并用贝叶斯分析重新求解。这些例子用于说明概念问题，并展示使用 WinBUGS 进行估计、模型拟合与模型比较的实际方法。
+
+最后是一篇后记，总结了应当始终遵循的良好统计实践原则，以应对困扰科学界的“\term{可重复性危机}{reproducibility crisis}”——每天都有各种“突破”见诸报道，最终却证明毫无用处或并不属实。
+
+McCullagh 和 Nelder（1989）、Aitkin 等（2005）以及 Myers 等（2010）的著作中讨论了广义线性模型的更多例子。此外，还有许多关于特定广义线性模型的著作，例如 Agresti（2007，2013）、Collett（2003，2014）、Diggle 等（2002）、Goldstein（2011）、Hilbe（2015）和 Hosmer 等（2013）。

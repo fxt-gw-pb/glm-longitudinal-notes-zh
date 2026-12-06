@@ -1,0 +1,72 @@
+式 (20.2) 给出的样本量公式也可以经变换，用于在给定样本量下确定检验 $\mathrm{H}_0$ 的效能，因为式 (20.2) 意味着
+\begin{equation}
+  Z_{(1-\gamma)} = \sqrt{\frac{N \pi (1 - \pi) \delta^2}{\sigma_\beta^2}} - Z_{(1-\alpha/2)}. \tag{20.3}
+\end{equation}
+因此，效能 $1 - \gamma$ 由 $\Phi\{Z_{(1-\gamma)}\}$ 给出，其中 $\Phi(\cdot)$ 表示标准正态累积分布函数。也就是说，可以由式 (20.3) 计算出 $Z_{(1-\gamma)}$ 的值，而效能由标准正态曲线下位于 $Z_{(1-\gamma)}$ 左侧的面积确定。例如，如果在某一给定样本量下 $Z_{(1-\gamma)} = 1.08$，那么预计效能为 0.86，对应于标准正态曲线下位于 1.08 左侧的面积。
+
+对于更一般的模型（例如二次趋势或时间的样条函数），对平均响应模型中其他系数作两组比较的样本量公式，可利用第一阶段模型的一般表述（见 8.4 节）导出：
+\[
+  Y_i = Z_i \beta_i + \epsilon_i,
+\]
+其中矩阵 $Z_i$ 规定了个体的响应如何随时间变化，$\beta_i$ 是个体特异回归系数的 $q \times 1$ 向量。于是，对于所关注的任意特定趋势，样本量公式中的方差 $\sigma_\beta^2$ 只需取如下矩阵的相应对角元素即可：
+\begin{align*}
+  \mathrm{Cov}(\widehat{\beta}_i) &= \sigma_\epsilon^2 (Z_i' Z_i)^{-1} + \mathrm{Cov}(\beta_i) \\
+  &= \sigma_\epsilon^2 (Z_i' Z_i)^{-1} + G.
+\end{align*}
+在我们前面的例子中，包含随机截距和随机斜率时，
+\begin{align*}
+  \mathrm{Cov}(\widehat{\beta}_i) &= \mathrm{Cov} \begin{pmatrix} \widehat{\beta}_{1i} \\ \widehat{\beta}_{2i} \end{pmatrix} \\
+  &= \sigma_\epsilon^2 \left[ \begin{pmatrix} 1, \ldots, 1 \\ t_1, \ldots, t_n \end{pmatrix} \begin{pmatrix} 1 & t_1 \\ \vdots & \vdots \\ 1 & t_n \end{pmatrix} \right]^{-1} + \begin{pmatrix} g_{11} & g_{12} \\ g_{21} & g_{22} \end{pmatrix},
+\end{align*}
+而 $\mathrm{Var}(\widehat{\beta}_{2i})$ 是这一 $2 \times 2$ 矩阵的右下对角元素（第 2 行第 2 列）。
+
+在缺乏关于随机斜率变异的任何信息时，式 (20.2) 和式 (20.3) 给出的简洁样本量与效能公式便无法使用。许多教科书以及用于样本量和效能计算的商业软件，所依赖的公式都假定纵向模型只包含随机变化的截距（或随机个体效应）。这意味着一个复合对称协方差矩阵，其方差随时间恒定，记为 $\mathrm{Var}(Y_{ij}) = \sigma_b^2 + \sigma_\epsilon^2$（其中 $\sigma_b^2$ 和 $\sigma_\epsilon^2$ 分别表示个体间方差和个体内方差），且成对重复测量之间的相关恒定，记为 $\rho$，其中
+\[
+  \rho = \mathrm{Corr}(Y_{ij}, Y_{ik}) = \frac{\sigma_b^2}{\sigma_b^2 + \sigma_\epsilon^2}.
+\]
+在作出斜率不存在个体间变异这一强假定（$g_{22} = 0$）后，便可使用式 (20.2) 给出的样本量公式，只需将其中的
+\[
+  \sigma_\beta^2 = \sigma_\epsilon^2 \left\{ \sum_{j=1}^n (t_j - \bar{t})^2 \right\}^{-1} + g_{22}
+\]
+替换为
+\[
+  \sigma_\beta^2 = \sigma_\epsilon^2 \left\{ \sum_{j=1}^n (t_j - \bar{t})^2 \right\}^{-1} = (1 - \rho)(\sigma_b^2 + \sigma_\epsilon^2) \left\{ \sum_{j=1}^n (t_j - \bar{t})^2 \right\}^{-1}.
+\]
+由此得到如下样本量公式：
+\begin{equation}
+  \begin{aligned}
+    N &= \frac{\{Z_{(1-\alpha/2)} + Z_{(1-\gamma)}\}^2 \sigma_\epsilon^2}{\pi(1 - \pi) \delta^2 \sum_{j=1}^n (t_j - \bar{t})^2} \\
+      &= \frac{\{Z_{(1-\alpha/2)} + Z_{(1-\gamma)}\}^2 (1 - \rho) \mathrm{Var}(Y_{ij})}{\pi(1 - \pi) \delta^2 \sum_{j=1}^n (t_j - \bar{t})^2};
+  \end{aligned} \tag{20.4}
+\end{equation}
+将式 (20.3) 中的 $\sigma_\beta^2$ 替换为上述表达式，即可得到类似的效能公式。这个简洁的样本量公式很有启发性，它说明了重复测量之间的相关如何影响样本量（以及效能）。由式 (20.4) 可以明显看出，$N$ 随着（正）相关 $\rho$ 的增大而减小。一般而言，在估计和比较响应随时间的\emph{变化}时，所需样本量会随着响应之间正相关程度的增大而减小。尽管式 (20.4) 给出的公式出现在许多讨论纵向研究设计中样本量（及效能）计算的教科书中，但我们必须提醒读者，使用式 (20.4) 可能会严重低估所需的样本量。也就是说，可以证明，如果实际成立的是更复杂的随机效应协方差结构（例如随机截距和随机斜率）或任意协方差矩阵，那么式 (20.4) 所基于的方差相等且相关相等（复合对称）假定总会低估预计样本量。
+
+最后，在本节结束之际我们指出，式 (20.2) 和式 (20.4) 给出的样本量公式，都是一个更一般公式的特例；该公式基于响应向量的对比或线性汇总统计量，记为
+\[
+  C_i = \sum_{j=1}^n a_j Y_{ij},
+\]
+其中 $a_j$（$j = 1, \ldots, n$）是一组已知权重，且
+\[
+  \delta = E(C_i \mid \mathrm{Group}_i = 1) - E(C_i \mid \mathrm{Group}_i = 2).
+\]
+例如，本节前面讨论过的第 $i$ 个研究对象斜率的普通最小二乘（OLS）估计量可表示为
+\[
+  C_i = \sum_{j=1}^n a_j Y_{ij}, \quad \text{其中 } a_j = \frac{(t_j - \bar{t})}{\sum_{j=1}^n (t_j - \bar{t})^2};
+\]
+其他权重选择可用于汇总随时间的二次趋势（例如多项式对比系数）、曲线下面积（AUC），或所有基线后测量的均值减去基线。例如，对于五次等间隔测量，二次时间趋势的一个汇总统计量由下式给出：
+\[
+  C_i = 2 \times Y_{i1} - 1 \times Y_{i2} - 2 \times Y_{i3} - 1 \times Y_{i4} + 2 \times Y_{i5},
+\]
+其中 $a_1 = 2,\, a_2 = -1,\, a_3 = -2,\, a_4 = -1,\, a_5 = 2$。类似地，所有基线后测量的均值减去基线的一个汇总统计量由下式给出：
+\[
+  C_i = -1 \times Y_{i1} + \frac{1}{4} \times (Y_{i2} + Y_{i3} + Y_{i4} + Y_{i5}), \; \left(\text{其中 } a_1 = -1,\; a_2 = a_3 = a_4 = a_5 = \frac{1}{4}\right).
+\]
+对于用来构造汇总统计量 $C_i$ 的任意权重选择，样本量均可由如下一般公式确定：
+\begin{equation}
+  N = \frac{\{Z_{(1-\alpha/2)} + Z_{(1-\gamma)}\}^2 \sigma_C^2}{\pi(1 - \pi) \delta^2}, \tag{20.5}
+\end{equation}
+其中此时
+\begin{equation}
+  \sigma_C^2 = \mathrm{Var}(C_i) = \sum_{j=1}^n \sum_{k=1}^n a_j \times a_k \times \sigma_{jk}, \tag{20.6}
+\end{equation}
+且 $\sigma_{jk} = \mathrm{Cov}(Y_{ij}, Y_{ik})$。这一公式可用于对任意汇总统计量（例如斜率、多项式对比、AUC 减去基线）作两组比较；此外，它允许响应之间存在更一般的协方差模式。在 20.3.3 节中，我们将使用这一公式来比较“时间平均”响应。

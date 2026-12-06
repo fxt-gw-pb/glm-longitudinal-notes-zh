@@ -1,0 +1,98 @@
+为了对边际闭经概率的 logistic 回归模型
+\[
+  \mathrm{logit}(\mu_{ij}) = \beta_1 + \beta_2 \mathrm{t}_{ij} + \beta_3 \mathrm{t}_{ij}^2 + \beta_4\,\mathrm{Dose}_i + \beta_5(\mathrm{t}_{ij} \times \mathrm{Dose}_i) + \beta_6(\mathrm{t}_{ij}^2 \times \mathrm{Dose}_i),
+\]
+进行 IPW-GEE 估计，需要在分析中纳入这些时点特异的权重。例如，这可以通过 SAS 中 \texttt{PROC GENMOD} 的 \texttt{WEIGHT} 语句，或 Stata 中 \texttt{glm} 命令的 \texttt{pweight} 选项来实现。然而，为了确保权重在 IPW-GEE 分析中得到恰当纳入，必须对响应之间的个体内关联作出“工作独立”假定。由于作出了“工作独立”假定，标准误基于“三明治”方差估计量计算。IPW-GEE 分析的结果列于表 18.7。与表 18.5 相同，结果以所拟合二次趋势模型在各个注射区间内分剂量组的估计闭经率表示。IPW-GEE 分析的结果与可用数据分析所得结果非常相似。闭经率的点估计值及其标准误均相近。IPW-GEE 分析给出的第四个注射区间处理组闭经率差值略低于可用数据分析所得的相应差值（分别为 4.9\% 与 5.5\%）。在假定脱落为随机脱落且脱落模型设定正确的前提下，IPW-GEE 分析的结果表明，在第二个和第三个注射区间内，接受较高剂量 DMPA 的女性闭经率显著更高，尽管这些差异在研究结束时趋于减小。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{逆概率加权把脱落者“补”回来}
+\supgraphic[0.98]{ch18-ipw-means.pdf}
+直接对观测值求各时点的闭经比例（不拟合二次趋势）。(a)(b) 表 18.6 显示，本期闭经的妇女下一期更容易脱落，只看留下的人会低估后期的闭经比例；用表 18.6 估计的权重加权后，第 12 个月两组的比例从 0.501、0.535 升到 0.518、0.564，与表 18.7 拟合模型的 0.521、0.570 接近。LVCF 把脱落者停在脱落前的状态，而闭经比例随时间上升，所以 LVCF 的比例最低。(c) 权重是“留存概率”连乘的倒数，越往后越大，最大 2.06，没有极端权重。
+\end{supfig}
+
+\begin{table}[htbp]
+  \centering
+  \caption{在两种不同脱落处理方法下采用 GEE 拟合二次趋势模型所得的估计边际闭经率：逆概率加权（IPW）GEE 与基于 logistic 回归的多重插补（MI）} % book: Table 18.7
+  \small
+  \setlength{\tabcolsep}{10pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    方法 & 时间 & 100 mg & 150 mg & 差值 & 标准误 & $Z$ \\
+    \midrule
+    IPW & 3 个月 & 0.183 & 0.200 & 0.017 & 0.023 & 0.73 \\
+        & 6 个月 & 0.276 & 0.361 & 0.084 & 0.026 & 3.29 \\
+        & 9 个月 & 0.393 & 0.496 & 0.104 & 0.031 & 3.34 \\
+        & 12 个月 & 0.521 & 0.570 & 0.049 & 0.037 & 1.33 \\
+    \addlinespace
+    MI  & 3 个月 & 0.183 & 0.199 & 0.016 & 0.026 & 0.60 \\
+        & 6 个月 & 0.276 & 0.365 & 0.089 & 0.026 & 3.43 \\
+        & 9 个月 & 0.391 & 0.504 & 0.113 & 0.030 & 3.82 \\
+        & 12 个月 & 0.518 & 0.579 & 0.061 & 0.033 & 1.85 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+最后，我们考虑采用多重插补处理脱落的闭经数据分析。由于响应为二分类，显式或隐式基于响应向量服从多元正态分布假定的插补方法都不具吸引力。相反，我们可以采用 logistic 回归插补。具体而言，我们考虑针对第二个至第四个时点的一系列 logistic 回归模型，假定每个时点上闭经的对数比值依赖于所有既往观测响应、剂量组及其交互作用。例如，第三个时点的模型为
+\begin{align*}
+  \mathrm{logit}\{\Pr(Y_{i3} = 1 \mid Y_{i1}, Y_{i2}, \mathrm{Dose}_i)\} &= \theta_1 + \theta_2\,\mathrm{Dose}_i + \theta_3 Y_{i1} + \theta_4 Y_{i2} \\
+  &\quad + \theta_5\,\mathrm{Dose}_i \times Y_{i1} + \theta_6\,\mathrm{Dose}_i \times Y_{i2}.
+\end{align*}
+对第二个至第四个时点的数据分别拟合三个单独的 logistic 回归模型。基于每个时点估计得到的模型参数，通过从其“后验分布”中随机抽取 logistic 回归参数，得到新的 logistic 回归模型。最后，以随机抽取的 logistic 回归参数确定闭经概率，从相应的 Bernoulli 分布中插补该时点缺失的二分类响应。对其余缺失值的 logistic 回归插补以类似方式继续进行，直至生成一个补全数据集。为了生成 25 次插补，将上述步骤重复 25 次，并将对这 25 个补全数据集进行分析所得的结果恰当合并。
+
+基于多重插补的分析结果（见表 18.7 下半部分）与可用数据分析所得结果（见表 18.5）相似；也与 IPW-GEE 分析所得结果相似。多重插补分析给出的第四个注射区间处理组闭经率差值略高于 IPW-GEE 分析所得的相应差值（分别为 6.1\% 与 4.9\%）。可用数据、IPW-GEE 与多重插补分析的估计值彼此吻合，这在一定程度上让人确信，处理组比较的主要结论对所采用的脱落处理方法并不十分敏感。多重插补分析的结果印证了先前的发现：在第二个和第三个注射区间内，接受较高剂量 DMPA 的女性闭经率显著更高，尽管这些差异在研究结束时趋于减小。
+
+\ifshowsup\needspace{18\baselineskip}\fi
+\begin{supfig}{五种方法下两剂量组闭经率之差}
+\supgraphic[0.98]{ch18-methods-forest.pdf}
+数字取自表 18.5 和表 18.7。可用数据、IPW-GEE 和多重插补三者在每个时点都很接近，完整病例分析只用 714 名完成者，第 3 个月的差值甚至反号。LVCF 的区间最窄，但这是把脱落者当作不再变化换来的，并不说明它更准确（17.5、17.6 节）。
+\end{supfig}
+
+\begin{rcheck}[R 复算：闭经数据的脱落处理（表 18.5--18.7）]
+用 \texttt{ala2e} 的 \texttt{amenorrhea} 数据：1151 名妇女，100 mg 组脱落 37.3\%，150 mg 组 38.6\%，各脱落时点的比例与正文一致。本章时间取 $\mathrm{t}=0,1,2,3$，模型含 Dose 主效应，与 14.7 节的模型不同。表 18.5 用第 13 章自写的交替 logistic 回归（\texttt{code/ch1213\_alr.R}，6 个非结构化对数比值比），闭经率的标准误用 delta 方法：三种方法的结果与原书一致，个别数字差 0.001（如完整病例 9 个月 100 mg 组为 0.368，原书 0.369）。表 18.6 的堆叠 logistic 回归逐位一致。表 18.7 的 IPW-GEE（工作独立，按妇女聚类的三明治标准误，权重当作已知）与原书一致，9 个月的差值为 0.1034，原书印 0.104。多重插补按正文的序贯 logistic 回归，参数从 $N(\widehat{\theta},\widehat{V})$ 抽取，共 25 套，四个时点的组间差为 0.017（0.023）、0.091（0.026）、0.111（0.030）、0.052（0.037），原书为 0.016（0.026）、0.089（0.026）、0.113（0.030）、0.061（0.033）。12 个月的差值小 0.009，约为标准误的四分之一；换随机种子重跑只变 0.001，差别可能来自插补模型的细节，例如 SAS 怎样抽取 $\theta$。
+\end{rcheck}
+
+\subsection{针对权重估计作调整的“三明治”方差估计量*}
+
+在前面几节中我们提到，IPW-GEE 中使用的权重并非已知，而必须由手头的数据估计得到。可以对基于“三明治”方差估计量所得的 $\widehat{\beta}$ 的常规标准误进行调整，以考虑 IPW-GEE 中权重的估计。事实上，这种调整一般会得到更小的标准误。在本节中，我们简要概述如何构造在 IPW-GEE 中针对权重估计进行调整的“三明治”方差估计量。\footnote{本节给出在 IPW-GEE 中针对权重估计调整“三明治”方差估计量的公式。本节内容略偏技术性，可略过而不影响行文连贯。}
+
+回顾一下，$\beta$ 的 IPW-GEE 估计量是以下加权估计方程的解：
+\[
+  S(\beta) = \sum_{i=1}^N S_i(\beta) = \sum_{i=1}^N D_i' V_i^{-1} W_i (Y_i - \mu_i) = 0.
+\]
+如果完全忽略 $W_i$ 中权重的估计，而假定 $W_i$ 固定且已知，那么“三明治”方差估计量的通常公式为
+\[
+  \mathrm{Cov}(\widehat{\beta}) = \left( \sum_{i=1}^N D_i' V_i^{-1} W_i D_i \right)^{-1} \left( \sum_{i=1}^N S_i(\beta) S_i'(\beta) \right) \left( \sum_{i=1}^N D_i' V_i^{-1} W_i D_i \right)^{-1}.
+\]
+
+在实际应用中，logistic 回归分析（或其他任意合适的模型）给出 $\theta$ 和各个 $\pi_{ij}$ 的估计值；因此，IPW-GEE 中实际使用的权重是\emph{估计}得到的，而非已知的。具体而言，$\theta$（以及各个 $\pi_{ij}$）的估计值，以及由此得到的权重 $w_{ij}$，可通过求解以下估计方程获得：
+\[
+  S(\theta) = \sum_{i=1}^N S_i(\theta) = \sum_{i=1}^N \sum_{j=2}^n R_{i,j-1} Z_{ij} (R_{ij} - \pi_{ij}) = 0.
+\]
+这些正是对“堆叠”数据集进行 logistic 回归分析的方程。这些估计方程的解给出 $\theta$ 和各个 $\pi_{ij}$ 的估计值；所需的权重 $w_{ij}$ 随后按如下方式估计：
+\[
+  \widehat{w}_{ij} = (\widehat{\pi}_{i1} \times \widehat{\pi}_{i2} \times \cdots \times \widehat{\pi}_{ij})^{-1}.
+\]
+
+接着使用\emph{估计}权重（记作 $W_i(\widehat{\theta})$）求得 $\beta$ 的 IPW-GEE 估计值。在大样本下，所得的 IPW-GEE 估计量服从多元正态分布，均值为 $\beta$，其协方差估计量由\emph{调整后}的“三明治”方差估计量（针对权重估计进行调整）给出：
+\[
+  \mathrm{Cov}(\widehat{\beta}) = \left( \sum_{i=1}^N D_i' V_i^{-1} W_i(\widehat{\theta}) D_i \right)^{-1} \left( \sum_{i=1}^N S_i^*(\beta, \theta) S_i^{*\prime}(\beta, \theta) \right) \left( \sum_{i=1}^N D_i' V_i^{-1} W_i(\widehat{\theta}) D_i \right)^{-1},
+\]
+其中
+\[
+  S_i^*(\beta, \theta) = S_i(\beta) - \left( \sum_{i=1}^N S_i(\beta) S_i'(\theta) \right) \left( \sum_{i=1}^N S_i(\theta) S_i'(\theta) \right)^{-1} S_i(\theta).
+\]
+
+注意，$S_i^*(\beta, \theta)$ 是将 $S_i(\beta)$ 对 $S_i(\theta)$ 作多元线性回归所得的残差。在“三明治”方差估计量的“肉”（或中心部分）中用 $S_i^*(\beta, \theta)$ 替换 $S_i(\beta)$，就针对权重估计对 IPW-GEE 方法中 $\widehat{\beta}$ 的标准误作出了恰当调整。此外，由于 $S_i^*(\beta, \theta)$ 按定义是残差，这一“三明治”方差估计量的“肉”中的“残差平方和”必然小于（或等于）常规“三明治”方差估计量中基于 $S_i(\beta)$ 的相应“平方和”。这一“平方和”论证有助于解释为何\emph{调整后}的“三明治”方差估计量会给出更小的 $\widehat{\beta}$ 标准误。
+
+\begin{supderiv}[补充推导：$S_i^*$ 为什么是 $S_i(\beta)$ 对 $S_i(\theta)$ 回归的残差]
+记 $A=\sum_i D_i'V_i^{-1}W_iD_i$，$H=\sum_i\partial S_i(\beta)/\partial\theta'$（$S_i(\beta)$ 通过权重依赖 $\theta$）。在真值处把两组估计方程同时展开：
+\[
+\widehat{\beta}-\beta\approx A^{-1}\Bigl\{\sum_i S_i(\beta)+H(\widehat{\theta}-\theta)\Bigr\},\qquad
+\widehat{\theta}-\theta\approx\Bigl\{\sum_i S_i(\theta)S_i'(\theta)\Bigr\}^{-1}\sum_i S_i(\theta),
+\]
+后一式是 logistic 回归似然的通常近似。脱落模型正确时，对每个 $\theta$ 都有 $E_\theta\{S_i(\beta)\}=0$（权重也按同一个 $\theta$ 计算，$1/\pi$ 正好抵消留存概率 $\pi$）。对 $\theta$ 求导，得 $E\{\partial S_i(\beta)/\partial\theta'\}=-E\{S_i(\beta)S_i'(\theta)\}$，即 $H\approx-\sum_i S_i(\beta)S_i'(\theta)$。代入前一式：
+\[
+\widehat{\beta}-\beta\approx A^{-1}\sum_i\Bigl[S_i(\beta)-\Bigl\{\sum_k S_k(\beta)S_k'(\theta)\Bigr\}\Bigl\{\sum_k S_k(\theta)S_k'(\theta)\Bigr\}^{-1}S_i(\theta)\Bigr]=A^{-1}\sum_i S_i^*(\beta,\theta),
+\]
+于是 $\mathrm{Cov}(\widehat{\beta})\approx A^{-1}\bigl(\sum_i S_i^*S_i^{*\prime}\bigr)A^{-1}$，就是正文的公式。$S_i(\beta)$ 中能由 $S_i(\theta)$ 线性预测的部分，来自“谁碰巧留在研究中”的随机性，用 $\widehat{\theta}$ 估计权重时已被吸收。闭经数据的 R 复算：直接用数值导数 $H$ 与用正文的投影公式，结果几乎相同。Dose$\times\mathrm{t}$ 系数的标准误从 0.1908 降到 0.1902，12 个月组间差的标准误从 0.0370 降到 0.0357。本例调整很小，表 18.7 的标准误与权重当作已知时的复算值一致。
+\end{supderiv}

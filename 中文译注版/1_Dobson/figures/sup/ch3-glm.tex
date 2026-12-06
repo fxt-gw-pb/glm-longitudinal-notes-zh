@@ -1,0 +1,32 @@
+% 广义线性模型的三个组成部分（3.4 节）。在 supfig 框内 \input。
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,fill=white},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=center,text=black!75}]
+\node[md] (x) at (0,0) {\textbf{2.} 解释变量和参数\\ $\mathbf{x}_i$，$\boldsymbol{\beta}$};
+\node[md] (lin) at (3.9,0) {线性成分\\ $\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}$};
+\node[md] (mu) at (9.3,0) {期望\\ $\mu_i=\mathrm{E}(Y_i)$};
+\node[md] (y) at (13.7,0) {\textbf{1.} 响应变量 $Y_i$ 服从\\ 指数族分布（典则形式），\\ 所有 $Y_i$ 是同一种分布};
+\draw[ar] (x) -- (lin);
+\draw[{Stealth[length=4pt]}-{Stealth[length=4pt]},black!70,thick] (lin) -- (mu)
+  node[lb,midway,above=3pt] {\textbf{3.} 连接函数 $g$}
+  node[lb,midway,below=3pt] {$g(\mu_i)=\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}$};
+\draw[ar] (mu) -- (y);
+\end{tikzpicture}}
+\end{center}
+\vspace{2pt}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llll@{}}
+\toprule
+3.5 节的例子 & $Y_i$ 的分布 & 连接函数 & 线性成分 \\
+\midrule
+正态线性模型（3.5.1） & $\mathrm{N}(\mu_i,\sigma^2)$ & 恒等：$g(\mu_i)=\mu_i$ & $\mathbf{x}_i^{\mathrm{T}}\boldsymbol{\beta}$ \\
+历史语言学（3.5.2） & $\mathrm{B}(\pi)$ & 对数：$g(\pi)=\log\pi$ & $-\theta t$ \\
+死亡率（3.5.3） & $\mathrm{Po}(\mu_i)$ & 对数：$g(\mu_i)=\log\mu_i$ & $\log n_i+\theta i$ \\
+\bottomrule
+\end{tabular}
+\end{center}

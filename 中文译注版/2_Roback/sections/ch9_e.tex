@@ -1,0 +1,163 @@
+\subsubsection{对时间的其他趋势建模}
+
+虽然对随时间变化的线性趋势建模通常能较好地近似现实，但这绝不是为时间效应建模的唯一方式。另一种做法是对时间的二次效应建模，即同时加入时间项与时间的平方项。通常，为降低时间效应中线性成分与二次成分之间的相关，往往先对时间变量作中心化；我们已经以 2008 年为基准作了“中心化”。将模型 B 修改为\term{无条件二次增长模型}{unconditional quadratic growth model}，其形式如下：
+\begin{itemize}
+  \item 第 1 层：
+  \[
+  Y_{ij} = a_{i} + b_{i}\textrm{Year08}_{ij} + c_{i}\textrm{Year08}^{2}_{ij} + \epsilon_{ij}
+  \]
+  \item 第 2 层：
+  \begin{align*}
+  a_{i} & = \alpha_{0} + u_{i} \\
+  b_{i} & = \beta_{0} + v_{i} \\
+  c_{i} & = \gamma_{0} + w_{i}
+  \end{align*}
+\end{itemize}
+其中 $\epsilon_{ij} \sim N(0,\sigma^2)$，且
+\[
+\left[ \begin{array}{c}
+  u_{i} \\ v_{i} \\ w_{i}
+\end{array} \right] \sim N \left( \left[
+\begin{array}{c}
+  0 \\ 0 \\ 0
+\end{array} \right], \left[
+\begin{array}{ccc}
+  \sigma_{u}^{2} & & \\
+  \sigma_{uv} & \sigma_{v}^{2} & \\
+  \sigma_{uw} & \sigma_{vw} & \sigma_{w}^{2}
+\end{array} \right] \right) .
+\]
+
+由于在第 1 层新增了表示二次效应的项，现在第 2 层有 3 个方程，以及 6 个方差成分（3 个方差项和 3 个协方差项）。然而，每所学校最多只有 3 个观测，我们没有足够的数据在第 2 层拟合 3 个都带误差项的方程。相反，我们可以用更少的方差成分来为时间的二次效应建模——例如，只在第 2 层的截距方程中加入误差项：
+\begin{align*}
+a_{i} & = \alpha_{0} + u_{i} \\
+b_{i} & = \beta_{0} \\
+c_{i} & = \gamma_{0}
+\end{align*}
+其中 $u_{i} \sim N(0,\sigma^2_u)$。这类模型在实际中经常使用——它们允许每所学校在测验成绩上有各自独立的总体效应，同时尽可能减少需要估计的参数。权衡之处在于，这个模型不允许线性效应和二次效应因学校而异，但若每所学校没有更多观测，我们几乎别无选择。于是，利用复合模型设定，可以对 MCA-II 测验数据拟合每所学校带有随机截距的无条件二次增长模型：
+
+\begin{RCode}[R]
+# 对二次时间趋势建模
+model.b2 <- lmer(MathAvgScore~ yearc + yearc2 + (1|schoolid),
+  REML=T, data=chart.long)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev.
+##  schoolid (Intercept) 43.05    6.56
+##  Residual              8.52    2.92
+
+##  Number of Level Two groups =  618
+
+##             Estimate Std. Error  t value
+## (Intercept)  651.942    0.29229 2230.448
+## yearc          1.270    0.08758   14.501
+## yearc2         1.068    0.15046    7.101
+
+##  AIC =  10308 ;  BIC =  10335
+\end{RCode}
+
+从这段输出中，我们看到二次效应为正且显著（$t = 7.1$），在这里表明 2009 年至 2010 年间测验成绩的增幅大于 2008 年至 2009 年间。根据 AIC 和 BIC 值，二次增长模型优于第 2 层仅含随机截距的线性增长模型（AIC：10308 对 10354；BIC：10335 对 10375）。
+
+另一种常用于对时间效应建模的方法是\term{分段线性模型}{piecewise linear model}。在这个模型中，将研究的整个时间跨度划分为两段或更多段，每一段各用一条单独的斜率刻画时间与响应之间的关系。在我们的案例研究中，只有一种分段方案——分别为 2008--09 年和 2009--10 年拟合各自的斜率。由于只有 3 个时间点，构造分段线性模型显得有些简化，但这一思路可以推广到每段超过两年的情形。
+
+按 AIC 和 BIC 度量，该模型的表现与二次增长模型十分相近，固定效应估计值所揭示的规律也十分相近。2008 年至 2009 年间数学成绩的平均年增幅为 0.2 分，而 2009 年至 2010 年间为 2.3 分。
+
+尽管二次增长模型和分段线性模型在我们这三年时间窗口的数据上表现良好，但在本章余下部分，我们仍将继续采用线性增长假定。线性模型不仅更容易解释和说明，而且对于 2010 年之后的年份，它或许也是更合理的假定。预测未来表现时，假定某一年陡峭的上升或非线性上升会持续下去，比使用两年间的平均增幅更具风险。
+
+\subsection{逐步构建最终模型}
+
+\subsubsection{学校类型的未控制效应}
+
+首先，我们可以考察各学校的增长参数（截距和斜率）是否因学校类型而存在显著差异。从建模的角度来看，我们建立一个由两个第 2 层模型组成的方程组：
+\begin{align*}
+a_{i} & = \alpha_{0} + \alpha_{1}\textrm{Charter}_i + u_{i} \\
+b_{i} & = \beta_{0} + \beta_{1}\textrm{Charter}_i + v_{i}
+\end{align*}
+其中，若学校 $i$ 是特许学校，则 $\textrm{Charter}_i = 1$；若学校 $i$ 是非特许公立学校，则 $\textrm{Charter}_i = 0$。此外，假定第 2 层的误差项服从多元正态分布：
+\[
+\left[ \begin{array}{c}
+  u_{i} \\ v_{i}
+\end{array} \right] \sim N \left( \left[
+\begin{array}{c}
+  0 \\ 0
+\end{array} \right], \left[
+\begin{array}{cc}
+  \sigma_{u}^{2} & \\
+  \sigma_{uv} & \sigma_{v}^{2}
+\end{array} \right] \right) .
+\]
+
+对于学校类型这样的第 2 层二分类预测变量，我们可以分别写出非特许公立学校和特许学校的第 2 层模型形式。
+\begin{itemize}
+  \item 公立学校
+  \begin{align*}
+  a_{i} & = \alpha_{0} + u_{i} \\
+  b_{i} & = \beta_{0} + v_{i},
+  \end{align*}
+  \item 特许学校
+  \begin{align*}
+  a_{i} & = (\alpha_{0} + \alpha_{1}) + u_{i} \\
+  b_{i} & = (\beta_{0} + \beta_{1}) + v_{i}
+  \end{align*}
+\end{itemize}
+
+以这种方式写出第 2 层模型，有助于我们解释两层模型中的模型参数。我们可以利用统计软件（例如 R 中 \texttt{lme4} 包的 \texttt{lmer()} 函数），基于这 1733 个观测得到参数估计值，但需先将第 1 层和第 2 层模型转化为固定效应与随机效应分离的复合模型（模型 C）：
+\begin{align*}
+Y_{ij} & = a_{i} + b_{i}\textrm{Year08}_{ij} + \epsilon_{ij} \\
+       & = (\alpha_{0} + \alpha_{1}\textrm{Charter}_i + u_{i}) + (\beta_{0} + \beta_{1}\textrm{Charter}_i + v_{i})\textrm{Year08}_{ij} + \epsilon_{ij} \\
+       & = [\alpha_{0} + \beta_{0}\textrm{Year08}_{ij} + \alpha_{1}\textrm{Charter}_i + \beta_{1}\textrm{Charter}_i\textrm{Year08}_{ij}] + \\
+       & \quad [u_{i} + v_{i}\textrm{Year08}_{ij} + \epsilon_{ij}]
+\end{align*}
+
+\begin{RCode}[R]
+#模型 C（学校类型对截距和斜率的未控制效应）
+model.c <- lmer(MathAvgScore~ charter + year08 +
+  charter:year08 + (year08|schoolid),
+  REML=T, data=chart.long)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups   Name        Variance Std.Dev. Corr
+##  schoolid (Intercept) 35.832   5.986
+##           year08       0.131   0.362    0.88
+##  Residual              8.784   2.964
+
+##  Number of Level Two groups =  618
+
+##                Estimate Std. Error  t value
+## (Intercept)    652.0584    0.28449 2291.996
+## charter         -6.0184    0.86562   -6.953
+## year08           1.1971    0.09427   12.698
+## charter:year08   0.8557    0.31430    2.723
+
+##  AIC =  10308 ;  BIC =  10351
+\end{RCode}
+
+有了这些参数估计值，我们就可以给出具体解释：
+\begin{itemize}
+  \item 固定效应：
+  \begin{itemize}
+    \item $\hat{\alpha}_{0} = 652.1$。非特许公立学校 2008 年的估计平均测验成绩为 652.1。
+    \item $\hat{\alpha}_{1} = -6.02$。特许学校 2008 年的估计测验成绩比非特许公立学校低 6.02 分。
+    \item $\hat{\beta}_{0} = 1.20$。非特许公立学校的测验成绩估计平均每年提高 1.20 分。
+    \item $\hat{\beta}_{1} = 0.86$。在三年观察期内，特许学校的测验成绩估计平均每年提高 2.06 分，比非特许公立学校的平均年增幅高 0.86 分。
+  \end{itemize}
+  \item 方差成分：
+  \begin{itemize}
+    \item $\hat{\sigma}_u = 5.99$。在控制学校类型后，2008 年测验成绩的估计标准差为 5.99 分。
+    \item $\hat{\sigma}_v = 0.36$。在控制学校类型后，三年观察期内测验成绩年变化量的估计标准差为 0.36 分。
+    \item $\hat{\rho}_{uv} = 0.88$。在控制学校类型后，2008 年测验成绩与测验成绩年变化量之间的估计相关系数为 0.88。
+    \item $\hat{\sigma} = 2.96$。个体增长曲线残差的估计标准差为 2.96 分。
+  \end{itemize}
+\end{itemize}
+
+根据 R 报告的 $t$ 值，\texttt{year08} 和 \texttt{charter} 的效应似乎都具有统计显著性，而且也有显著证据表明 \texttt{year08} 与 \texttt{charter} 之间存在交互作用。2008 年公立学校的平均数学成绩显著更高，而在 2008 年至 2010 年间，特许学校的成绩提升显著更大（尽管到 2010 年，特许学校的平均成绩仍落后于公立学校，如图 9.18 对模型 B 和模型 C 的图形比较所示）。根据伪 $R^2$ 值，在无条件增长模型中加入特许学校指示变量后，2008 年数学成绩中未解释的校间变异减少了 9.2\%，而年提升幅度的未解释变异实际上略有增加。显然，引入一个额外的预测变量反而\emph{减少}所解释的测验成绩变异量，这并不合常理，但这正是 8.7.2 节所讨论的伪 $R^2$ 值局限性的一个例子。
+
+\begin{rcheck}[R 复算：伪 $R^2$ 按方差计算]
+8.7.2 节和 9.5.2 节的伪 $R^2$ 都用方差成分计算。模型 B 的 $\hat\sigma_u^2=39.441$，模型 C 的 $\hat\sigma_u^2=35.832$，所以截距的伪 $R^2=(39.441-35.832)/39.441=0.092$。原书写的 4.7\% 是用标准差算的：$(6.280-5.986)/6.280=0.047$。正文已改为 9.2\%。斜率方差从 0.111 增至 0.131，伪 $R^2$ 为 $-0.19$，这一点两种算法结论相同。9.6.2 节模型 D 的 27\% 是同样的问题，按方差应为 47\%。
+\end{rcheck}
+
+\begin{figure}[htbp]
+  \centering
+  \origfig{fig9-18.pdf}   % book: Figure 9.18
+  \caption{模型 B 和模型 C 的拟合增长曲线。}
+\end{figure}

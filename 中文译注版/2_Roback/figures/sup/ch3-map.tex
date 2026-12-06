@@ -1,0 +1,37 @@
+% 第 3 章各分布之间的关系。在 supfig 框内 \input。
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,x=0.95cm,
+  d/.style={draw=black!55,rounded corners=1.5pt,inner sep=2.5pt,align=center,fill=white,minimum width=2.1cm,font=\small},
+  ar/.style={-{Stealth[length=4pt]},black!70},
+  lb/.style={font=\footnotesize,align=center,text=black!75}]
+% 离散
+\node[font=\bfseries\small] at (0,1.0) {离散（计数）};
+\node[d] (bern) at (0,0) {Bernoulli($p$)};
+\node[d] (hyp) at (-3.3,0) {Hypergeometric};
+\node[d] (bin) at (-1.9,-2.2) {Binomial($n,p$)};
+\node[d] (geo) at (1.9,-2.2) {Geometric($p$)};
+\node[d] (poi) at (-1.9,-4.2) {Poisson($\lambda$)};
+\node[d] (nb) at (1.9,-4.2) {Neg.\ Binomial($r,p$)};
+\draw[ar] (bern) -- (bin); \node[lb] at (-1.8,-1.0) {$n$ 次试验\\的成功数};
+\draw[ar] (bern) -- (geo); \node[lb] at (2.15,-0.85) {第 1 次成功\\前的失败数};
+\draw[ar] (hyp) -- (bin); \node[lb] at (-3.75,-1.15) {总体很大时\\接近};
+\draw[ar] (geo) -- (nb) node[lb,midway,right] {第 $r$ 次成功\\前的失败数};
+\draw[ar] (bin) -- (poi) node[lb,midway,left] {$n$ 大、$p$ 小\\$np=\lambda$};
+% 连续
+\node[font=\bfseries\small] at (5.6,1.0) {连续};
+\node[d] (beta) at (5.6,0) {Beta($\alpha,\beta$)\\{\footnotesize 取值在 0 与 1 之间}};
+\node[d] (exp) at (5.6,-2.2) {Exponential($\lambda$)};
+\node[d] (gam) at (5.6,-4.2) {Gamma($r,\lambda$)};
+\draw[ar] (exp) -- (gam) node[lb,midway,right] {到第 $r$ 个\\事件};
+\draw[ar,dashed] (poi.south) -- ++(0,-0.55) -| node[lb,pos=0.25,below] {同一个 Poisson 过程：数单位时间内的事件 → Poisson；等第 1 个事件 → Exponential} (3.95,-2.2) -- (exp.west);
+% 检验用
+\node[font=\bfseries\small] at (9.4,1.0) {检验用};
+\node[d] (nor) at (9.4,0) {Normal($\mu,\sigma$)};
+\node[d] (chi) at (9.4,-2.2) {$\chi^2(k)$\\{\footnotesize 即 Gamma($k/2,\,1/2$)}};
+\node[d,minimum width=1.2cm] (t) at (8.65,-4.2) {$t(k)$};
+\node[d,minimum width=1.2cm] (F) at (10.15,-4.2) {$F$};
+\draw[ar] (nor) -- (chi) node[lb,midway,right] {平方和};
+\draw[ar] (chi) -- (t); \draw[ar] (chi) -- (F);
+\end{tikzpicture}}
+\end{center}

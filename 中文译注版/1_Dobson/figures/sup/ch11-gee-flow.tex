@@ -1,0 +1,20 @@
+% GEE 的迭代求解（11.4 节）。在 supfig 框内 \input。
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVerm}{HTML}{D55E00}\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiGreen}{HTML}{009E73}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  md/.style={draw=black!55,rounded corners=1.5pt,inner sep=4pt,align=center,fill=white,text width=3.3cm,minimum height=1.35cm},
+  ar/.style={-{Stealth[length=4pt]},black!70,thick},
+  lb/.style={font=\footnotesize,align=center,text=black!75}]
+\node[md] (init) at (0,0) {开始：取 $\mathbf{R}_i=\mathbf{I}$，$\phi=1$\\（相当于假定独立）};
+\node[md] (solve) at (4.3,0) {解式 (11.12)，\\得 $\widehat{\boldsymbol{\beta}}$};
+\node[md] (res) at (8.6,0) {算拟合值 $\widehat{\boldsymbol{\mu}}_i$\\ 和残差 $\mathbf{y}_i-\widehat{\boldsymbol{\mu}}_i$};
+\node[md,text width=3.7cm] (est) at (12.9,0) {由残差估计 $\mathbf{A}_i$、$\mathbf{R}_i$ 的参数和 $\phi$，\\ 更新 $\mathbf{V}_i=\mathbf{A}_i^{1/2}\mathbf{R}_i\mathbf{A}_i^{1/2}\phi$};
+\node[md,text width=4.6cm,draw=oiBlue,thick] (stop) at (8.6,-2.4) {收敛后：用三明治估计量\\ $\mathbf{V}_s(\widehat{\boldsymbol{\beta}})=\mathfrak{I}^{-1}\mathbf{C}\,\mathfrak{I}^{-1}$ 算标准误，\\用 Wald 统计量作推断};
+\draw[ar] (init) -- (solve);
+\draw[ar] (solve) -- (res);
+\draw[ar] (res) -- (est);
+\draw[ar] (est.north) -- ++(0,0.7) -| (solve.north) node[lb,pos=0.25,above] {未收敛：用新的 $\mathbf{V}_i$ 再解式 (11.12)};
+\draw[ar] (est.south) |- (stop.east) node[lb,pos=0.25,right] {$\widehat{\boldsymbol{\beta}}$ 不再变化};
+\end{tikzpicture}}
+\end{center}

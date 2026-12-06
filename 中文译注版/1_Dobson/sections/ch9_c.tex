@@ -1,0 +1,178 @@
+\subsection{列联表示例}
+
+在为列联表汇总的频数数据设定对数线性模型之前，考虑研究设计会如何决定数据所受的约束十分重要。研究设计也会影响用来描述数据的概率模型选择。下面三个例子将说明这些问题。
+
+\subsubsection{例：恶性黑色素瘤的横断面研究}
+
+这些数据来自一项针对恶性黑色素瘤（一种皮肤癌）患者的横断面研究（Roberts 等，1981）。研究对 $n = 400$ 名患者的样本记录了肿瘤部位和组织学类型。数据为肿瘤类型与部位每种组合对应的患者人数，见表 9.4。
+
+\begin{table}[htbp]
+  \centering
+  \caption{恶性黑色素瘤：肿瘤类型与部位的频数（Roberts 等，1981）} % book: Table 9.4
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{3}{c}{部位} & \\
+    \cmidrule(lr){2-4}
+    肿瘤类型 & 头颈部 & 躯干 & 四肢 & 合计 \\
+    \midrule
+    Hutchinson 黑色素雀斑 & 22 & 2 & 10 & 34 \\
+    浅表扩散型黑色素瘤 & 16 & 54 & 115 & 185 \\
+    结节型 & 19 & 33 & 73 & 125 \\
+    未定型 & 11 & 17 & 28 & 56 \\
+    \midrule
+    合计 & 68 & 106 & 226 & 400 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+关注的问题是肿瘤类型与部位之间是否存在关联。表 9.5 将数据展示为行合计与列合计的百分比。看来 Hutchinson 黑色素雀斑在头颈部更为常见，但几乎没有证据表明其他肿瘤类型与部位之间存在关联。
+
+\begin{table}[htbp]
+  \centering
+  \caption{恶性黑色素瘤：肿瘤类型与部位的行百分比和列百分比} % book: Table 9.5
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{3}{c}{部位} & \\
+    \cmidrule(lr){2-4}
+    肿瘤类型 & 头颈部 & 躯干 & 四肢 & 合计 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{行百分比}} \\
+    Hutchinson 黑色素雀斑 & 64.7 & 5.9 & 29.4 & 100 \\
+    浅表扩散型黑色素瘤 & 8.6 & 29.2 & 62.2 & 100 \\
+    结节型 & 15.2 & 26.4 & 58.4 & 100 \\
+    未定型 & 19.6 & 30.4 & 50.0 & 100 \\
+    \midrule
+    所有类型 & 17.0 & 26.5 & 56.5 & 100 \\
+    \midrule
+    \multicolumn{5}{l}{\emph{列百分比}} \\
+    Hutchinson 黑色素雀斑 & 32.4 & 1.9 & 4.4 & 8.50 \\
+    浅表扩散型黑色素瘤 & 23.5 & 50.9 & 50.9 & 46.25 \\
+    结节型 & 27.9 & 31.1 & 32.3 & 31.25 \\
+    未定型 & 16.2 & 16.0 & 12.4 & 14.00 \\
+    \midrule
+    所有类型 & 100.0 & 99.9 & 100.0 & 100.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+设 $Y_{jk}$ 表示第 $(j, k)$ 个单元格的频数，其中 $j = 1, \ldots, J$，$k = 1, \ldots, K$。在本例中，有 $J = 4$ 行、$K = 3$ 列，并满足约束条件 $\sum_{j=1}^{J} \sum_{k=1}^{K} Y_{jk} = n$，其中 $n = 400$ 由研究设计固定。如果各 $Y_{jk}$ 是相互独立的随机变量，且服从参数为 $\mathrm{E}(Y_{jk}) = \mu_{jk}$ 的 Poisson 分布，则它们的和服从参数为 $\mathrm{E}(n) = \mu = \sum \sum \mu_{jk}$ 的 Poisson 分布。因此，在给定总和 $n$ 的条件下，各 $Y_{jk}$ 的联合概率分布为多项分布
+\[
+  f(\mathbf{y} \mid n) = n! \prod_{j=1}^{J} \prod_{k=1}^{K} \theta_{jk}^{y_{jk}} / y_{jk}!,
+\]
+其中 $\theta_{jk} = \mu_{jk} / \mu$。这一结果在 8.2 节中推导得出。由于 $\sum \sum \mu_{jk} = \mu$，各项 $\theta_{jk}$ 之和为 1；此外，$0 < \theta_{jk} < 1$。
+因此，$\theta_{jk}$ 可以解释为观测落入表中第 $(j, k)$ 个单元格的概率。另外，$Y_{jk}$ 的期望值为
+\[
+  \mathrm{E}(Y_{jk}) = \mu_{jk} = n \theta_{jk}.
+\]
+Poisson 模型常用的连接函数给出
+\[
+  \log \mu_{jk} = \log n + \log \theta_{jk},
+\]
+这与方程 (9.3) 类似，区别在于 $\log n$ 项对所有 $Y_{jk}$ 都相同。
+
+\subsubsection{例：流感疫苗的随机对照试验}
+
+在一项关于新型重组减毒活流感疫苗的前瞻性研究中，将患者随机分配到两组：一组接种新疫苗，另一组给予生理盐水安慰剂。响应为接种疫苗六周后血液中检出的血凝抑制抗体滴度水平，划分为“小”“中”或“大”。
+表 9.6 中每行的单元格频数之和受约束，须等于对应处理组的受试者人数（分别为 35 和 38）。
+我们想知道各处理组的响应模式是否相同。
+
+\begin{table}[htbp]
+  \centering
+  \caption{流感疫苗试验} % book: Table 9.6
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{3}{c}{响应} & \\
+    \cmidrule(lr){2-4}
+    & 小 & 中等 & 大 & 合计 \\
+    \midrule
+    安慰剂 & 25 & 8 & 5 & 38 \\
+    疫苗 & 6 & 18 & 11 & 35 \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize 注：数据来自 R.S. Gillett，私人通信，1992。
+\end{table}
+
+在本例中，行合计是固定的。因此，每一行的联合概率分布都是多项分布
+\[
+  f(y_{j1}, y_{j2}, \ldots, y_{jK} \mid y_{j\cdot}) = y_{j\cdot}! \prod_{k=1}^{K} \theta_{jk}^{y_{jk}} / y_{jk}!,
+\]
+其中 $y_{j\cdot} = \sum_{k=1}^{K} y_{jk}$ 为行合计，且 $\sum_{k=1}^{K} \theta_{jk} = 1$。于是，表中所有单元格的联合概率分布为\term{乘积多项分布}{product multinomial distribution}
+\[
+  f(\mathbf{y} \mid y_{1\cdot}, y_{2\cdot}, \ldots, y_{J\cdot}) = \prod_{j=1}^{J} y_{j\cdot}! \prod_{k=1}^{K} \theta_{jk}^{y_{jk}} / y_{jk}!,
+\]
+其中对每一行都有 $\sum_{k=1}^{K} \theta_{jk} = 1$。此时 $\mathrm{E}(Y_{jk}) = y_{j\cdot}\theta_{jk}$，从而
+\[
+  \log \mathrm{E}(Y_{jk}) = \log \mu_{jk} = \log y_{j\cdot} + \log \theta_{jk}.
+\]
+
+如果两组的响应模式相同，则对 $k = 1, \ldots, K$ 有 $\theta_{jk} = \theta_{\cdot k}$。
+
+\subsubsection{例：胃溃疡和十二指肠溃疡与阿司匹林使用的病例对照研究}
+
+在这项回顾性病例对照研究中，将一组溃疡患者与一组对照患者进行比较；对照患者没有已知的消化性溃疡，但在年龄、性别和社会经济地位方面与溃疡患者相似（Duggan 等，1986）。
+溃疡患者按溃疡部位分为胃溃疡或十二指肠溃疡。对所有受试者均确定了阿司匹林使用情况。结果见表 9.7。
+
+\begin{table}[htbp]
+  \centering
+  \caption{胃溃疡和十二指肠溃疡与阿司匹林使用：频数（Duggan 等，1986）} % book: Table 9.7
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    & \multicolumn{2}{c}{阿司匹林使用} & \\
+    \cmidrule(lr){2-3}
+    & 未使用 & 使用 & 合计 \\
+    \midrule
+    \multicolumn{4}{l}{\emph{胃溃疡}} \\
+    对照 & 62 & 6 & 68 \\
+    病例 & 39 & 25 & 64 \\
+    \addlinespace[4pt]
+    \multicolumn{4}{l}{\emph{十二指肠溃疡}} \\
+    对照 & 53 & 8 & 61 \\
+    病例 & 49 & 8 & 57 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+这是一个 $2 \times 2 \times 2$ 列联表。关注的问题包括：
+\begin{enumerate}
+  \item 胃溃疡是否与使用阿司匹林有关？
+  \item 十二指肠溃疡是否与使用阿司匹林有关？
+  \item 若与使用阿司匹林存在关联，这种关联在两个溃疡部位是否相同？
+\end{enumerate}
+
+将数据表示为行合计的百分比后（表 9.8），在胃溃疡中，溃疡患者使用阿司匹林似乎比对照更为常见，但在十二指肠溃疡中并非如此。
+
+\begin{table}[htbp]
+  \centering
+  \caption{胃溃疡和十二指肠溃疡与阿司匹林使用：表 9.7 数据的行百分比} % book: Table 9.8
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    & \multicolumn{2}{c}{阿司匹林使用} & \\
+    \cmidrule(lr){2-3}
+    & 未使用 & 使用 & 合计 \\
+    \midrule
+    \multicolumn{4}{l}{\emph{胃溃疡}} \\
+    对照 & 91 & 9 & 100 \\
+    病例 & 61 & 39 & 100 \\
+    \addlinespace[4pt]
+    \multicolumn{4}{l}{\emph{十二指肠溃疡}} \\
+    对照 & 87 & 13 & 100 \\
+    病例 & 86 & 14 & 100 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在本例中，每种溃疡的患者人数以及各对照组的人数——即表 9.7 中的四个行合计——均是固定的。
+
+设 $j = 1$ 和 $2$ 分别表示对照和病例，$k = 1$ 和 $2$ 分别表示胃溃疡和十二指肠溃疡，$l = 1$ 表示未使用阿司匹林的患者，$l = 2$ 表示使用阿司匹林的患者。一般地，设 $Y_{jkl}$ 表示类别 $(j, k, l)$ 中的观测频数，其中 $j = 1, \ldots, J$，$k = 1, \ldots, K$，$l = 1, \ldots, L$。如果边际合计 $y_{jk\cdot}$ 是固定的，则各 $Y_{jkl}$ 的联合概率分布为
+\[
+  f(\mathbf{y} \mid y_{11\cdot}, \ldots, y_{JK\cdot}) = \prod_{j=1}^{J} \prod_{k=1}^{K} y_{jk\cdot}! \prod_{l=1}^{L} \theta_{jkl}^{y_{jkl}} / y_{jkl}!,
+\]
+其中 $\mathbf{y}$ 是由各 $Y_{jkl}$ 组成的向量，且对 $j = 1, \ldots, J$ 与 $k = 1, \ldots, K$ 有 $\sum_{l} \theta_{jkl} = 1$。这是乘积多项分布的另一种形式。此时，$\mathrm{E}(Y_{jkl}) = \mu_{jkl} = y_{jk\cdot}\theta_{jkl}$，从而
+\[
+  \log \mu_{jkl} = \log y_{jk\cdot} + \log \theta_{jkl}.
+\]

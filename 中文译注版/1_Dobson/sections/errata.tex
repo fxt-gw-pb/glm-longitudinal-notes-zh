@@ -1,0 +1,93 @@
+% 附录：与原书的差异说明
+\section*{附录\quad 与原书的差异说明}
+\addcontentsline{toc}{section}{附录\quad 与原书的差异说明}
+
+正文中已直接改正下列原书错误（原书数字均用 R 复算核对，代码见 \texttt{code/}）；其中图 3.3、图 4.3、图 8.3 的问题在原书的图里，无法改动，只在此说明。
+
+{\small
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{2.8cm} p{4.0cm} p{3.0cm} p{4.4cm}@{}}
+\toprule
+位置 & 原书 & 本讲义 & 说明\\
+\midrule
+\endfirsthead
+\toprule
+位置 & 原书 & 本讲义 & 说明\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+1.3 节第 3 段 & $Y_1,\ldots,Y_N$ & $Y_1,\ldots,Y_n$ & 同句及式 (1.1)--(1.3) 均用 $n$\\
+1.4.2 节第 9 项 & $\mathbf{y}_n\sim\mathrm{MVN}(\mathbf{0},\mathbf{V})$ & $\mathbf{y}_i\sim\cdots$ & 应对每个 $i$ 成立\\
+1.4.2 节第 9 项 & $\sum_{i=i}^{n}$ & $\sum_{i=1}^{n}$ & 求和下限\\
+1.5 节第 2 项 & $\mathbf{A}^*\mathbf{A}=\mathbf{A}$ & $\mathbf{A}^*\mathbf{A}^*=\mathbf{A}$ & 平方根矩阵的定义\\
+表 1.3，$k=1$ 行 & $l^*=50.878$ & $50.880$ & $l^*(5)=72\log 5-13\times 5=50.8795$\\
+2.2.2 节，第二个正规方程 & $-K\alpha_j\sum_{k}x_{jk}$ & $-\alpha_j\sum_{k}x_{jk}$ & 由式 (2.10) 展开不含因子 $K$；书中给出的解是按不含 $K$ 算的\\
+2.2.2 节 $F$ 检验后 & $\mathrm{H}_0\colon\beta_0=\beta_1$ & $\beta_1=\beta_2$ & 前文的原假设是两条直线斜率相同\\
+2.3.3 节 & 见 1.6.1 节 & 见 1.6 节 & 最小二乘估计在 1.6.3 节，两种方法合在 1.6 节\\
+习题 2.1(e)，$\widehat{S}_1$ 式 & $(20/\sigma^2)\sum_{k=1}^{20}(\overline{Y}_j-\mu_j)^2$ & $\sum_{j=1}^{2}$ & $\overline{Y}_j-\mu_j$ 与 $k$ 无关，应对两组求和\\
+习题 2.1(e)，$\widehat{S}_0$ 式 & $(40/\sigma^2)\sum_{j=1}^{2}(\overline{Y}-\mu)^2$ & 去掉 $\sum_{j=1}^{2}$ & $\overline{Y}$ 是 40 个观测的总均值\\
+习题 2.3 & $\bigl[(Y_{jk}-(\alpha_j+\beta_jx_{jk})\bigr]^2$ & 去掉多余的“(” & 括号不配对\\
+习题 3.10 & $Y_i\sim\mathrm{N}(\mu,\sigma^2)$ & $\mathrm{N}(\mu_i,\sigma^2)$ & 同一行写了 $\mathrm{E}(Y_i)=\mu_i$\\
+图 3.3，gamma 到指数分布 & $\alpha=\theta$，$\beta=1$ & （图未改） & 按习题 3.2、3.3(b) 的写法，$\mathrm{Exp}(\theta)$ 是 $\mathrm{G}(1,\theta)$，应为 $\alpha=1$，$\beta=\theta$\\
+图 3.3，均匀到指数分布 & $-\theta\log X$ & （图未改） & 同下一行\\
+习题 3.12(b) & $Y=-\theta\log X$ & $Y=-\theta^{-1}\log X$ & 按习题 3.3(b)，$\mathrm{Exp}(\theta)$ 的密度是 $\theta e^{-y\theta}$；$-\theta\log X$ 的密度是 $\theta^{-1}e^{-y/\theta}$\\
+习题 3.12(d)i & $\mathrm{Po}(\lambda)\to\mathrm{N}(\mu,\mu)$ & $\mathrm{Po}(\mu)\to\cdots$ & 与图 3.3 的 $\mathrm{Po}(\mu)$ 一致\\
+图 4.3 图内标注 & t x，$x^m$，$x^{m\ 1}$ & （图未改） & 缺字，应读作 $t(x)$、$x^{(m)}$、$x^{(m-1)}$，与式 (4.5)、(4.6) 一致\\
+5.6.2 节，$\mathbf{I}-\mathbf{H}$ 的秩 & $n$，$n-p$ & $N$，$N-p$ & 同段及下一句均为 $\chi^2(N-p)$，$N$ 是观测数\\
+5.6.3 节，$l(\mathbf{b};\mathbf{y})$ & $\sum y_i\log\widehat{y}_i-\widehat{y}_i-\cdots$ & $-\sum\widehat{y}_i$ & 漏印求和号，下一行的 $D$ 已按求和算\\
+5.7 节，说明拒绝域的一句 & 检验假设 $H_1$ & 检验 $\mathrm{H}_0$ & 同句接着说拒绝 $\mathrm{H}_0$ 而支持 $\mathrm{H}_1$\\
+习题 5.3(b) & 提示见习题 3.10 & 习题 3.11 & Pareto 分布的得分统计量和信息在习题 3.11\\
+6.2.2 节，$S_w$ & $(\mathbf{y}-\mathbf{X})\boldsymbol{\beta}$ & $(\mathbf{y}-\mathbf{X}\boldsymbol{\beta})$ & 右括号错位\\
+6.2.3 节，残差 & $y_i-\widehat{\mu}_i=\mathbf{x}_i^{\mathrm{T}}\mathbf{b}$ & $=y_i-\mathbf{x}_i^{\mathrm{T}}\mathbf{b}$ & 漏印 $y_i-$\\
+6.2.3 节，偏差的展开 & 见 5.6.1 节 & 见 5.6.2 节 & 5.6.1 节是二项模型，正态线性模型的偏差在 5.6.2 节\\
+6.2.4 节，非中心分布 & 见 5.2 节 & 见 5.6 节 & 5.2 节讲得分统计量；非中心 $\chi^2$ 分布在 5.6 节引入\\
+表 6.5 及其下一句 & 残差均方 35.489 & 35.479 & $567.663/16=35.479$，与正文 $\widehat{\sigma}^2$ 一致；$F$ 仍为 1.08\\
+6.3.3 节，$\hat{e}_i^*$ & $\sum_j\hat{\beta}_j^*x_i$ & $\sum_j\hat{\beta}_j^*x_{ij}$ & 漏下标 $j$\\
+6.3.3 节，R 代码 & \texttt{cvFit(fit, ...)} & \texttt{cvFit(}\allowbreak\texttt{full.model, ...)} & 上一行定义的对象名是 \texttt{full.model}\\
+表 6.7，$R^2$ 列 & 0.463，0.667 & 0.214，0.445 & 原书列的是复相关系数 $R=\sqrt{R^2}$；R 复算 $R^2$ 为 0.214、0.445，后者与 6.3.2 节一致\\
+6.3.3 节，lasso 目标函数 & $\tfrac12\bigl(\sum_i y_i-\cdots\bigr)^2$ & $\tfrac12\sum_i\bigl(y_i-\cdots\bigr)^2$ & 平方应在求和号内\\
+式 (6.8) & $j=1,\ldots,K$ & $j=1,\ldots,J$ & 共 $J$ 组，每组 $K$ 个观测\\
+6.4.2 节，$\mathbf{X}^{\mathrm{T}}\mathbf{y}$ 第 4 个元素 & $Y_{12\cdot}$ & $Y_{\cdot 2\cdot}$ & 对应 $\beta_2$，是因子 B 第 2 水平全部观测之和 43.0\\
+表 6.14 标题 & 表 6.11 数据 & 表 6.12 数据 & 表 6.11 是单因子例子\\
+6.7 节，中心化一段 & 比较模型 (6.9) 和模型 (6.10) & （正文未改） & 疑为模型 (6.6) 和 (6.7)：(6.9)、(6.10) 是双因子方差分析模型，没有可中心化的连续解释变量\\
+6.8 节第 1 段 & inflection point（拐点） & 顶点 & 二次函数没有拐点，曲线关于顶点对称\\
+习题 6.7 & 角点约束 & 和为零约束 & 题中 $\mathbf{X}$ 用 $\pm1$ 编码，对应和为零约束\\
+习题 6.7(a) & 表 6.11 & 表 6.13 和表 6.14 & 双因子方差分析的结果在这两张表\\
+7.3.1 节，迭代式 & $\mathfrak{I}^{(m-1)}\mathbf{b}^{m}$ & $\mathbf{b}^{(m)}$ & 同句说“上标 $(m)$”，见式 (4.22)\\
+7.3.1 节，偏差式 & $\log[(n-y_i)/(n-\widehat{y}_i)]$ & $(n_i-y_i)/(n_i-\widehat{y}_i)$ & 漏下标，见式 (7.5)\\
+7.3.1 节，Stata 的对数似然 & 不包含 $\sum\log\binom{n_i}{y_i}$；该项为 $-167.5203$；$-186.235-(-167.5203)$ & 包含；$167.5203$；$-186.235+167.5203$ & 组合数取对数非负，R 复算为 $+167.5203$；Stata 与 R 给出的 $-18.715$ 含这一项，表 7.3 的值不含\\
+7.5 节，甲虫例子 & 斜率参数 $\beta_1$ & $\beta_2$ & 模型为 $\beta_1+\beta_2x_i$\\
+7.5 节 & Schwartz 准则 & Schwarz 准则 & 人名拼写\\
+表 7.11，分组列 $M_1$ 偏差 & 9.14897 & 9.41897 & 两位数字颠倒；R 复算为 9.41897，正文 $D=9.419$\\
+表 7.16，工学合计 & 100，139 & 103，142 & 各行相加之和；R 包 \texttt{dobson} 的 \texttt{graduates} 数据与各行一致\\
+8.2 节 & $\mathrm{M}(n,\pi_1,\ldots,\pi_j)$ & $\mathrm{M}(n,\pi_1,\ldots,\pi_J)$ & 共 $J$ 个类别\\
+8.2 节，$J=2$ 时 & 二项分布见式 (7.1) & 见式 (7.2) & 式 (7.1) 是 Bernoulli 变量的联合概率，二项分布是式 (7.2)\\
+8.2 节，式 (8.3) 之后 & $\sum_{k=1}^{K}\lambda_k$ & $\sum_{k=1}^{J}\lambda_k$ & 前文没有 $K$，共 $J$ 个 Poisson 变量\\
+图 8.3 & 正文说 $J=3$，图中画了 3 条线；截距从上到下为 $\beta_{01},\beta_{02},\beta_{03}$ & （图未改） & 3 条线对应 $J=4$；按式 (8.14) 应有 $\beta_{01}<\beta_{02}<\beta_{03}$。见 8.4.2 节补充说明\\
+9.2 节，嵌套模型的比较 & 见第 4 章 & 见第 5 章 & 第 5 章讲推断与假设检验\\
+9.3.1 节 & $0<\theta_k<1$ & $0<\theta_{jk}<1$ & 下标\\
+表 9.3，年龄类别 3、不吸烟 & 期望死亡数 27.74 & 24.74 & R 复算；该行残差 0.655、0.641 正是由 24.74 算得\\
+表 9.10 表头 & 饱和模型 (9.10)、加性模型 (9.9) & (9.11)、(9.10) & 与 9.5 节、9.7.1 节正文一致；(9.9) 是英国医生的模型\\
+习题 9.6(a) & $\sum_{k=1}^{K}\binom{n_k}{z_k}\cdots$ & $\prod_{k=1}^{K}\binom{n_k}{z_k}\cdots$ & 各列独立的二项分布，联合分布是乘积\\
+11.1 节，多层建模一段 & 相关性源于多层结构（见 11.4 节） & 见 11.5 节 & 多层模型在 11.5 节；11.4 节是非正态数据的重复测量模型\\
+图 11.4 图注 & 表 11.2 中卒中恢复得分的散点图矩阵 & 表 11.1 & 得分在表 11.1，表 11.2 是相关系数\\
+表 11.2，第 7 周与第 5 周 & 0.92 & （正文未改） & R 复算为 0.91495，四舍五入为 0.91\\
+式 (11.1)、(11.2) & $\mathrm{E}(Y_{ijk})=\alpha_i+\beta t_k+e_{ijk}$ & （正文未改） & 左边是期望，右边就不应再有随机误差 $e_{ijk}$：应写 $Y_{ijk}=\alpha_i+\beta t_k+e_{ijk}$\\
+表 11.4，第 23 人的斜率 & 标准误 0.339 & （正文未改） & R 复算为 0.33847，四舍五入为 0.338\\
+表 11.5 & $\alpha_3-\alpha_1$ 的估计值 $-0.018$ & $-0.022$ & R 复算为 $-0.0223$；正文也说点估计与表 11.3 模型 (11.2) 相同\\
+11.3 节，第 2 种 $\mathbf{V}_i$ & $\rho_{jk}=|t_j-t_k|$ & （正文未改） & 按字面，相关随距离增大而增大，与本条“随距离减小”不符；疑为随 $|t_j-t_k|$ 减小的某个函数\\
+11.4 节 & $g(\boldsymbol{\mu}_i)=\mathbf{X}_i^{\mathrm{T}}\boldsymbol{\beta}$，$\widehat{\boldsymbol{\mu}}_i=g^{-1}(\mathbf{X}_i^{\mathrm{T}}\widehat{\boldsymbol{\beta}})$ & （正文未改） & 按 11.3 节，$\mathbf{X}_i$ 是 $n_i\times p$ 设计矩阵，应写 $\mathbf{X}_i\boldsymbol{\beta}$\\
+11.5 节，组内相关系数 & 描述总方差中源于群内（within-cluster）方差的比例 & （正文未改） & $\sigma_a^2$ 是群与群之间的方差，$\rho$ 是总方差中群间方差所占的比例\\
+式 (11.16) & $\mathbf{V}(\mathbf{y})=\mathbf{Z}\mathbf{G}^{\mathrm{T}}\mathbf{Z}+\mathbf{R}$ & $\mathbf{Z}\mathbf{G}\mathbf{Z}^{\mathrm{T}}+\mathbf{R}$ & 原式维数不合；$\mathrm{var}(\mathbf{Z}\mathbf{u})=\mathbf{Z}\mathbf{G}\mathbf{Z}^{\mathrm{T}}$\\
+11.5 节末，共轭分布 & 把“$\mathbf{y}\mid\mathbf{u}$ 为二项分布、$\mathbf{u}$ 为正态分布”列为共轭分布 & （正文未改） & 二项分布的共轭分布是 beta 分布；二项—正态是常用的组合，但不共轭\\
+表 11.7，数据缩减一行 & $\widehat{\alpha}_1$ 的标准误 5.772；$\widehat{\alpha}_3-\widehat{\alpha}_1=-0.018$ & 7.572；$-0.022$ & 与表 11.5 一致；R 复算\\
+11.6 节，随机效应模型 & 称表 11.7 末行是混合模型 (11.14)；R 代码标题为“随机截距和斜率模型” & （正文未改） & Stata 与 R 命令都只含随机截距；只含随机截距时 R 复算与表 11.7 完全一致。见 11.6 节的 R 复算框\\
+11.6 节，AR(1) 的 GEE & 斜率差的 Wald 统计量支持 A 组恢复显著更快 & （正文未改） & 按表 11.7，$z=-2.142/1.360=-1.58$、$-2.236/1.504=-1.49$，P 值约 0.12、0.14，并不显著；显著的是非结构化 GEE 和随机截距模型\\
+习题 11.2 & 第 $k$ 个群中第 $k$ 个研究对象 & 第 $j$ 个群 & 下标\\
+习题 11.2(b) & 其中 $\dfrac{1}{\sigma^2[1+(K-1)\phi\rho]}$ & $c=\dfrac{1}{\sigma^2[1+(K-1)\phi\rho]}$ & 漏印“$c=$”\\
+习题 11.3(b) & $\mathrm{logit}\Bigl(\dfrac{\pi_{ijkl}}{1-\pi_{ijkl}}\Bigr)$ & $\log\Bigl(\dfrac{\pi_{ijkl}}{1-\pi_{ijkl}}\Bigr)$ & logit 本身就是对数优势，不应再对比值取 logit\\
+\end{longtable}
+}

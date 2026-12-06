@@ -1,0 +1,87 @@
+\subsubsection{统一的多层方法}
+
+与第 8、9 章一样，我们先分别写出第 1 层模型和第 2 层模型，再写出复合模型。也就是说，我们像 11.4.2 节那样建立第 1 层和第 2 层模型，然后把这些模型合成一个复合模型，同时估计所有模型参数。$Y_{ij}$ 仍是指示变量，记录第 $i$ 场比赛的第 $j$ 次犯规是判给了主队（1）还是客队（0），$p_{ij}$ 是第 $i$ 场比赛的第 $j$ 次犯规判给主队的真实概率。以犯规差为唯一预测变量的第 1 层模型，就是把式 (11.1) 推广到第 $i$ 场比赛：
+\[
+\log\bigg(\frac{p_{ij}}{1-p_{ij}}\bigg)=a_i+b_i\textrm{foul.diff}_{ij}
+\]
+
+然后，我们在第 2 层不加入任何固定的协变量，但加入误差项，让第 1 层的截距和斜率随比赛而变，并允许这些误差相关：
+\begin{align*}
+a_i & = \alpha_{0}+u_i \\
+b_i & = \beta_{0}+v_i,
+\end{align*}
+其中第 2 层的误差项可以假定服从多元正态分布：
+\[
+\left[ \begin{array}{c}
+            u_i \\ v_i
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{u}^{2} & \\
+            \sigma_{uv} & \sigma_{v}^{2}
+          \end{array} \right] \right)
+\]
+
+于是复合模型为：
+\begin{align*}
+\log\bigg(\frac{p_{ij}}{1-p_{ij}}\bigg) & = a_i+b_i\textrm{foul.diff}_{ij} \\
+ & = (\alpha_{0}+u_i) + (\beta_{0}+v_i)\textrm{foul.diff}_{ij} \\
+ & = [\alpha_{0}+\beta_{0}\textrm{foul.diff}_{ij}]+[u_i+v_i\textrm{foul.diff}_{ij}]
+\end{align*}
+从正态分布的响应转到二分类响应时，主要的变化在于响应变量的形式（logit 函数），以及第 1 层没有误差项。
+
+同样，我们可以用统计软件，利用 340 场比赛中记录的全部 4972 次犯规，得到这个统一多层模型的参数估计值。例如，R 中 \texttt{lme4} 包的 \texttt{glmer()} 函数扩展了 \texttt{lmer()} 函数，使之能处理广义响应，并考虑同一场比赛内各次犯规并不独立这一事实。下面给出以犯规差为唯一协变量、以比赛为第 2 层观测单位的两层模型的结果。
+
+\begin{RCode}[R]
+# 只含 foul.diff 的多层模型，斜率和截距上都有误差项，
+# 1 个随机效应
+model.b1 <- glmer(foul.home ~ foul.diff + (foul.diff|game),
+                  family = binomial, data = refdata)
+\end{RCode}
+\begin{RCode}[R]
+##  Groups Name        Variance Std.Dev. Corr
+##  game   (Intercept) 0.29414  0.5424
+##         foul.diff   0.00124  0.0351   -1.00
+\end{RCode}
+\begin{RCode}[R]
+##  Number of Level Two groups =  340
+\end{RCode}
+\begin{RCode}[R]
+##             Estimate Std. Error z value  Pr(>|z|)
+## (Intercept)  -0.1568    0.04637  -3.382 7.190e-04
+## foul.diff    -0.2853    0.03835  -7.440 1.006e-13
+\end{RCode}
+\begin{RCode}[R]
+##  AIC =  6791 ;  BIC =  6824
+\end{RCode}
+
+把上面多层模型的参数估计值与假定所有观测相互独立的朴素 logistic 回归模型（见下）的估计值相比，有明显的差别。例如，在多层模型下，客队每多一次犯规，与犯规判给主队的比值增加 33\%（$1/e^{-.285}$）相关联；而单层模型估计的同一增幅只有 14\%（$1/e^{-.130}$）。此外，在多层广义线性模型下，固定效应的标准误估计值更大；在考虑了相关观测之后，这并不罕见，因为相关观测实际上减少了样本量。
+
+\begin{RCode}[R]
+# 只含 foul.diff 的 logistic 回归模型（不是多层模型）
+mod0a <- glm(foul.home ~ foul.diff, family = binomial,
+             data = refdata)
+\end{RCode}
+\begin{RCode}[R]
+##             Estimate Std. Error z value  Pr(>|z|)
+## (Intercept)  -0.1300    0.02912  -4.466 7.983e-06
+## foul.diff    -0.1305    0.01426  -9.148 5.804e-20
+##  Residual deviance =  6798  on  4970 df
+\end{RCode}
+
+\begin{rcheck}
+模型 B1 的方差成分、固定效应点估计、AIC、BIC 以及 \texttt{mod0a} 的结果都与书一致（33\%、14\% 复算为 1.330、1.139）。相关估计为 $-1$，拟合落在边界上（singular fit），斜率几乎不随比赛变化。因此 lme4 2.0.1 不计算数值 Hessian，改用把方差参数当作已知的近似，给出的标准误为 0.0421 和 0.0177，而不是书中（旧版 lme4）的 0.0464 和 0.0384；不是奇异拟合的模型 A1 给出犯规差的标准误 0.0389。奇异拟合下的标准误要谨慎看待。
+\end{rcheck}
+
+\begin{supnote}
+\textbf{为什么单层模型的斜率小得多？}犯规差是本场此前响应的累积：$\textrm{foul.diff}_{i,j+1}=\textrm{foul.diff}_{ij}+(2Y_{ij}-1)$（340 场中有 318 场严格满足）。某场比赛如果犯规本来就更容易判给主队（$u_i$ 大），犯规差会一路向正累积，$Y_{ij}=1$ 也更多；单层模型把比赛之间的这种正向关联与场内的扯平效应混在一起，斜率被拉向 0。多层模型用 $u_i$ 吸收了这部分差异。严格地说，随机截距模型假定 $u_i$ 与协变量无关，这里并不成立，但下图的模拟显示由此造成的偏倚很小：真斜率为 $-0.285$ 时，单层模型平均估计 $-0.19$，多层模型 $-0.27$。
+
+另一种常见做法是把犯规差拆成“场均值”和“场内偏离”，这里会误导：场均值包含了第 $j$ 次犯规之后的结果，即使真斜率为 0，场内偏离的系数也在 $-0.3$ 到 $-0.4$ 左右（实际数据为 $-0.66$）。这与动态面板数据中的 Nickell 偏倚（Nickell，1981）属于同一类问题。
+\end{supnote}
+
+\begin{supfig}{犯规差是本场此前响应的累积：三种估计方法的模拟}
+\supgraphic[1]{ch11-fdbias.pdf}
+每个点是一次模拟（340 场，每场犯规数同实际数据，逐次生成判罚并累积犯规差），竖线是 40 次的平均，虚线是真斜率；多层模型只含比赛的随机截距。（c）中的菱形是实际数据的三种估计。代码见 \texttt{code/ch11\_sim.R}。
+\end{supfig}

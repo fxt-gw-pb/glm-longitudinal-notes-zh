@@ -1,0 +1,93 @@
+\subsubsection{伪 \texorpdfstring{$R^2$}{R2} 值}
+
+与无条件均值模型相比，个体内方差的估计值 $\hat{\sigma}^2$ 下降了 3.1\%（从 22.5 降到 21.8），这意味着表演焦虑得分的个体内变异只有 3.1\% 能被表演类型解释。这一计算结果被视为一个\term{伪 $R^2$}{pseudo R-squared}值：
+\[
+\textrm{伪 }R^2_{L1} = \frac{\hat{\sigma}^{2}(\textrm{模型 A})-\hat{\sigma}^{2}(\textrm{模型 B})}{\hat{\sigma}^{2}(\textrm{模型 A})} = \frac{22.5-21.8}{22.5} = 0.031
+\]
+
+模型 B 中的 $\hat{\sigma}_{u}^{2}$ 和 $\hat{\sigma}_{v}^{2}$ 不能与模型 A 的个体间变异相比较，因为纳入表演类型改变了这些值的含义；不过，它们可以为评价更复杂的第 2 层预测提供重要的基准。最后，$\hat{\rho}_{uv}=-0.76$ 表明，研究对象在独奏和小型合奏前的表演焦虑，与其在大型合奏前表演焦虑的（典型）降幅之间存在很强的负向关系。正如可以预料的那样，独奏和小型合奏前表演焦虑水平较高的研究对象，往往在大型合奏前表演焦虑的增幅较小（或降幅较大）；独奏和小型合奏前表演焦虑水平较高的人，在大型合奏前有更多下降的余地。
+
+作为模型表现的度量，伪 $R^2$ 值并不总是可靠的。由于在多层模型的各个层上估计固定效应和方差成分很复杂，遇到下面这种情形并不罕见：某个第 2 层方程（比如截距方程）中的协变量保持不变（而模型的其他方面发生变化），但相应的伪 $R^2$ 值却不同，甚至为负。因此，对多层模型中的伪 $R^2$ 值应当谨慎解释。
+
+\subsubsection{在第 2 层加入一个协变量}
+
+8.5.5 节描述的初始两层模型，本质上是在随机斜率与随机截距模型的基础上，在第 2 层加入一个表示所演奏乐器的二分类协变量。我们把它记为模型 C：
+\begin{itemize}
+  \item 第 1 层：
+  \[
+  Y_{ij} = a_{i}+b_{i}\textrm{LargeEns}_{ij}+\epsilon_{ij}
+  \]
+  \item 第 2 层：
+  \begin{align*}
+  a_{i} & = \alpha_{0}+\alpha_{1}\textrm{Orch}_{i}+u_{i} \\
+  b_{i} & = \beta_{0}+\beta_{1}\textrm{Orch}_{i}+v_{i},
+  \end{align*}
+\end{itemize}
+其中 $\epsilon_{ij}\sim N(0,\sigma^2)$，且
+\[
+\left[ \begin{array}{c}
+            u_{i} \\ v_{i}
+          \end{array}  \right] \sim N \left( \left[
+          \begin{array}{c}
+            0 \\ 0
+          \end{array} \right], \left[
+          \begin{array}{cc}
+            \sigma_{u}^{2} & \\
+            \rho\sigma_{u}\sigma_{v} & \sigma_{v}^{2}
+          \end{array} \right] \right).
+\]
+
+我们发现，模型 C 中（除截距外）没有高度显著的固定效应。具体来说，没有显著的证据表明，演奏管弦乐器的演奏者在独奏和小型合奏中报告的平均表演焦虑得分与键盘乐器演奏者和声乐演唱者不同；没有证据表明，对键盘乐器演奏者和声乐演唱者而言，表演焦虑因表演类型而异；也没有证据表明，在大型合奏与其他类型的差异上存在乐器效应。
+
+由于从随机斜率与随机截距模型（模型 B）扩展时没有在第 1 层加入任何项，所解释的个体内变异不应出现可察觉的变化（不过，由于基于似然的参数估计所用的数值估计过程，可能会出现微小变化）。然而，模型 C 对模型 B 的扩展，是在第 2 层用研究对象所演奏的乐器同时为截距和斜率建模。我们可以用截距和斜率的伪 $R^2$ 值，来评价在模型 B 中加入乐器对个体间变异的影响。
+\[
+\textrm{伪 }R^2_{L2_u} = \frac{\hat{\sigma}_{u}^{2}(\textrm{模型 B})-\hat{\sigma}_{u}^{2}(\textrm{模型 C})}{\hat{\sigma}_{u}^{2}(\textrm{模型 B})} = \frac{6.33-5.66}{6.33} = 0.106
+\]
+\[
+\textrm{伪 }R^2_{L2_v} = \frac{\hat{\sigma}_{v}^{2}(\textrm{模型 B})-\hat{\sigma}_{v}^{2}(\textrm{模型 C})}{\hat{\sigma}_{v}^{2}(\textrm{模型 B})} = \frac{0.74-0.45}{0.74} = 0.392
+\]
+$\textrm{伪 }R^2_{L2_u}$ 描述模型 C 相对于模型 B 在解释研究对象之间截距变异上的改进，$\textrm{伪 }R^2_{L2_v}$ 描述模型 C 相对于模型 B 在解释研究对象之间斜率变异上的改进。因此，在第 2 层加入乐器，使独奏和小型合奏前平均表演焦虑的个体间变异减少了 10.6\%，使大型合奏对表演焦虑效应的个体间变异减少了 39.2\%。
+
+我们也可以运行模型 C 的“随机截距”版本，即第 2 层斜率方程中没有误差项（因而第 2 层误差之间也没有协方差）：
+\begin{itemize}
+  \item 第 1 层：
+  \[
+  Y_{ij} = a_{i}+b_{i}\textrm{LargeEns}_{ij}+\epsilon_{ij}
+  \]
+  \item 第 2 层：
+  \begin{align*}
+  a_{i} & = \alpha_{0}+\alpha_{1}\textrm{Orch}_{i}+u_{i} \\
+  b_{i} & = \beta_{0}+\beta_{1}\textrm{Orch}_{i},
+  \end{align*}
+\end{itemize}
+其中 $\epsilon_{ij}\sim N(0,\sigma^2)$，$u_{i}\sim N(0,\sigma_{u}^{2})$。
+
+下面的输出包含模型 C 的这个简化版本（我们称之为模型 C2）中 6 个参数的 REML 估计值：
+
+\begin{RCode}[R]
+#模型 C2（作为随机截距模型运行）
+model.c2 <- lmer(na ~ orch + large + orch:large +
+  (1|id), data = music)
+\end{RCode}
+\begin{RCode}[R]
+##   Groups   Name       Variance Std.Dev.
+##   id       (Intercept) 5.13    2.27
+##   Residual            21.88    4.68
+##   Number of Level Two groups =           37
+##            Estimate Std. Error t value
+## (Intercept) 15.9026     0.6187 25.703
+## orch         1.7100     0.9131   1.873
+## large       -0.8918     0.8415 -1.060
+## orch:large  -1.4650     1.0880 -1.347
+\end{RCode}
+\begin{RCode}[R]
+           df AIC
+model.c     8 3003
+model.c2    6 2999
+
+           df BIC
+model.c     8 3037
+model.c2    6 3025
+\end{RCode}
+
+注意，其余 6 个固定效应和方差成分的参数估计值与模型 C 中相应的参数估计值非常接近。事实上，去掉斜率上的误差项改进了（降低了）衡量模型总体表现的 AIC 和 BIC。我们不再假定大型合奏的效应在考虑了所演奏乐器之后仍因人而异，而是假定大型合奏的效应在研究对象之间是固定的。运行像这样的两层模型并不罕见：在截距方程中设一个误差项以考虑研究对象之间的差异，而在其他第 2 层方程中不设误差项，除非有\emph{先验的}理由允许效应因研究对象而异，或者加入这些额外的误差项后模型表现更好。

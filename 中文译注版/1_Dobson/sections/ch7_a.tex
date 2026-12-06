@@ -1,0 +1,71 @@
+\section{二分类变量与 logistic 回归}
+
+\subsection{概率分布}
+
+本章中，我们考虑结局变量按二分类尺度测量的广义线性模型。例如，响应可以是存活或死亡，或者存在或不存在。\emph{成功}和\emph{失败}用作这两个类别的通称。
+
+首先，我们定义\term{二分类随机变量}{binary random variable}
+\[
+  Z = \begin{cases}
+    1 & \text{若结局为成功} \\
+    0 & \text{若结局为失败}
+  \end{cases}
+\]
+其概率为 $\Pr(Z = 1) = \pi$ 和 $\Pr(Z = 0) = 1 - \pi$，这就是 Bernoulli 分布 $\mathrm{B}(\pi)$。若有 $n$ 个这样的随机变量 $Z_1, \ldots, Z_n$，它们相互独立且满足 $\Pr(Z_j = 1) = \pi_j$，则它们的联合概率为
+\begin{equation}
+  \prod_{j=1}^{n} \pi_j^{z_j} (1 - \pi_j)^{1 - z_j} = \exp\left[\sum_{j=1}^{n} z_j \log\left(\frac{\pi_j}{1 - \pi_j}\right) + \sum_{j=1}^{n} \log(1 - \pi_j)\right], \tag{7.1}
+\end{equation}
+它属于指数族（见式 (3.3)）。
+
+接下来，当所有 $\pi_j$ 均相等时，我们可以定义
+\[
+  Y = \sum_{j=1}^{n} Z_j
+\]
+使得 $Y$ 为 $n$ 次“试验”中的成功次数。随机变量 $Y$ 服从分布 $\mathrm{Bin}(n, \pi)$：
+\begin{equation}
+  \Pr(Y = y) = \binom{n}{y} \pi^y (1 - \pi)^{n - y}, \quad y = 0, 1, \ldots, n. \tag{7.2}
+\end{equation}
+
+最后，我们考虑一般情形：$N$ 个相互独立的随机变量 $Y_1, Y_2, \ldots, Y_N$ 对应 $N$ 个不同亚组或层中的成功次数（表 7.1）。若 $Y_i \sim \mathrm{Bin}(n_i, \pi_i)$，则对数似然函数为
+\begin{align}
+  &l(\pi_1, \ldots, \pi_N; y_1, \ldots, y_N) \notag \\
+  &= \sum_{i=1}^{N} \left[y_i \log\left(\frac{\pi_i}{1 - \pi_i}\right) + n_i \log(1 - \pi_i) + \log \binom{n_i}{y_i}\right]. \tag{7.3}
+\end{align}
+
+\begin{table}[htbp]
+  \centering
+  \caption{$N$ 个二项分布的频数} % book: Table 7.1
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{4}{c}{亚组} \\
+    \cmidrule(lr){2-5}
+    & 1 & 2 & $\ldots$ & $N$ \\
+    \midrule
+    成功 & $Y_1$ & $Y_2$ & $\ldots$ & $Y_N$ \\
+    失败 & $n_1 - Y_1$ & $n_2 - Y_2$ & $\ldots$ & $n_N - Y_N$ \\
+    \midrule
+    合计 & $n_1$ & $n_2$ & $\ldots$ & $n_N$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{广义线性模型}
+
+我们希望用刻画每个亚组的因子水平及其他解释变量，描述该亚组的成功比例 $P_i = Y_i / n_i$。由于 $\mathrm{E}(Y_i) = n_i \pi_i$，从而 $\mathrm{E}(P_i) = \pi_i$，我们将概率 $\pi_i$ 建模为
+\[
+  g(\pi_i) = \mathbf{x}_i^{\mathrm{T}} \boldsymbol{\beta},
+\]
+其中 $\mathbf{x}_i$ 是解释变量向量（表示因子水平的哑变量和协变量的测量值），$\boldsymbol{\beta}$ 是参数向量，$g$ 是连接函数。
+
+最简单的情形是\term{线性模型}{linear model}
+\[
+  \pi = \mathbf{x}^{\mathrm{T}} \boldsymbol{\beta}.
+\]
+该模型在一些实际应用中有所使用，但有一个缺点：尽管 $\pi$ 是概率，拟合值 $\mathbf{x}^{\mathrm{T}} \mathbf{b}$ 却可能小于 0 或大于 1。
+
+为确保 $\pi$ 限于区间 $[0, 1]$ 内，通常用累积概率分布将其建模为
+\[
+  \pi = \int_{-\infty}^{t} f(s)\,ds,
+\]
+其中 $f(s) \ge 0$ 且 $\int_{-\infty}^{\infty} f(s)\,ds = 1$。概率密度函数 $f(s)$ 称为\term{耐受分布}{tolerance distribution}。一些常用的例子将在 7.3 节讨论。

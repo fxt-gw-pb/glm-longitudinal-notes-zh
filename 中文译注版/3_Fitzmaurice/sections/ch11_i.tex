@@ -1,0 +1,70 @@
+\subsection{计算：在 SAS 中使用 PROC GENMOD 拟合广义线性模型}
+
+要拟合广义线性模型，我们可以使用 SAS 中的 \texttt{PROC GENMOD} 过程。\texttt{GENMOD} 过程采用极大似然估计拟合广义线性模型。它包含许多常用于响应变量的指数族分布，以及多种将平均响应与协变量联系起来的连接函数。\texttt{PROC GENMOD} 也可以采用广义估计方程方法，对相关响应拟合模型。该过程的后一方面将在第 13 章中介绍。
+
+例如，要对来自两组（如处理组或暴露组）的数据拟合 logistic 回归模型，我们可以使用表 11.8 给出的示例 SAS 命令。类似地，要拟合带偏移量的对数线性回归，我们可以使用表 11.9 给出的示例 SAS 命令。要采用负二项分布而非 Poisson 分布，对过度离散的计数拟合对数线性回归模型，我们可以使用表 11.10 给出的示例 SAS 命令。要对有序数据拟合比例优势回归模型，我们可以使用表 11.11 给出的示例 SAS 命令。最后，我们注意到，正态分布和恒等连接函数是 \texttt{PROC GENMOD} 中的默认设置；这对应于带正态误差的标准线性回归模型。
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 进行 logistic 回归的示例命令} % book: Table 11.8
+\begin{RCode}[SAS 代码]
+PROC GENMOD DESCENDING;
+    CLASS  group;
+    MODEL  y=group / DIST=BINOMIAL  LINK=LOGIT;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 进行带偏移量的对数线性回归的示例命令} % book: Table 11.9
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS  group;
+    MODEL  y=group / DIST=POISSON  LINK=LOG  OFFSET=logtime;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 假定负二项分布进行对数线性回归的示例命令} % book: Table 11.10
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS  group;
+    MODEL  y=group / DIST=NEGBIN  LINK=LOG  OFFSET=logtime;
+\end{RCode}
+\end{table}
+
+\begin{table}[htbp]
+  \tcbset{pkucode/.append style={unbreakable}}% 浮动体里的代码框不断页
+  \caption{在 SAS 中使用 PROC GENMOD 假定多项分布和累积 logit 连接函数进行比例优势回归的示例命令} % book: Table 11.11
+\begin{RCode}[SAS 代码]
+PROC GENMOD;
+    CLASS  group;
+    MODEL  y=group / DIST=MULTINOMIAL  LINK=CUMLOGIT;
+\end{RCode}
+\end{table}
+
+接下来，我们简要介绍表 11.8 至表 11.11 四个示例所用命令语法中最突出的部分。
+
+\paragraph{\texttt{PROC GENMOD <options>;}}
+
+该语句调用 SAS 中的 \texttt{GENMOD} 过程。它可以包含一个选项，用于指定所建模的响应变量水平。默认情况下，对较低的响应水平建模。对于编码为 (0, 1) 的二分类响应，所建模的是 $Y = 0$ 的概率。使用 \texttt{DESCENDING} 选项会反转响应水平的默认排序，从而对最高的响应水平建模（即对于编码为 0 和 1 的二分类数据，对 $Y = 1$ 的概率建模）。
+
+\paragraph{\texttt{CLASS variables;}}
+
+\texttt{CLASS} 语句用于标识所有应视为分类变量或因子的变量。默认情况下，该语句采用参照组编码为每个因子生成指示变量，并将最后一个水平（此处“最后”指字母数字值最大的水平）作为参照组。通过 \texttt{PROC GENMOD} 语句中的 \texttt{ORDER=<option>}，可以为 \texttt{CLASS} 变量指定不同的排序方式。
+
+\paragraph{\texttt{MODEL response = <effects> / <options>;}\\
+\texttt{MODEL events/trials = <effects> / <options>;}}
+
+\texttt{MODEL} 语句用于指定响应变量和协变量效应。\texttt{MODEL} 语句的第二种形式采用 \texttt{events/\allowbreak trials} 语法，允许响应以两个变量之比的形式给出（例如，成功次数的计数与试验次数的计数），用于二项响应数据。协变量效应决定线性预测子，既可以包含离散协变量（在 \texttt{CLASS} 语句中定义），也可以包含定量协变量（未包含在 \texttt{CLASS} 语句中）。默认情况下，\texttt{PROC GENMOD} 会在模型中为截距包含一列 1。
+
+\texttt{MODEL} 语句中需要包含两个重要选项。\texttt{DIST=}\emph{keyword} 用于指定模型所假定的、来自指数族的内置响应变量分布。\texttt{LINK=}\emph{keyword} 用于指定将平均响应与线性预测子联系起来的内置连接函数。如果省略 \texttt{LINK=}\emph{keyword}，则默认连接函数为 \texttt{DIST=}\emph{keyword} 所指定分布的典则连接函数。如果同时省略 \texttt{LINK=<option>} 和 \texttt{DIST=<option>}，则默认为正态分布和恒等连接函数。
+
+对计数数据建模时经常需要的最后一个选项是偏移量。\texttt{OFFSET=}\emph{variable} 指定用作偏移量的变量。注意，该变量不能是 \texttt{CLASS} 变量，也不应作为协变量之一列入 \texttt{MODEL} 语句中。
+
+\texttt{PROC GENMOD} 提供了许多用于处理指数族分布中离散参数 $\phi$ 的选项。回顾前文，对于许多离散响应分布（例如 Bernoulli 分布、二项分布和 Poisson 分布），离散参数是一个固定常数（$\phi = 1$），而非待估计的参数。如前所述，在许多应用中，数据表现出的变异大于假定响应分布的方差-均值关系所预测的变异。忽视过度离散（例如变异大于二项分布或 Poisson 分布所预测的水平）会导致标准误被低估。为允许存在过度离散，\texttt{PROC GENMOD} 提供了用于估计 $\phi$ 并对标准误和检验统计量作适当调整的选项。严格地说，在这些估计 $\phi$ 而非假定其固定的情形下，响应变量不再对应一个合法的分布，所最大化的函数称为准似然函数而非似然函数。或者，对于过度离散的计数，可以假定负二项分布而非 Poisson 分布（见表 11.10）。最后，还可以基于 $\mathrm{Cov}(\widehat{\beta})$ 的“三明治”估计量计算标准误，从而对名义标准误进行调整以考虑过度离散；“三明治”估计量将在第 13 章中介绍。
+
+\begin{supnote}[补充说明：R 中的对应写法]
+表 11.8--11.11 的四段 SAS 程序在 R 中依次写作：\texttt{glm(y \textasciitilde{} group, family = binomial)}；\texttt{glm(y \textasciitilde{} x + offset(log(t)), family = poisson)}；\texttt{MASS::glm.nb(y \textasciitilde{} x + offset(log(t)))}，R 报告的 $\theta$ 是 SAS 离散参数 $k$ 的倒数；\texttt{MASS::polr(factor(y) \textasciitilde{} x)}，斜率符号与 SAS 相反（见 11.4.2 节的补充推导）。按 Pearson $X^2$ 估计 $\phi$ 并放大标准误（SAS 的 \texttt{SCALE=PEARSON}），用 \texttt{family = quasipoisson} 或 \texttt{quasibinomial}。SAS 对 0/1 响应默认对 $Y = 0$ 建模，所以表 11.8 加了 \texttt{DESCENDING}；R 的 \texttt{glm} 默认就对 $Y = 1$ 建模。本章各表的 R 复算见 \texttt{code/ch11\_check.R}。
+\end{supnote}

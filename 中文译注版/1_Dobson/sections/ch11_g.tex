@@ -1,0 +1,172 @@
+\subsection{卒中例子（续）}
+
+对卒中恢复数据进行探索性分析，以及拟合具有不同截距和斜率的 GEE 与混合模型，所得结果见表 11.7。数据需要整理成将同一研究对象在各时间点的记录逐行上下排列的形式（在 Stata 中称为“长”格式），并且定义处理组的变量需要声明为因子。
+
+\begin{table}[htbp]
+  \centering
+  \caption{使用多种不同模型对卒中恢复数据进行分析的结果比较} % book: Table 11.7
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & \multicolumn{3}{c}{截距估计值} \\
+    \cmidrule(lr){2-4}
+    & $\widehat{\alpha}_1$（标准误） & $\widehat{\alpha}_2 - \widehat{\alpha}_1$（标准误） & $\widehat{\alpha}_3 - \widehat{\alpha}_1$（标准误） \\
+    \midrule
+    合并分析 & 29.821 (5.774) & 3.348 (8.166) & $-0.022$ (8.166) \\
+    数据缩减 & 29.821 (7.572) & 3.348 (10.709) & $-0.022$ (10.709) \\
+    GEE，独立 & 29.821 (10.395) & 3.348 (11.884) & $-0.022$ (11.130) \\
+    GEE，可交换 & 29.821 (10.395) & 3.348 (11.884) & $-0.022$ (11.130) \\
+    GEE，AR(1) & 33.492 (9.924) & $-0.270$ (11.139) & $-6.396$ (10.551) \\
+    GEE，非结构化 & 30.703 (10.297) & 2.058 (11.564) & $-1.403$ (10.906) \\
+    随机效应 & 29.821 (7.047) & 3.348 (9.966) & $-0.022$ (9.966) \\
+    \midrule
+    & \multicolumn{3}{c}{斜率估计值} \\
+    \cmidrule(lr){2-4}
+    & $\widehat{\beta}_1$（标准误） & $\widehat{\beta}_2 - \widehat{\beta}_1$（标准误） & $\widehat{\beta}_3 - \widehat{\beta}_1$（标准误） \\
+    \midrule
+    合并分析 & 6.324 (1.143) & $-1.994$ (1.617) & $-2.686$ (1.617) \\
+    数据缩减 & 6.324 (1.080) & $-1.994$ (1.528) & $-2.686$ (1.528) \\
+    GEE，独立 & 6.324 (1.156) & $-1.994$ (1.509) & $-2.686$ (1.502) \\
+    GEE，可交换 & 6.324 (1.156) & $-1.994$ (1.509) & $-2.686$ (1.502) \\
+    GEE，AR(1) & 6.074 (1.057) & $-2.142$ (1.360) & $-2.236$ (1.504) \\
+    GEE，非结构化 & 7.126 (1.272) & $-3.559$ (1.563) & $-4.012$ (1.598) \\
+    随机效应 & 6.324 (0.463) & $-1.994$ (0.655) & $-2.686$ (0.655) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在 Stata 中，GEE 模型的命令如下：
+\begin{RCode}[Stata 代码（GEE 模型）]
+.xtgee ability _Igroup_2 _Igroup_3 time _IgroXtime_2 _IgroXtime_3
+ ,family(gaussian) link(identity) corr(independent) robust
+.xtgee ability _Igroup_2 _Igroup_3 time _IgroXtime_2 _IgroXtime_3
+ ,family(gaussian) link(identity) corr(exchangeable) robust
+.xtgee ability _Igroup_2 _Igroup_3 time _IgroXtime_2 _IgroXtime_3
+ ,family(gaussian) link(identity) corr(ar 1) robust
+.xtgee ability _Igroup_2 _Igroup_3 time _IgroXtime_2 _IgroXtime_3
+ ,family(gaussian) link(identity) corr(unstructured) robust
+\end{RCode}
+对所有 GEE 模型均计算了标准误的三明治估计值。
+
+对于随机效应模型，Stata 命令为
+\begin{RCode}[Stata 代码（随机效应模型）]
+.tsset subject time
+.xtreg ability _Igroup_2 _Igroup_3 _IgroXtime_2 _IgroXtime_3
+ time, mle
+\end{RCode}
+
+在 R 中，GEE 的相关程序可在“geepack”程序包（Højsgaard 等，2005）中找到，命令为
+\begin{RCode}[R 代码（GEE 模型）]
+>gee.ind<-geeglm(ability~Group+time+Group*time,family=gaussian,
+ data=stroke,id=Subject,wave=time,corst="independence")
+>gee.exch<-geeglm(ability~Group+time+Group*time,family=gaussian,
+ data=stroke,id=Subject,wave=time,corst="exchangeable")
+>gee.ar1<-geeglm(ability~Group+time+Group*time,family=gaussian,
+ data=stroke,id=Subject,wave=time,corst="ar1")
+>gee.un<-geeglm(ability~Group+time+Group*time,family=gaussian,
+ data=stroke,id=Subject,wave=time,corst="unstructured")
+\end{RCode}
+
+对于随机效应模型，可以使用“nlme”程序包（Pinheiro 等，2017），以下命令可产生与 Stata 分析相当的结果：
+\begin{RCode}[R 代码（随机截距与斜率模型）]
+>rndeff<-lme(ability~group + time + group*time,data=stroke,
+ random=~1|subject)
+\end{RCode}
+
+表 11.7 所示结果均来自使用 Stata 拟合的模型。假定同一研究对象的观测之间相互独立来拟合 GEE，与表 11.3 中的朴素分析或合并分析相同。$\sigma_e$ 的估计值为 20.96（即偏差除以自由度 $192 - 6 = 186$ 后的平方根）。这些结果表明，各组之间的截距和斜率均无差异，因为相对于 $\widehat{\alpha}_1$ 和 $\widehat{\beta}_1$ 的差值估计值与其标准误相比都很小。
+
+数据缩减法将每名研究对象的截距和斜率估计值作为数据来比较组效应，由此得到相同的点估计值，但标准误不同。由表 11.5 和表 11.6 可得，截距的标准差为 21.42，斜率的标准差为 3.056，数据不支持各组之间存在差异的假设。
+
+假定不同周的观测之间具有相等相关（可交换相关）的 GEE 分析，得到了相同的截距和斜率参数估计值。共同相关系数的估计值 $\widehat{\rho} = 0.831$ 大约等于表 11.2 中各值的平均数，但相等相关的假定实际上并不合理。$\sigma_e$ 的估计值为 20.96，与基于独立性假定的模型相同。
+
+鉴于表 11.2 中相关系数的模式，式 (11.9) 所示的一阶自回归模型 AR(1) 似乎是合理的。在此情形下，$\rho$ 和 $\sigma_e$ 的估计值分别为 0.960 和 21.08。截距和斜率的估计值及其标准误均不同于此前的模型。针对斜率差异的 Wald 统计量支持如下假设：A 组患者的改善速度显著快于另外两组的患者。
+
+采用非结构化相关矩阵的 GEE 模型需要估计 $P = 28$（$(8 \times 7)/2$）个相关参数。$\sigma_e$ 的估计值为 21.21。虽然点估计值不同于其他具有相关结构的 GEE 模型，但斜率存在显著差异的结论是一致的。
+
+最后拟合的是用极大似然法估计的混合模型 (11.14)。固定参数的点估计值和标准误与采用可交换矩阵的 GEE 模型相似。这并不奇怪，因为估计出的组内相关系数为 $\widehat{\rho} = 0.831$。
+
+\ifshowsup\needspace{24\baselineskip}\fi
+\begin{supfig}{表 11.7 的森林图}
+\supgraphic[0.95]{ch11-forest.pdf}
+点是估计值，线段是估计值加减 1.96 倍标准误（约 95\% 置信区间），竖线是 0。上排是截距差：各种方法的区间都远远跨过 0，三组起点没有差别。下排是斜率差：点估计大约在 $-2$ 到 $-4$ 之间，A 组恢复得快一些，各方法的差别主要在标准误。区间不含 0 的（蓝色）只有非结构化 GEE 和表 11.7 的随机效应模型；AR(1) GEE 的区间包含 0（见附录）。橙色一行是 R 补算的“随机截距 + 随机斜率”模型（见下方 R 复算框），它的区间与数据缩减、GEE 相近。
+\end{supfig}
+
+\begin{rcheck}
+用 R 复算表 11.7（\texttt{code/ch11\_check.R}）。\textbf{GEE}：用 \texttt{geepack} 的 \texttt{geeglm()}，独立与可交换两种工作相关的估计值与原书相同；稳健标准误乘上 $\sqrt{24/23}=1.022$ 后，与原书一致到小数点后三位（Stata 的稳健标准误多乘了这个小样本校正因子，24 是研究对象数）。AR(1) 的估计与 Stata 略有不同（\texttt{geepack} 的 $\widehat{\rho}=0.933$，正文为 0.960），正文也提醒过不同软件结果会略有差别；非结构化矩阵在 \texttt{geepack} 中没有正常收敛，正是 11.3 节说的收敛问题。\textbf{随机效应}：原书的 Stata 和 R 命令都只有随机截距 $a_j$，没有式 (11.14) 中的随机斜率 $b_j$。用 \texttt{lme4} 的 \texttt{lmer(ability \textasciitilde\ Group*time + (1|Subject), REML = FALSE)} 拟合，估计值和标准误与表 11.7 末行完全相同，组内相关系数为 0.831。按式 (11.14) 再加随机斜率（$a_j$、$b_j$ 独立）后，斜率差仍为 $-1.994$、$-2.686$，标准误变为 1.403，与数据缩减（1.528）和 GEE（约 1.5）接近；似然比统计量为 103.2（自由度 1），说明需要随机斜率。只有随机截距时，模型假定同组每人斜率相同，斜率差的标准误（0.655）就被低估了。\textbf{AR(1) GEE 的斜率差}：$-2.142/1.360=-1.58$，$-2.236/1.504=-1.49$，P 值约为 0.12 和 0.14，两者的联合 Wald 检验 P 约为 0.22；本例中斜率差是否显著，取决于所用的模型。
+\end{rcheck}
+
+\ifshowsup\needspace{15\baselineskip}\fi
+\begin{supfig}{只有随机截距，与加上随机斜率}
+\supgraphic[0.98]{ch11-fan.pdf}
+用 R 对卒中数据拟合两个混合模型（ML 估计），画出模型给出的每人直线。（a）只有随机截距：同组各人的直线互相平行，只是上下平移，即认为同组每人恢复得一样快。（b）按式 (11.14) 加上随机斜率 $b_j$：每人有自己的斜率，与图 11.2 更像。（c）式 (11.14) 下 $\mathrm{var}(Y_{jk})=\sigma_a^2+t_k^2\sigma_b^2+\sigma_e^2$ 随时间按二次曲线增大（蓝线，$\widehat{\sigma}_a=19.25$、$\widehat{\sigma}_b=2.69$、$\widehat{\sigma}_e=5.20$）；只有随机截距时，方差不随时间变化（橙线）。黑点是各周得分的组内方差：数据的方差确实随时间增大，但后期不再上升，部分原因是得分有上限 100。
+\end{supfig}
+
+
+可以使用 R 中“nlme”程序包的广义最小二乘过程来估计不同相关矩阵对应的 AIC。
+\begin{RCode}[R 代码（用 AIC 比较相关结构）]
+>ind<-corIdent(form = ~ 1 | Subject)
+>gls.ind<-gls(ability~Group+time+Group*time, data=stroke,
+correlation=ind)
+>exch<-corCompSymm(form = ~ 1 | Subject)
+>gls.exch<-gls(ability~Group+time+Group*time, data=stroke,
+correlation=exch)
+>ar1<-corAR1(form = ~ 1 | Subject)
+>gls.ar1<-gls(ability~Group+time+Group*time, data=stroke,
+correlation=ar1)
+>un<-corSymm(form = ~ 1 | Subject)
+>gls.un<-gls(ability~Group+time+Group*time, data=stroke,
+correlation=un)
+>AIC(gls.ind,gls.exch,gls.ar1,gls.un)
+\end{RCode}
+
+\begin{table}[htbp]
+  \centering
+  \caption{用于对卒中恢复数据建模的四种相关矩阵的赤池信息准则。$P$ 为“多余”方差-协方差参数的个数。每个模型均有 $p = 6$ 个回归参数。} % book: Table 11.8
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    相关矩阵 & \multicolumn{1}{c}{$P$} & \multicolumn{1}{c}{AIC} & \multicolumn{1}{c}{与自回归模型的 AIC 之差} \\
+    \midrule
+    自回归 & 2 & 1320.3 & 0.0 \\
+    非结构化 & 29 & 1338.1 & 17.8 \\
+    可交换 & 2 & 1452.7 & 132.4 \\
+    独立 & 1 & 1703.6 & 383.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+如表 11.8 中的 AIC 所示，独立相关矩阵显然不是一个好选择。可交换相关带来了很大改进，但仍远非最佳，这表明并非所有观测的相关性都相等，这一点我们此前在表 11.2 中已经看到。非结构化相关模型的表现比可交换模型好得多，但拟合的改进是依靠使用大量参数取得的。根据 AIC，简单得多的自回归结构在拟合与复杂度之间实现了最佳权衡。这单一的相关参数捕捉到了相关性随观测间时间间隔增大而衰减的规律。
+
+\begin{rcheck}
+按正文代码用 \texttt{nlme} 的 \texttt{gls()}（默认 REML）拟合，四个 AIC 为 1703.6、1452.7、1320.3、1338.1，与表 11.8 完全相同（新版 \texttt{nlme} 已弃用 \texttt{corIdent}，改用 \texttt{correlation = NULL}，结果不变）。表 11.8 的 $P$ 把方差 $\sigma^2$ 也算在内，所以非结构化是 $28+1=29$，与 11.3 节只数相关参数的 $n(n-1)/2=28$ 差 1。
+\end{rcheck}
+
+\ifshowsup\needspace{16\baselineskip}\fi
+\begin{supfig}{相关系数随间隔周数下降}
+\supgraphic[0.62]{ch11-corrlag.pdf}
+把表 11.2 的 28 个相关系数按两次测量相隔的周数 $d$ 排开：相隔越远相关越低，从相隔 1 周的约 0.95 降到相隔 7 周的 0.55。可交换结构用一条水平线（$\widehat{\rho}=0.831$）概括所有间隔，相隔近的低估、相隔远的高估。一阶自回归用 $\widehat{\rho}^{\,d}$ 描述这种下降（取正文 GEE 的 $\widehat{\rho}=0.960$），方向对了，但比数据下降得慢一些。表 11.8 中 AR(1) 的 AIC 最小：只多一个参数，拟合改进最多。
+\end{supfig}
+
+
+这个例子既说明了考虑重复测量之间相关性的重要性，也说明了无论如何对相关性建模，结果都具有稳健性。如果不考虑相关性，就无法检出 A 组患者具有统计显著性的更好结局。同样需要注意，即使针对同一个模型，不同软件也可能给出略有不同的参数估计值和标准误估计值。这是因为相关参数的估计方式可能略有差异。此外，GEE 依赖大样本量才能达到最优性能，而本数据集规模过小，不足以提供所需的稳健性。尽管如此，推断结论基本一致——在本例中，共同截距可能就足以构成适当的模型，且一阶自回归模型适合用来简约地描述这种相关性。
+
+\subsection{说明}
+
+本章介绍的模型为分析纵向数据提供了手段。纵向数据正变得越来越重要，在健康领域尤为如此，因为它们能为因果关系的时间先后顺序提供有力证据。如今已有许多专著详细阐述了这些方法，例如 Verbeke 和 Molenberghs（2000）、Rabe-Hesketh 和 Skrondal（2012）、Diggle 等（2002）、Twisk（2013）以及 Fitzmaurice 等（2012）。
+
+对重复测量数据的\textbf{探索性分析}应遵循 11.2 节概述的主要步骤。对于纵向数据，这些步骤包括绘制单个研究对象或各研究对象组的时间轨迹，并采用适当形式的数据缩减生成汇总统计量，借以考察总体或子样本中的模式。对于聚集数据，值得在多层模型的每一层分别计算汇总统计量，以同时考察主效应和变异性。
+
+\term{缺失数据}{missing data}可能带来问题。借助合适的软件，或许可以对不平衡数据（例如每名研究对象的观测次数不同）进行计算，但若不仔细考虑数据缺失的原因，这样做是很危险的。Diggle 等（2002）更详细地讨论了这一问题，并就某些情形下如何进行调整提出了一些建议。
+
+不平衡数据，以及观测并非等间隔或并非全部发生在计划时间点的纵向数据，都可以在混合模型和广义估计方程中加以处理；例如见 Cnaan 等（1997）、Burton 等（1998）和 Carlin 等（1999）。
+
+对通过 GEE 拟合的模型进行推断，最好使用配备稳健三明治方差估计量的 Wald 统计量。相关矩阵的最优选择并不关键，因为该估计量对工作相关矩阵的选择具有稳健性，但选择不佳会降低估计量的有效性。在实践中，相关矩阵的选择可能受到待估相关参数个数的影响；例如，使用大型非结构化相关矩阵可能会产生不稳定的估计值，或者导致计算无法收敛。模型检查可借助常规的各类残差图进行。
+
+对于多层数据，可以使用似然比统计量比较嵌套模型。用于检查模型假设的残差需要经过标准化或“收缩”处理，以便在模型的每一层恰当地分配方差（Goldstein，2011）。如果主要关注点在于随机效应，那么第 12--14 章介绍的贝叶斯方法可能比频率学派方法更为合适。
+
+\ifshowsup\needspace{15\baselineskip}\fi
+\begin{supfig}{混合模型把个人斜率向组平均“收缩”}
+\supgraphic[0.98]{ch11-shrink.pdf}
+11.2 节的数据缩减对每人单独拟合直线（左端的点）；按式 (11.14) 拟合混合模型后（R 补算），每人的斜率（箭头末端）会向本组平均靠拢。离组平均越远，靠拢越多，例如 A 组第 5 号（8 周都是 100 分）从 0 升到约 1.0。混合模型认为一个人的 8 个点提供的信息有限，于是借用同组其他人的信息；本例每人测了 8 次，个体间斜率差别又大，所以收缩幅度不大。在多层模型中，个人斜率与组平均之差 $\widehat{b}_j$ 就是第 2 层的残差，正文所说“收缩”的残差指的就是这种估计。
+\end{supfig}
+
