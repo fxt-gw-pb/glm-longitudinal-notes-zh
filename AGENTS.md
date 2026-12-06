@@ -22,6 +22,7 @@
   - 译注 PDF：`中文译注版/3_Fitzmaurice/应用纵向数据分析译注_1203.pdf`（纯译本：`*_纯译本.pdf`）
   - 源码 / R 复算 / 勘误：`中文译注版/3_Fitzmaurice/sections/`、`code/`、`sections/errata.tex`
 - **三卷共用术语表**：`中文译注版/common/glossary.yaml`
+- **GitHub 私有仓库**：`fxt-gw-pb/glm-longitudinal-notes-zh`，仓库根目录就是本目录（`GLMLMM/`）。仓库只放译注笔记，原书 PDF、`src/` 和翻译流水线都被 `.gitignore` 排除。修订讲义后要提交并推送（`git add -A && git commit && git push`）。
 - **三本原书 PDF**：位于项目根目录；历史施工记录见 `译注规划.md`（注意：Roback 第 7–8 章曾因额度未补一轮看图审校，若用户指出疑似笔误可优先核对原书）。
 
 ---
