@@ -14,13 +14,13 @@
 - **总索引（优先查阅）**：`资料索引.md`（三卷概览、推荐学习路线、跨卷主题矩阵、经典案例速查、逐章 `.tex` 切片与 R 脚本映射、各章 PDF 页码）
 - **卷一 Dobson & Barnett**（*An Introduction to Generalized Linear Models*, 4th ed.，第 1–9、11 章 + 后记）
   - 译注 PDF：`中文译注版/1_Dobson/GLM导论译注_1202.pdf`（纯译本：`*_纯译本.pdf`）
-  - 源码 / R 复算 / 勘误：`中文译注版/1_Dobson/sections/`、`code/`、`sections/errata.tex`
+  - 源码 / 脚本 / 勘误：`中文译注版/1_Dobson/sections/`、`code/`、`sections/errata.tex`
 - **卷二 Roback & Legler**（*Beyond Multiple Linear Regression*，第 2–3、7–11 章）
   - 译注 PDF：`中文译注版/2_Roback/超越多重线性回归译注_1202.pdf`（纯译本：`*_纯译本.pdf`）
-  - 源码 / R 复算 / 勘误：`中文译注版/2_Roback/sections/`、`code/`、`sections/errata.tex`
+  - 源码 / 脚本 / 勘误：`中文译注版/2_Roback/sections/`、`code/`、`sections/errata.tex`
 - **卷三 Fitzmaurice, Laird & Ware**（*Applied Longitudinal Analysis*, 2nd ed.，第 1–18、20 章；第 11、15 章标选读）
   - 译注 PDF：`中文译注版/3_Fitzmaurice/应用纵向数据分析译注_1203.pdf`（纯译本：`*_纯译本.pdf`）
-  - 源码 / R 复算 / 勘误：`中文译注版/3_Fitzmaurice/sections/`、`code/`、`sections/errata.tex`
+  - 源码 / 脚本 / 勘误：`中文译注版/3_Fitzmaurice/sections/`、`code/`、`sections/errata.tex`
 - **三卷共用术语表**：`中文译注版/common/glossary.yaml`
 - **GitHub 私有仓库**：`fxt-gw-pb/glm-longitudinal-notes-zh`，仓库根目录就是本目录（`GLMLMM/`）。仓库只放译注笔记，原书 PDF、`src/` 和翻译流水线都被 `.gitignore` 排除。修订讲义后要提交并推送（`git add -A && git commit && git push`）。
 - **三本原书 PDF**：位于项目根目录；历史施工记录见 `译注规划.md`（注意：Roback 第 7–8 章曾因额度未补一轮看图审校，若用户指出疑似笔误可优先核对原书）。
@@ -34,11 +34,11 @@
 1. **先查 `资料索引.md`，再精准读切片**
    - 根据用户提到的卷名、章/节号、公式号、案例名或主题词，先在 `资料索引.md` 锁定对应的 1–2 个切片文件（如 `中文译注版/1_Dobson/sections/ch4_b.tex`），再定向读取，不要盲目全库搜索。
    - **必须跳过的目录**：日常答疑检索时**忽略 `中文译注版/src/`**（约 433 MB 的历史切片图片与临时文本）以及各卷的 `generated/`、`figures/` 目录。
-2. **公式存疑或数字/软件输出不一致 → 先查勘误与 R 复算**
+2. **公式存疑或数字/软件输出不一致 → 先查勘误**
    - 译注阶段已核对并修正了大量原书印刷错误，并记录了 SAS/Stata 与 R 的算法级差异。
-   - 若用户问“这里公式是不是印错了”“为什么 R 算出来的数字/标准误和书上不一样”，优先查对应卷的 `sections/errata.tex`、所在切片的 `\begin{rcheck}` 框以及 `code/chN_check.R`。
+   - 若用户问“这里公式是不是印错了”“为什么 R 算出来的数字/标准误和书上不一样”，优先查对应卷的 `sections/errata.tex`和所在切片的补充框，必要时看 `code/chN_check.R`。讲义里已不放 R 复算框（2026-12-09 删去），核对结果只在 `code/` 和勘误里。
 3. **善用已有补充框，不简单复读**
-   - 译注版中已含大量 `\begin{supnote}`（补充理解）、`\begin{supderiv}`（补充推导）、`\begin{supfig}`（补充图）和 `\begin{rcheck}`（R 复算）。
+   - 译注版中已含大量 `\begin{supnote}`（补充理解）、`\begin{supderiv}`（补充推导）和 `\begin{supfig}`（补充图）。
    - 定位到对应章节后，若已有相关补充框/补充图，可先点明位置供用户对照，再换角度从直觉、几何意义或代数细节把卡点讲透。
 4. **习题辅导原则**
    - 三卷译注仅译题目、不附答案。用户问习题时，默认优先提供**思路拆解、关键公式定位与分步引导**；若用户明确要核对自己的推导或直接要完整答案，则给出完整严谨解答，必要时用 R 验算。

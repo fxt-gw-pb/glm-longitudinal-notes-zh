@@ -244,9 +244,9 @@
   \caption{对表 6.3 数据拟合模型 (6.6) 的诊断图——结果见表 6.6}
 \end{figure}
 
-\begin{rcheck}
-用 R 复算（\texttt{code/ch6\_check.R}，数据取自 \texttt{dobson} 程序包的 \texttt{carbohydrate}）：表 6.4 的估计值和标准误、残差平方和 567.663 与 606.022、$F=1.08$（$P=0.31$）都与正文一致；$\widehat{\sigma}^2=567.663/16=35.479$（原书表 6.5 印作 35.489，已改正）。表 6.6 的标准化残差与 R 的 \texttt{rstandard()} 相同；DFIT 一列与 R 的 \texttt{dffits()} 相同，但 \texttt{dffits()} 用的是剔除第 $i$ 个观测后再估计 $\sigma$ 的“外部”学生化残差（\texttt{rstudent()}，例如观测 9 为 $-2.066$，而表中 $r_9=-1.883$），不是 6.2.7 节公式中的 $r_i$。按该公式用 $r_i$ 计算，观测 9 的 DFITS 为 $-0.789$，表中为 $-0.866$。
-\end{rcheck}
+\begin{supnote}[补充说明：表 6.6 的 DFIT 一列]
+表 6.6 的 DFIT 一列按通常的定义，用剔除第 $i$ 个观测后再估计 $\sigma$ 的“外部”学生化残差计算（例如观测 9 为 $-2.066$），而不是 6.2.7 节公式中的标准化残差 $r_i$（观测 9 为 $-1.883$）。按该公式用 $r_i$ 计算，观测 9 的 DFITS 为 $-0.789$，表中为 $-0.866$。
+\end{supnote}
 
 \subsubsection{决定系数 $R^2$}
 

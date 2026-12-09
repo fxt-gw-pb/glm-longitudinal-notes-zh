@@ -88,7 +88,3 @@ $\log(\text{身高})$ 的纵向效应 $\beta_3$ 可解释为：对于年龄的�
     \bottomrule
   \end{tabular}
 \end{table}
-
-\begin{rcheck}[R 复算：Topeka 女孩肺功能数据（表 8.1–8.5）]
-用 R 包 \texttt{ala2e} 的 \texttt{fev1} 数据（\texttt{nlme::lme}，REML）复算（\texttt{code/ch8\_check.R}）。表 8.1 是数据集中 \texttt{id} 为 1、2、3、7 的四名女孩，FEV$_1$ 为 \texttt{exp(logfev1)}。原书剔除的离群观测是 \texttt{id} 为 197 的女孩的唯一一次测量（9.1 岁，身高 1.22 米，FEV$_1$ 只有 0.50 升），剔除后为 299 名女孩、1993 次观测，与正文一致。表 8.2、表 8.5 的估计值和标准误全部一致；表 8.3 中 $g_{12}$ 算得 $-0.0433$（原书 $-0.0435$），其余一致；表 8.4 的相关全部一致。三个模型的最大 REML 对数似然 2283.9、2294.7、2294.9 也一致（两个斜率都随机的模型，\texttt{nlme} 报协方差矩阵奇异，改用 \texttt{lme4::lmer} 拟合），$G^2 = 0.43$。
-\end{rcheck}

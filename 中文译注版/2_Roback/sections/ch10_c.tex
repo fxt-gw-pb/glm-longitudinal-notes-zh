@@ -171,8 +171,3 @@ modelbl = lmer(hgt ~ time13 + (time13|plant) + (time13|pot),
 \supgraphic[0.98]{ch10-threelines.pdf}
 黑线是总体平均 $\hat\alpha_0+\hat\beta_0\,\mathrm{time}$。（a）每条灰线是一个花盆的直线，即在总体线上加上该盆的 $\tilde u_i+\tilde v_i\,\mathrm{time}$（经验贝叶斯估计）；花盆截距与斜率负相关（$\hat\rho_{\tilde u\tilde v}=-0.61$），所以灰线在第 15 天附近收拢。（b）（c）是长得快的盆 47 和长得慢的盆 29：粗线是花盆直线，细线是盆中各株的直线（再加上 $u_{ij}+v_{ij}\,\mathrm{time}$），点是实测株高，点到细线的距离就是 $\epsilon_{ijk}$。
 \end{supfig}
-
-\begin{rcheck}
-模型 A（$\hat\alpha_0=2.388$，方差成分 0.728、0.278、0.049）、模型 B 的固定效应与七个方差成分，以及 $\hat\sigma^2$ 下降 88.7\%，都与书一致。复合模型第二个方括号里的第一项原书印作 $v_{ij}$，按逐层方程代入应为 $u_{ij}$，已改正。
-\end{rcheck}
-

@@ -104,6 +104,6 @@
   \par\smallskip\footnotesize 注：采用非结构化“工作”协方差的 GEE 估计；标准误基于经验方差估计量。
 \end{table}
 
-\begin{rcheck}[R 复算：癫痫数据（表 15.3--15.5）]
-用 \texttt{ala2e} 的 \texttt{epilepsy} 数据，去掉 49 号（$N=58$）。表 15.3、表 15.4 用自写的 \texttt{glmm\_pl}（\texttt{code/ch1516\_check.R}：按上面的流程图构造工作响应，用 REML 拟合加权线性混合效应模型，$\phi=1$）复算，估计值和标准误与原书逐位一致（$g_{11}$ 的标准误 0.0955，原书 0.0954），PQL 迭代 7 次，MQL 2 次。MQL 的 $\widehat{\beta}_4$ 比 PQL 的小 11.5\%，截距大 24\%（$1.3476/1.0869=1.24$），原书写作 35\%，已改正。$\phi$ 一并估计时得 $\widehat{\phi}=1.94$、$\widehat{\beta}_4=-0.3027$（0.1508），与 15.6 节一致。本例 MQL 的估计值与独立、可交换工作相关的 GEE 完全相同。表 15.5：\texttt{geepack::geeglm}（\texttt{corstr = "unstructured"}）给出 1.3336、0.1146、$-0.1026$、$-0.3149$，与原书差在第三位。SAS 的非结构化相关矩估计 $\widehat{R}_{jk}=\sum_i e_{ij}e_{ik}/\{(N-p)\widehat{\phi}\}$，其中 $\widehat{\phi}=\sum_{i,j}e_{ij}^2/(\sum_i n_i-p)$，两个分母都减 $p$，geepack 都不减；按 SAS 的分母自写后，估计值和标准误与表 15.5 逐位一致。
-\end{rcheck}
+\begin{supnote}[补充说明：MQL 与 GEE]
+本例 MQL 的估计值与独立、可交换工作相关的 GEE 完全相同：MQL 在随机效应取 0 处线性化，估计的实际上更接近边际模型的参数。MQL 的 $\widehat{\beta}_4$ 比 PQL 的小 11.5\%。
+\end{supnote}

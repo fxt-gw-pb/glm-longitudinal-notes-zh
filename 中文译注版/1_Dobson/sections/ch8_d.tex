@@ -34,12 +34,11 @@
   \end{tabular}
 \end{table}
 
-\begin{rcheck}
-用 \texttt{MASS::polr} 复算：两个切点 0.044、1.655，三个系数和标准误都与表 8.4 一致；比值比区间末位略有出入（R 给出 24--40 岁 (1.83, 5.43)、大于 40 岁 (5.27, 16.51)）。$l(\mathbf{b})=-290.648$、$C=77.248$、伪 $R^2=0.117$、$\mathrm{AIC}=591.3$、$X^2=4.564$，以及 18--23 岁女性的三个概率 0.5109、0.3287、0.1604 都一致。
-要注意符号。\texttt{polr}（以及 Stata 的 \texttt{ologit}）拟合的是
+\begin{supnote}[补充说明：表 8.4 系数的符号]
+要注意符号。R 的 \texttt{polr}（以及 Stata 的 \texttt{ologit}）拟合的是
 $\log[(\pi_1+\cdots+\pi_j)/(\pi_{j+1}+\cdots+\pi_J)]=\beta_{0j}-(\beta_1x_1+\beta_2x_2+\beta_3x_3)$，
 表 8.4 的 $\beta_1$、$\beta_2$、$\beta_3$ 是减号后面的系数，正值表示更倾向于高类别（更重要）。若按式 (8.17) 字面的加号把表 8.4 的数代入，大于 40 岁女性的 $\widehat{\pi}_1$ 会算成 0.907，而观测比例只有 0.083；用减号算得 0.101。所以用表 8.4 计算其他组的概率时，式 (8.17) 中 $\beta_1x_1+\beta_2x_2+\beta_3x_3$ 前要取负号（8.4.2 节说过，把类别次序倒过来，参数只改变符号）。18--23 岁女性的各 $x$ 都是 0，不受影响。
-\end{rcheck}
+\end{supnote}
 
 \begin{supfig}{比例优势模型的潜变量解释}
 \supgraphic[0.98]{ch8-latent-shift.pdf}

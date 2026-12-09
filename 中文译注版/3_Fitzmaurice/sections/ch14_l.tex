@@ -80,7 +80,7 @@ SAS 中的 \texttt{PROC GLIMMIX} 是一个用于拟合广义线性混合效应�
 最后，关于使用 \texttt{PROC GLIMMIX} 还有一点需要提醒。我们对该过程的有限经验表明，它可能对随机效应协方差参数起始值选择不当和／或所用求积的数值精度十分敏感。切不可理所当然地认为 \texttt{PROC GLIMMIX} 中的算法必然收敛，也不应默认其已收敛至全局最大值。相反，我们建议使用者为协方差参数提供不同的初始值，和／或考虑使用网格搜索，以确保求得全局最大值。可以在 \texttt{PROC GLIMMIX} 中使用 \texttt{PARMS} 语句指定一组可行值的网格，借此获得准确的协方差参数初始值。\texttt{PARMS} 语句用于指定协方差参数或尺度参数的初始值。如果在 \texttt{PARMS} 语句中指定了多组初始值，\texttt{PROC GLIMMIX} 会先在每个网格值处计算边际似然，并选取使边际似然达到最大的网格点作为协方差参数的初始值，用于后续的边际似然最大化。当模型参数的尺度相差超过几个数量级时，很可能出现收敛和计算问题。后一问题可通过适当重新缩放各参数来规避。例如，当随机截距与随机斜率的方差相差超过几个数量级时，可以将时间变量乘以一个适当的常数，从而重新缩放斜率的方差。所用求积的数值精度总可以通过增加求积点个数来提高；当然，增加求积点个数确实会加重计算负担。
 
 \begin{supnote}[补充说明：R 中的对应写法]
-本章例子在 R 中这样拟合（完整代码见 \texttt{code/ch14\_check.R}）：
+本章例子在 R 中这样拟合：
 \begin{RCode}[R 代码]
 library(GLMMadaptive)
 # 闭经：随机截距 logistic 模型，50 点自适应 Gauss-Hermite 求积
@@ -98,5 +98,5 @@ mixed_model(y ~ time * trt + offset(log(T)), random = ~ time || id,
 survival::clogit(y ~ time + I(time^2) + time:trt + I(time^2):trt
                  + strata(id), data = amen)
 \end{RCode}
-\texttt{lme4::glmer} 也能拟合前两个模型，但 \texttt{nAGQ > 1} 只能用于单个标量随机效应，\texttt{nAGQ = 1} 是 Laplace 近似。\texttt{ordinal::clmm} 可拟合混合效应比例优势模型，同样只有单个标量随机效应时才能多点求积；含随机斜率时只能用 Laplace 近似，结果与表 14.9 有明显差别。\texttt{GLMMadaptive} 的默认收敛准则比 SAS 松，要逐位复现原书，需在 \texttt{control} 中收紧 \texttt{tol1}--\texttt{tol3} 并设 \texttt{iter\_EM = 0}；先加载 \texttt{MASS} 时，\texttt{negative.binomial()} 要写包名。
+\texttt{lme4::glmer} 也能拟合前两个模型，但 \texttt{nAGQ > 1} 只能用于单个标量随机效应，\texttt{nAGQ = 1} 是 Laplace 近似。\texttt{ordinal::clmm} 可拟合混合效应比例优势模型，同样只有单个标量随机效应时才能多点求积；含随机斜率时只能用 Laplace 近似，结果与表 14.9 有明显差别。先加载 \texttt{MASS} 时，\texttt{negative.binomial()} 要写包名。
 \end{supnote}

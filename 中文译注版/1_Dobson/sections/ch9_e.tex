@@ -90,10 +90,6 @@ data=melanoma)
   \par\smallskip\footnotesize 注：$^*$ 参照类别为 Hutchinson 黑色素雀斑（$\mathit{HMF}$）和头颈部（$\mathit{HNK}$）。其余类别中，肿瘤类型包括浅表扩散型黑色素瘤（$\mathit{SSM}$）、结节型（$\mathit{NOD}$）和未定型（$\mathit{IND}$），部位包括躯干（$\mathit{TNK}$）和四肢（$\mathit{EXT}$）。
 \end{table}
 
-\begin{rcheck}
-R 复算表 9.9 的期望频数和 $X^2=65.813$，以及表 9.10 三个模型的全部系数、标准误、对数似然、$X^2$ 和 $D$，都与书一致（最小模型的对数似然为 $-177.157$）。表 9.9 中 49.03、104.52、33.13 的精确值是 49.025、104.525、33.125，正好落在两位小数的中间，书中舍入方向不统一，不是错误。R 包 \texttt{dobson} 的 \texttt{melanoma} 数据中肿瘤类型的变量名是 \texttt{type}，运行书中代码时要把 \texttt{tumor} 换成它。
-\end{rcheck}
-
 对于四肢（$\mathit{EXT}$）的未定型肿瘤（$\mathit{IND}$），期望频数为
 \begin{itemize}[label={}, leftmargin=2em, itemsep=2pt]
   \item 最小模型：$e^{3.507} = 33.35$；
@@ -157,10 +153,6 @@ R 复算表 9.9 的期望频数和 $X^2=65.813$，以及表 9.10 三个模型的
 \begin{supnote}[表 9.12 的模型还缺哪一项]
 对 $2\times2\times2$ 表，含全部三个两因子交互作用的模型与饱和模型只差一项：三因子交互作用 $\mathit{AP}\times\mathit{CC}\times\mathit{GD}$。所以这里 1 个自由度的 $D=6.28$ 检验的就是这一项是否需要。在病例对照研究中，这一项表示“阿司匹林与溃疡的关联在胃溃疡和十二指肠溃疡中是否不同”，也就是本节开头分别分析两张 $2\times2$ 表时看到的现象。
 \end{supnote}
-
-\begin{rcheck}
-R 复算表 9.11 的四个偏差（126.708、21.789、10.538、6.283）和表 9.12 的期望频数，$X^2=6.488$，$D=6.283$，都与书一致。R 包 \texttt{dobson} 的 \texttt{ulcer} 数据中三个变量叫 \texttt{ulcer}、\texttt{case-control}、\texttt{aspirin}，运行书中代码前要先改名为 \texttt{GD}、\texttt{CC}、\texttt{AP}。
-\end{rcheck}
 
 \begin{table}[htbp]
   \centering

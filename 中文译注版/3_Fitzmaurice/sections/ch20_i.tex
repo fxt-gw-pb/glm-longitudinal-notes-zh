@@ -104,9 +104,9 @@ PROC GENMOD DATA=pseudo DESCENDING;
 \]
 因此，为了保证效能至少达到 90\%，如果相关系数为 0.3 而非 0.5，研究者总共需要入组 328 名研究对象。
 
-\begin{rcheck}[R 复算：伪数据 GEE（表 20.5）]
-在 R 中用 \texttt{geepack::geeglm} 拟合表 20.3 的伪数据：\texttt{family = binomial}，权重 \texttt{wt}，\texttt{corstr = "fixed"} 配合 \texttt{fixed2Zcor()} 把相关固定为 0.5，\texttt{scale.fix = TRUE}。\texttt{geeglm} 只报告三明治标准误，所以基于模型的标准误按 $\{\sum_g w_g D_g'V_g^{-1}D_g\}^{-1}$ 自己算（\texttt{code/ch20\_check.R}）。四个估计值和标准误 2.7603、3.9158、1.3801、2.1071 与表 20.5 逐位一致，$2.1071^2=4.4399$；相关取 0.3 时 $\delta$ 的标准误为 2.4783，平方为 6.1422（原书 6.1420）。伪数据的“响应”恰好等于拟合值，残差全为 0，三明治估计量的“肉”也就是 0，这就是正文说不能用三明治标准误的原因。表 20.3 第一行 \texttt{DATA=pseudo;} 在 SAS 中应写作 \texttt{DATA pseudo;}，代码照原书保留。
-\end{rcheck}
+\begin{supnote}[补充说明：伪数据为什么不能用三明治标准误]
+表 20.3 伪数据的“响应”恰好等于拟合值，残差全为 0，三明治估计量的“肉”也就是 0。这就是正文说不能用三明治标准误、只能用基于模型的标准误的原因。
+\end{supnote}
 
 \subsection{延伸阅读}
 

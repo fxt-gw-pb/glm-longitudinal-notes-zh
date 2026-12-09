@@ -150,7 +150,3 @@
   \end{tabular}
   \par\smallskip\footnotesize 注：估计的尺度或离散参数：$\widehat{\phi} = 3.41$。
 \end{table}
-
-\begin{rcheck}[R 复算：麻风临床试验（表 13.6–13.11）]
-用 \texttt{ala2e} 的 \texttt{leprosy} 数据：表 13.6 的均值和方差全部一致。GEE（对数连接、Poisson 方差乘 $\phi$、两个时点的可交换相关）按 SAS 的做法自己写（\texttt{code/ch1213\_check.R}）：$\widehat{\phi}=\sum r_{ij}^2/(\sum_i n_i-p)$，$\widehat{\alpha}=\sum_i r_{i1}r_{i2}/\{(N-p)\widehat{\phi}\}$。表 13.8–13.11 的估计值、标准误和 $Z$ 值全部一致；表 13.8 的 $\widehat{\phi}=3.45$、$\widehat{\alpha}=0.797$，两种抗生素效应都为 0 的检验 $W^2=6.99$，药物 A 与 B 相同的检验 $p=0.78$，表 13.9 的 $\widehat{\phi}=3.41$ 及两种基于模型的标准误之比 1.845 也一致。\texttt{geepack::geeglm} 的矩估计分母不减 $p$，给出 $\widehat{\phi}=3.23$、$\widehat{\alpha}=0.738$，$\mathrm{Time}\times\mathrm{Trt}$ 为 $-0.5278$，与原书略有出入。
-\end{rcheck}

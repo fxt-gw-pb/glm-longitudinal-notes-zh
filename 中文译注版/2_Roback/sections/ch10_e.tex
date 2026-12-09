@@ -155,7 +155,3 @@ confint(modelcl, method="boot", oldNames = F)
 \supgraphic[0.95]{ch10-bootwall.pdf}
 用 R 按原书代码对模型 C 重做 500 次参数自助拟合。（a）每个点是一次拟合得到的 $(\hat\sigma_{\tilde v},\hat\rho_{\tilde u\tilde v})$：约三分之二的点贴在 $\hat\rho=\pm1$ 两道边界上，另有 15 次花盆截距的标准差估计为 0，相关系数无从定义。（b）相关系数的估计堆在两端，2.5\% 与 97.5\% 分位数就成了 $-1$ 和 1。$\sigma_{\tilde v}$ 很小时，数据中几乎没有关于这个相关系数的信息。
 \end{supfig}
-
-\begin{rcheck}
-原书存档的 1000 次自助结果（\texttt{data/modelclVScl0.rda}）给出的 P 值是 0.088，与正文一致。单组模拟数据的似然比统计量依赖随机数和软件版本：照原书设 \texttt{set.seed(3333)}，本机得到 1.50（原书 1.40）。\texttt{confint(modelcl, method = "boot")} 也是这样：本机重算 $\sigma_{\tilde v}$ 的区间为 (0.00026, 0.0244)，原书为 (0.00050, 0.0253)；$\rho_{\tilde u\tilde v}$ 的区间同为 $(-1,1)$；其余区间在第二位有效数字上有出入。正文“标准差 $\sigma_u$ 也固定”中的 $\sigma_u$ 指花盆截距的标准差 0.240，已改为 $\sigma_{\tilde u}$。
-\end{rcheck}

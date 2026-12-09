@@ -95,5 +95,5 @@ PROC GENMOD;
 需要注意，\texttt{PROC GENMOD} 生成的初始输出是假定所有观测相互独立时的广义线性模型标准输出。由此得到的回归系数估计值用作广义估计方程算法的初始值。然而，这里提醒读者应当忽略这一初始输出。特别是，其中报告的对数似然值以及各种基于似然的拟合优度统计量，均不应视为 GEE 输出的一部分。
 
 \begin{supnote}[补充说明：R 中的对应写法]
-二分类、计数或连续响应的 GEE，常用 \texttt{geepack::geeglm(y \textasciitilde{} ..., id = id, waves = time, family = poisson, corstr = "exchangeable")}，\texttt{corstr} 可取 \texttt{"independence"}、\texttt{"exchangeable"}、\texttt{"ar1"}、\texttt{"unstructured"}，\texttt{summary()} 报告的是三明治标准误；数据要先按研究对象排好序。geepack 的 $\widehat{\phi}$、$\widehat{\alpha}$ 分母不减 $p$，结果与 SAS 略有出入（见麻风例子的 R 复算）。geepack 不提供 ALR（\texttt{LOGOR=}）；\texttt{geepack::ordgee} 也用对数比值比度量关联，但估计方程不同，结果与原书不一致。本章的 R 复算为此自己实现了 ALR 与工作独立的有序 GEE（\texttt{code/ch1213\_alr.R}、\texttt{code/ch1213\_check.R}），结果与原书逐位一致。
+二分类、计数或连续响应的 GEE，常用 \texttt{geepack::geeglm(y \textasciitilde{} ..., id = id, waves = time, family = poisson, corstr = "exchangeable")}，\texttt{corstr} 可取 \texttt{"independence"}、\texttt{"exchangeable"}、\texttt{"ar1"}、\texttt{"unstructured"}，\texttt{summary()} 报告的是三明治标准误；数据要先按研究对象排好序。geepack 的 $\widehat{\phi}$、$\widehat{\alpha}$ 分母不减 $p$，结果与 SAS 略有出入。geepack 不提供 ALR（\texttt{LOGOR=}）；\texttt{geepack::ordgee} 也用对数比值比度量关联，但估计方程不同，结果与原书不一致。
 \end{supnote}

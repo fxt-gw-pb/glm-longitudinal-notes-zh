@@ -205,11 +205,6 @@ $\widehat{\boldsymbol{\beta}}$ 通常由 $S$ 对 $\boldsymbol{\beta}$ 的各元�
     \bottomrule
   \end{tabular}
 \end{table}
-\begin{rcheck}
-用 R 包 \texttt{dobson} 中的 \texttt{cyclones} 数据复算（代码见 \texttt{code/ch1\_check.R}）：$\widehat{\theta}=\bar{y}=72/13=5.538$；
-表 1.3 中各 $\theta^{(k)}$ 处的 $l^*$ 与原书一致（个别值在第 5 位小数上有截断差异）。只有第 1 行原书印作 50.878，
-按 $l^*(5)=72\log 5-13\times 5=50.8795$ 应为 50.880，表中已改正。
-\end{rcheck}
 \begin{supfig}{表 1.3 的二分法过程}
 \supgraphic[0.95]{ch1-bisection.pdf}
 （a）表 1.3 前 4 步的 $\theta^{(k)}$ 在对数似然曲线 $l^*(\theta)=72\log\theta-13\theta$ 上的位置（略去常数项）；虚线是极大似然估计值 $\widehat{\theta}=72/13$。

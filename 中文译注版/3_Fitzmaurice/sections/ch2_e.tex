@@ -76,7 +76,7 @@
 
 \begin{supfig}{忽略相关的两个方向}
 \supgraphic[0.95]{ch2-var-delta.pdf}
-只用原书的 $\widehat{\mu}_1=26.5$、$\widehat{\mu}_2=13.5$、$\widehat{\sigma}_1^2=25.2$、$\widehat{\sigma}_2^2=58.9$、$\widehat{\sigma}_{12}=15.5$ 和 $N=50$。(a) 把基线与第 1 周的血铅看作二元正态，画出 95\% 等高椭圆：考虑相关时椭圆向右上倾斜，沿“差值方向”变窄、沿“平均值方向”变宽；假定独立时椭圆不倾斜。(b) 让协方差从 0 增大到可能的最大值 $\sqrt{25.2\times 58.9}\approx 38.5$：变化 $\widehat{\delta}$ 的方差 $(\sigma_1^2+\sigma_2^2-2\sigma_{12})/N$ 随之减小，$\sigma_{12}=0$ 时就是忽略相关的 1.68，原书数据给出 1.06；两次的平均水平的方差 $(\sigma_1^2+\sigma_2^2+2\sigma_{12})/(4N)$ 反而增大，忽略相关会把 0.58 算成 0.42。（用 \texttt{tlc} 的 succimer 组复算，$\widehat{\delta}=-13.02$，$\widehat{\mathrm{Var}}(\widehat{\delta})=1.063$，忽略相关时为 1.682，与原书一致。）
+只用原书的 $\widehat{\mu}_1=26.5$、$\widehat{\mu}_2=13.5$、$\widehat{\sigma}_1^2=25.2$、$\widehat{\sigma}_2^2=58.9$、$\widehat{\sigma}_{12}=15.5$ 和 $N=50$。(a) 把基线与第 1 周的血铅看作二元正态，画出 95\% 等高椭圆：考虑相关时椭圆向右上倾斜，沿“差值方向”变窄、沿“平均值方向”变宽；假定独立时椭圆不倾斜。(b) 让协方差从 0 增大到可能的最大值 $\sqrt{25.2\times 58.9}\approx 38.5$：变化 $\widehat{\delta}$ 的方差 $(\sigma_1^2+\sigma_2^2-2\sigma_{12})/N$ 随之减小，$\sigma_{12}=0$ 时就是忽略相关的 1.68，原书数据给出 1.06；两次的平均水平的方差 $(\sigma_1^2+\sigma_2^2+2\sigma_{12})/(4N)$ 反而增大，忽略相关会把 0.58 算成 0.42。
 \end{supfig}
 
 \subsection{延伸阅读}

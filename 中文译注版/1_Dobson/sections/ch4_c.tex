@@ -165,10 +165,6 @@
 表 4.3 的数据与拟合的直线 $\hat\mu=7.452+4.935x$。Poisson 分布的方差等于均值，所以 $x$ 越大，$y$ 散得越开（浅蓝带是 $\hat\mu\pm2\sqrt{\hat\mu}$）。按式 (4.23)，本例的权重 $w_{ii}=1/\mathrm{var}(Y_i)=1/\mu_i$：$x=-1$ 的两个点最集中，权重最大（0.397）；$x=1$ 的三个点最分散，权重只有 0.081。迭代加权最小二乘就是让更可靠的点在估计中说话更多。
 \end{supfig}
 
-\begin{rcheck}
-用 R 复算（\texttt{code/ch4\_check.R}，数据取自 \texttt{dobson} 程序包的 \texttt{poisson}）：从 $b_1=7$、$b_2=5$ 出发，第一轮的 $(\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{X})^{(1)}$、$(\mathbf{X}^{\mathrm{T}}\mathbf{W}\mathbf{z})^{(1)}$ 和 $\mathbf{b}^{(2)}$、表 4.4 的各次迭代值、$\mathfrak{I}^{-1}$、两个标准误 0.8841 和 1.0892 以及区间 $(2.80, 7.07)$ 都与正文一致；\texttt{glm()} 给出的结果也相同。
-\end{rcheck}
-
 得到相同结果的 Stata 命令如下：
 \begin{RCode}[Stata 代码（Poisson 回归）]
 .glm y x, family(poisson) link(identity) vce(eim)

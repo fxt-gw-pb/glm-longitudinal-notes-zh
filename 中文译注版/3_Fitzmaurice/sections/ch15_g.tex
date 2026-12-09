@@ -65,5 +65,5 @@
 即可为“残差误差”指定单个方差参数。也就是说，尺度参数 $\phi$ 不再被视为固定值，而是由数据估计得到（例如，用于允许相对于二项或 Poisson 变异的过度离散）。
 
 \begin{supnote}[补充说明：R 中的对应写法]
-\texttt{MASS::glmmPQL} 实现 PQL：它反复调用 \texttt{nlme::lme} 拟合工作响应，残差方差总是一并估计（相当于加了 \texttt{\_RESIDUAL\_}，不能固定 $\phi=1$），而且用 ML 而不是 REML，所以结果与表 15.3 不完全相同。常用的 R 包都没有 MQL，需要总体平均推断时直接用 GEE（第 13 章）。本讲义自写的 \texttt{glmm\_pl}（\texttt{code/ch1516\_check.R}）可选 PQL 或 MQL、固定或估计 $\phi$，复现了表 15.3、15.4、15.6、15.7。真正的 ML 估计仍用第 14 章的 \texttt{GLMMadaptive::mixed\_model}。
+\texttt{MASS::glmmPQL} 实现 PQL：它反复调用 \texttt{nlme::lme} 拟合工作响应，残差方差总是一并估计（相当于加了 \texttt{\_RESIDUAL\_}，不能固定 $\phi=1$），而且用 ML 而不是 REML，所以结果与表 15.3 不完全相同。常用的 R 包都没有 MQL，需要总体平均推断时直接用 GEE（第 13 章）。真正的 ML 估计仍用第 14 章的 \texttt{GLMMadaptive::mixed\_model}。
 \end{supnote}
