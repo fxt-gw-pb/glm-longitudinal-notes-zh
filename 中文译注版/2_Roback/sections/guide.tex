@@ -1,28 +1,43 @@
-% 关于本讲义（统一的来源说明；正文中不再逐处标注出处）
-\section*{关于本讲义}
-\addcontentsline{toc}{section}{关于本讲义}
+% 前言（2026-12-22 改写，取代原来的“关于本讲义”）。篇幅限一页：正文页码从目录之后算起，多出一页会让各讲义之间的页码引用全部错位。
+\section*{前言}
+\phantomsection\addcontentsline{toc}{section}{前言}
 
-\paragraph{来源。}
-本讲义的正文译自 P.~Roback 与 J.~Legler 所著 \emph{Beyond Multiple Linear Regression: Applied Generalized Linear Models and Multilevel Models in R}（CRC Press，2021）
-第 2–3 章（原书第 39–92 页）和第 7–11 章（原书第 193–408 页）。作者在网上公开了全书书稿（CC BY-NC-SA 4.0 许可），翻译时以印刷版页面为准，公式与代码对照了书稿源文件。
-各章的小节划分、讲解顺序、例子、数据、表格与习题均依照原书逐段翻译；方程、图、表、习题的编号与原书相同。
-为照顾中文阅读习惯，个别语句的语序做了调整。仅供个人学习使用。
+本书译自 P.~Roback 与 J.~Legler 所著 \emph{Beyond Multiple Linear Regression: Applied Generalized Linear Models and Multilevel Models in R}（CRC Press，2021），收入第 2、3 章和第 7–11 章。翻译以印刷版为准，公式和代码对照了作者公开的书稿（CC BY-NC-SA 4.0）。
 
-\paragraph{处理方式。}
-\begin{itemize}
-  \item 原书的图直接从原书裁剪，图注译为中文；图中的英文标注保持原样。
-  \item 原书的表格重新排成三线表，数字照原书。
-  \item 原书中的 R 代码与输出原样保留。
-  \item 原书的个别错误在正文中直接改正，并列在书末“与原书的差异说明”中。
-  \item 习题只译题目，不附答案。
-\end{itemize}
+原书面向学过多重线性回归的读者，以案例带动方法，数学要求不高。第 2、3 章讲似然和常用分布，为学习广义线性模型作准备。第 7 章说明观测之间相关时，忽略相关会带来什么后果。第 8–10 章讲多层模型，从两层数据到两层纵向数据，再到三层数据，完整演示探索性分析、模型建立、模型比较和结果解释的过程。第 11 章把多层模型推广到二分类响应。
 
-\paragraph{补充内容。}
-标有“补充推导”“补充理解”“补充说明”“补充图”的方框是原书之外另加的内容：补上原书跳过的推导步骤、简短解释术语和记号、
-说明容易误读的数字，或用示意图帮助理解。初读时可以先跳过。把入口文件中的 \verb|\showsuptrue| 改为 \verb|\showsupfalse|
-重新编译，即得到不含任何补充的纯译本。
+本书是“广义线性模型与纵向数据”三卷中的第二卷。第 2、3 章可以在读第一卷（Dobson 与 Barnett）第 2 章之前先读；第 7 章起可以接在第一卷第 11 章之后；第 11 章可以与第三卷（Fitzmaurice、Laird 与 Ware）中的广义线性混合效应模型对照阅读。原书第 1 章和第 4–6 章讲多重线性回归、Poisson 回归、广义线性模型和 logistic 回归，与第一卷重复较多，本书没有收入。
 
-\paragraph{与另外两卷的关系。}
-本讲义是“广义线性模型与纵向数据”三卷译注的第二卷，收入原书第 2–3 章（似然、分布理论）和第 7–11 章（相关数据、多层模型入门、两层纵向数据、多于两层的数据、多层广义线性模型）。第 2–3 章作为读第一卷（Dobson 与 Barnett，
-\emph{An Introduction to Generalized Linear Models}）第 2 章之前的预备；第 7–8 章接在第一卷第 11 章（聚集数据）之后读；第 11 章把多层模型推广到二分类响应，可与第三卷中的广义线性混合效应模型对照阅读。
-第三卷译自 Fitzmaurice、Laird 与 Ware 的 \emph{Applied Longitudinal Analysis}（第 2 版）。
+本书供个人学习使用。
+
+{\par\bigskip\raggedleft 2026 年 12 月\par}
+
+\vfill
+{\noindent\small\color{PKUMuted}封面图：种子萌发数据（第 10 章）中 99 株幼苗的高度变化，粗线为平均高度。\par}
+
+\clearpage
+\section*{编排说明}
+\phantomsection\addcontentsline{toc}{section}{编排说明}
+
+\paragraph*{各章的内容与案例} 原书各章围绕具体案例展开，列表如下。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}c Y Y@{}}
+\toprule
+章 & 内容 & 案例\\
+\midrule
+2 & 似然、极大似然估计与模型比较 & 家庭中子女的性别（NLSY 数据）\\
+3 & 常用的离散分布与连续分布 & ——\\
+7 & 相关数据与变异来源 & 母鼠与仔鼠；树木生长\\
+8 & 两层模型 & 音乐表演焦虑\\
+9 & 两层纵向数据 & 特许学校的数学成绩\\
+10 & 超过两层的数据、边界约束与参数自助法 & 种子萌发\\
+11 & 多层广义线性模型与交叉随机效应 & 大学篮球裁判的判罚\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph*{译文} 各章的小节、例子、表格和习题依原书译出，方程、图、表和习题的编号与原书相同，R 代码与输出照录。原书的图直接采用，图注译成中文，图中的英文标注不改。习题不附答案。原书的个别错误已在正文中改正，并列于书末“与原书的差异说明”。
+
+\ifshowsup\paragraph*{译注} 标有“补充推导”“补充理解”“补充说明”“补充图”的方框是译注，补足原书省略的推导步骤，解释术语、记号和容易误读的数字，初读时可以略过。\else\paragraph*{版本} 本册为纯译本，只收原书译文，不含译注。\fi

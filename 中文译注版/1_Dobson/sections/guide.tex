@@ -1,28 +1,18 @@
-% 关于本讲义（统一的来源说明；正文中不再逐处标注出处）
-\section*{关于本讲义}
-\addcontentsline{toc}{section}{关于本讲义}
+% 前言（2026-12-22 改写，取代原来的“关于本讲义”）。篇幅限一页：正文页码从目录之后算起，多出一页会让各讲义之间的页码引用全部错位。
+\section*{前言}
+\phantomsection\addcontentsline{toc}{section}{前言}
 
-\paragraph{来源。}
-本讲义的正文译自 A.\,J.~Dobson 与 A.\,G.~Barnett 所著 \emph{An Introduction to Generalized Linear Models}（第 4 版，CRC Press，2018）
-第 1–9 章（原书第 1–222 页）、第 11 章（第 245–270 页）和后记（第 347–354 页）；第 10 章（生存分析）和第 12–14 章（贝叶斯分析）未译。
-各章的小节划分、讲解顺序、例子、数据、表格与习题均依照原书逐段翻译；方程、图、表、习题的编号与原书相同。
-为照顾中文阅读习惯，个别语句的语序做了调整。仅供个人学习使用。
+本书译自 A.\,J.~Dobson 与 A.\,G.~Barnett 所著 \emph{An Introduction to Generalized Linear Models}（第 4 版，CRC Press，2018），收入第 1–9 章、第 11 章和后记。原书第 10 章讲生存分析，第 12–14 章讲贝叶斯分析，本书没有收入。
 
-\paragraph{处理方式。}
-\begin{itemize}
-  \item 原书的图直接从原书裁剪，图注译为中文；图中的英文标注保持原样。
-  \item 原书的表格重新排成三线表，数字照原书。
-  \item 原书中的 R、Stata 代码与输出原样保留。
-  \item 原书的个别错误在正文中直接改正，并列在书末“与原书的差异说明”中。
-  \item 习题只译题目，不附答案。
-\end{itemize}
+原书从指数族分布出发，用同一套估计和推断方法处理连续、二分类、多分类和计数响应。第 1–5 章是共同的理论基础；第 6–9 章依次讨论正态线性模型、二分类变量的 logistic 回归、名义与有序 logistic 回归，以及 Poisson 回归和对数线性模型；第 11 章讨论聚集数据与纵向数据。
 
-\paragraph{补充内容。}
-标有“补充推导”“补充理解”“补充说明”“补充图”的方框是原书之外另加的内容：补上原书跳过的推导步骤、简短解释术语和记号、
-说明容易误读的数字，或用示意图帮助理解。初读时可以先跳过。把入口文件中的 \verb|\showsuptrue| 改为 \verb|\showsupfalse|
-重新编译，即得到不含任何补充的纯译本。
+各章的小节、例子、表格和习题依原书译出，方程、图、表和习题的编号与原书相同，R 和 Stata 代码照录，习题不附答案。原书的个别错误已在正文中改正，并列于书末“与原书的差异说明”。\ifshowsup 标有“补充推导”“补充理解”“补充说明”“补充图”的方框是译注，补足原书省略的推导步骤，解释术语和记号，初读时可以略过。\else 本册为纯译本，只收原书译文，不含译注。\fi
 
-\paragraph{与另外两卷的关系。}
-本讲义是“广义线性模型与纵向数据”三卷译注的第一卷。第二卷译自 Roback 与 Legler 的 \emph{Beyond Multiple Linear Regression}，
-其中第 2–3 章（似然、分布理论）较为浅显，可以在读本卷第 2 章之前先读；第三卷译自 Fitzmaurice、Laird 与 Ware 的
-\emph{Applied Longitudinal Analysis}（第 2 版）。
+本书是“广义线性模型与纵向数据”三卷中的第一卷。第二卷译自 Roback 与 Legler 的 \emph{Beyond Multiple Linear Regression}，其中第 2、3 章讲似然与分布理论，内容较浅，可以在读本卷第 2 章之前先读。第三卷译自 Fitzmaurice、Laird 与 Ware 的 \emph{Applied Longitudinal Analysis}，系统讲授纵向数据的分析方法。
+
+本书供个人学习使用。
+
+{\par\bigskip\raggedleft 2026 年 12 月\par}
+
+\vfill
+{\noindent\small\color{PKUMuted}封面图：甲虫死亡率数据（表 7.2）的 logistic 拟合（粗线）与互补双对数拟合（细线）。\par}
